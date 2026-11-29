@@ -28,7 +28,8 @@
       "4.6 RC1 への上書き更新後、ディスクの自動解除、内蔵 1080p での Hyprland ログインと Radeon 描画",
       "4.6 RC1 の試験起動で、ローカル H.264 動画60フレームを Radeon で復号し CPU 参照と照合",
       "試験用 Chromium で YouTube の720p・H.264を Radeon で復号",
-      "WebKitGTK で YouTube の720pと1080pをそれぞれ約90秒、コマ落ち0で再生"
+      "WebKitGTK で YouTube の720pと1080pをそれぞれ約90秒、コマ落ち0で再生",
+      "Radeonで復号したYouTubeの720pを6分28秒、1080pを90秒、WebKitGTKのウィンドウで再生"
     ],
     "pending": [
       "最終インストール後のHigh Sierra起動",
@@ -36,7 +37,8 @@
       "他のアプリの描画と長時間の安定性",
       "iMac 専用パッケージを使った今後の Omarchy 更新",
       "Radeon での長時間動画再生と、Chromium の部分読み戻しを使った内蔵画面の目視",
-      "点灯時の YouTube で、全画面と部分読み戻しの負荷を同条件で比較"
+      "点灯時の YouTube で、全画面と部分読み戻しの負荷を同条件で比較",
+      "RadeonのGPU復号を使ったYouTubeの安定した1080p全画面再生"
     ],
     "sections": [
       [
@@ -248,6 +250,17 @@
         ]
       ],
       [
+        "webkit-uvd",
+        "Radeonの動画復号で720p・1080pを再生",
+        [
+          "Omarchy 4.6 RC1の通常起動でRadeon UVDを有効化。WebKitGTKの試作ブラウザーはGStreamerの <code>vah264dec</code> でH.264を復号し、OpenGLで表示した。試験用Mesaでは、共有バッファーのサイズを正しく渡し、外部共有用のフェンスを要求されたときのGPUコマンド送信を修正した。",
+          "<strong>720p。</strong> Big Buck Bunnyを無音で6分28秒再生。9,312フレーム中コマ落ち0。自動ロック後に画面が消灯したため測定を終了した。ロック画面は操作でき、そのまま解除できた。",
+          "<strong>1080p。</strong> Caminandes 3: Llamigosを通常のウィンドウで、1920×1080・H.264 High・無音で90秒再生。2,136フレーム中コマ落ち1。CPUは平均83.2%、最大131.5%（1コア＝100%）。ブラウザー一式のPSSは中央値777 MiB、最大792 MiB。システムの利用可能メモリは最少1,476 MiB。実機の内蔵画面でも滑らかに見えた。<a href=\"https://www.youtube.com/watch?v=SkVqJ1SGeL0\">試験動画</a>",
+          "<strong>全画面での停止。</strong> 別のYouTube試験では読み込み中に画面全体が応答しなくなり、再起動して復帰した。自動ロックを止めて無音のローカル1080p素材を使うと、全画面へ切り替わった直後の再生位置4.26秒で動画が止まった。このときシステムは応答し、GPUリセットは記録されなかった。YouTubeでの安定した全画面再生は未確認。",
+          "ローカル素材で切り分けると、ブラウザーのウィンドウだけを全画面にしたときは1920×1080で再生が進んだ。同じ表示サイズで動画自身の全画面に入ると停止した。1回目は動画の全画面だけ解除すると再生が再開。2回目は解除直後に接続も応答しなくなった。ブラウザーのウィンドウ側で全画面表示する回避策はローカル素材で確認し、YouTubeでは未検証。"
+        ]
+      ],
+      [
         "provenance",
         "修正の出自と、今回作った部分",
         [
@@ -292,7 +305,8 @@
           "同日追記：4.6 RC1 の実機での H.264 復号60フレームの照合と、既存 Chromium の H.264 非対応を追記。Codex アプリの更新も記録。",
           "同日夜：YouTube の H.264 GPU 復号、点灯時と消灯時のCPU計測、部分読み戻しの画素照合、当時の画質を追記。本文と目次を日付順に整理。",
           "2026年11月29日（日）：4 GBの実機で /tmp をディスクへ切り替えた測定と、WebKitGTK の720p・1080p再生試験を追記。",
-          "同日追記：WebKitGTK で1080pを約10分無音再生し、コマ落ち、CPU使用率、メモリ使用量と圧迫の測定結果を記録。"
+          "同日追記：WebKitGTK で1080pを約10分無音再生し、コマ落ち、CPU使用率、メモリ使用量と圧迫の測定結果を記録。",
+          "同日夜：RadeonのH.264復号を使ったWebKitGTKの720p・1080p、全画面試験での停止と再起動後の復帰を追記。"
         ]
       ]
     ],
@@ -363,7 +377,8 @@
         [
           "disk-tmp",
           "webkit-90s",
-          "webkit-10min"
+          "webkit-10min",
+          "webkit-uvd"
         ]
       ],
       [
@@ -407,7 +422,8 @@
       "Disk auto-unlock and a Hyprland login at 1080p with Radeon rendering after the in-place 4.6 RC1 upgrade",
       "All 60 frames of a local H.264 clip decoded by Radeon matched the CPU reference on a 4.6 RC1 trial boot",
       "Radeon decoded 720p H.264 on YouTube in a Chromium test build",
-      "WebKitGTK played YouTube at 720p and 1080p for about 90 seconds each with zero dropped frames"
+      "WebKitGTK played YouTube at 720p and 1080p for about 90 seconds each with zero dropped frames",
+      "Radeon decoded YouTube in a WebKitGTK window at 720p for 6 min 28 s and at 1080p for 90 s"
     ],
     "pending": [
       "High Sierra boot after final install",
@@ -415,7 +431,8 @@
       "Other apps and long-term graphics stability",
       "Future Omarchy upgrades with the iMac-specific packages",
       "Sustained Radeon playback and visual inspection of the built-in panel with partial readback",
-      "A matched comparison of full and partial readback on YouTube with the panel on"
+      "A matched comparison of full and partial readback on YouTube with the panel on",
+      "Stable 1080p fullscreen YouTube playback with Radeon hardware decoding"
     ],
     "sections": [
       [
@@ -627,6 +644,17 @@
         ]
       ],
       [
+        "webkit-uvd",
+        "Radeon hardware decoding in WebKitGTK at 720p and 1080p",
+        [
+          "We enabled Radeon UVD on the regular Omarchy 4.6 RC1 boot. The WebKitGTK preview used GStreamer’s <code>vah264dec</code> for H.264 decoding and OpenGL for display. The Mesa test build corrected the reported DMA-BUF size and fixed GPU command submission when exporting a fence for a shared buffer.",
+          "<strong>720p.</strong> Big Buck Bunny played silently for 6 minutes 28 seconds, with zero drops across 9,312 frames. The run ended after the idle lock switched off the panel. The lock screen responded and I could unlock it normally.",
+          "<strong>1080p.</strong> Caminandes 3: Llamigos played silently in a window at 1920×1080 with H.264 High for 90 seconds. One of 2,136 frames dropped. CPU use averaged 83.2% and peaked at 131.5% (one core equals 100%). Browser PSS was 777 MiB at the median and 792 MiB at peak. System available memory reached a low of 1,476 MiB. Playback looked smooth on the built-in panel. <a href=\"https://www.youtube.com/watch?v=SkVqJ1SGeL0\">Test video</a>",
+          "<strong>Fullscreen stalls.</strong> A separate YouTube attempt left the iMac unresponsive while the video was loading. It recovered after a reboot. With the idle lock disabled, a silent local 1080p clip stalled at 4.26 seconds just after entering fullscreen. The system still responded and the kernel logged no GPU reset during that test. Stable fullscreen YouTube playback remains unverified.",
+          "With a local clip, playback advanced at 1920×1080 when only the browser window was fullscreen. It stopped when the video element entered fullscreen at the same display size. In one run, leaving video fullscreen restored playback while the window stayed fullscreen. In the second run, the iMac stopped responding over the network just after leaving video fullscreen. Window fullscreen worked with the local clip. Its behavior on YouTube remains unverified."
+        ]
+      ],
+      [
         "provenance",
         "Patch provenance and what this project added",
         [
@@ -671,7 +699,8 @@
           "Nov 27, 2026: added the 60-frame H.264 decode check on 4.6 RC1, the installed Chromium’s lack of H.264 support, and the Codex app update.",
           "Nov 27 evening: added H.264 GPU decoding in YouTube, CPU measurements with the panel on and off, pixel checks for partial readback, and the 2009 playback context. Reordered the diary and its contents by date.",
           "Sun, Nov 29, 2026: documented moving /tmp to disk on the 4 GB iMac and the 90-second WebKitGTK trials at 720p and 1080p.",
-          "Same-day update: added dropped frames, CPU usage, memory use and memory pressure from about 10 minutes of silent 1080p playback in WebKitGTK."
+          "Same-day update: added dropped frames, CPU usage, memory use and memory pressure from about 10 minutes of silent 1080p playback in WebKitGTK.",
+          "Nov 29 evening: recorded Radeon H.264 decoding in WebKitGTK at 720p and 1080p, the fullscreen test stalls, and recovery after reboot."
         ]
       ]
     ],
@@ -742,7 +771,8 @@
         [
           "disk-tmp",
           "webkit-90s",
-          "webkit-10min"
+          "webkit-10min",
+          "webkit-uvd"
         ]
       ],
       [
