@@ -13,7 +13,7 @@
 <div class="toc-group"><a class="toc-heading" href="#2026-11-24">11月24日 · ログインと描画</a><ul><li><a href="#login">電源投入からログイン画面まで</a></li><li><a href="#codex">Codex デスクトップを導入</a></li><li><a href="#daily">実機の設定と開発環境</a></li><li><a href="#chromium-wayland">Wayland で描き残しを切り分ける</a></li></ul></div>
 <div class="toc-group"><a class="toc-heading" href="#2026-11-25">11月25日 · ブラウザーと動画</a><ul><li><a href="#chromium-readback">Chromium Readback v2 を既定に</a></li><li><a href="#yubikey">YubiKey でブラウザーにログイン</a></li><li><a href="#codex-graphics">Codex アプリの GPU 合成試験</a></li><li><a href="#video">H.264 の復号試験</a></li></ul></div>
 <div class="toc-group"><a class="toc-heading" href="#2026-11-27">11月27日 · RC1 と YouTube</a><ul><li><a href="#codex-update">Codex デスクトップの更新</a></li><li><a href="#updates">Limine で試験カーネルを起動</a></li><li><a href="#ssh-zsh">SSH でも Foot と同じ zsh</a></li><li><a href="#rc1-upgrade">4.5 から 4.6 RC1 へ上書き更新</a></li><li><a href="#youtube">YouTube の GPU 再生と負荷</a></li></ul></div>
-<div class="toc-group"><a class="toc-heading" href="#2026-11-29">11月29日 · メモリと動画再生</a><ul><li><a href="#disk-tmp">4 GB機の /tmp をディスクへ</a></li><li><a href="#webkit-90s">WebKitGTK で YouTube の720pと1080pを再生</a></li></ul></div>
+<div class="toc-group"><a class="toc-heading" href="#2026-11-29">11月29日 · メモリと動画再生</a><ul><li><a href="#disk-tmp">4 GB機の /tmp をディスクへ</a></li><li><a href="#webkit-90s">WebKitGTK で YouTube の720pと1080pを再生</a></li><li><a href="#webkit-10min">WebKitGTK で YouTube の1080pを約10分再生</a></li></ul></div>
 <div class="toc-group"><a class="toc-heading" href="#record">パッチ・資料・追記履歴</a><ul><li><a href="#provenance">修正の出自と、今回作った部分</a></li><li><a href="#patches">パッチとビルド設定</a></li><li><a href="#references">参考資料</a></li><li><a href="#journal">追記履歴</a></li></ul></div></nav><div class="article"><article><section class="chapter" id="2026-11-23"><h2>11月23日 · 導入と初回起動</h2>
 <section id="display"><h3>Radeonと内蔵画面</h3>
 <p>標準の起動画面が4分割で重複して見える問題に対し、Omarchy 4.5.0をベースに改修版R2を作成した。対象機種かつ1080pの内蔵パネルに絞り、起動時のパネル設定を補正。クロックを108 MHzから138.5 MHzに変更し、RGB888/FPDIを有効化した。GPUのROMには書き込んでいない。</p>
@@ -136,7 +136,12 @@
 <p>WebKitGTK の試作ブラウザーで、同じ動画を内蔵画面に表示した。一時プロファイル、再生時計に同期する無音出力、Radeon UVD を無効にした通常起動を使用。YouTube の画質を指定し、実際の動画の解像度を確認した。</p>
 <p><strong>720p（1280×720）。</strong> 90.0秒連続再生し、2,160フレーム中コマ落ち0。ブラウザーのCPU使用率は平均101.7%、最大137.4%。メモリ（PSS）は中央値911 MiB、最大986 MiB。</p>
 <p><strong>1080p（1920×1080）。</strong> 91.8秒連続再生し、2,204フレーム中コマ落ち0。CPU使用率は平均125.6%、最大157.1%。メモリ（PSS）は中央値858 MiB、最大1,102 MiB。</p>
-<p>CPU使用率は1コアを100%とし、PSSは共有メモリをプロセス間で按分した値。いずれもGPUの停止やリセットは記録されなかった。同じ1本の動画で各1回の測定。さらに長時間の再生や別の動画は未検証。 <a href="https://www.youtube.com/watch?v=YE7VzlLtp-4">試験動画の Big Buck Bunny</a></p>
+<p>CPU使用率は1コアを100%とし、PSSは共有メモリをプロセス間で按分した値。いずれもGPUの停止やリセットは記録されなかった。同じ1本の動画で各1回の測定。 <a href="https://www.youtube.com/watch?v=YE7VzlLtp-4">試験動画の Big Buck Bunny</a></p>
+</section>
+<section id="webkit-10min"><h3>WebKitGTK で YouTube の1080pを約10分再生</h3>
+<p>ディスク上の <code>/tmp</code> を使う4 GBの実機で、同じ Big Buck Bunny を内蔵画面に表示した。一時プロファイル、無音出力、Radeon UVD 無効の条件で、1920×1080を9分50秒連続再生。14,003フレーム中12フレーム（0.086%）が落ちた。GPUの停止やリセットは記録されなかった。</p>
+<p>ブラウザー一式のCPU使用率は平均114.4%、最大151.0%（1コア＝100%）。メモリ使用量（PSS）は中央値844.6 MiB、最大901.0 MiB。システム全体の利用可能メモリは最少1,067 MiB、中央値1,382 MiB、再生終了直前は1,348 MiBだった。</p>
+<p>メモリ圧迫で稼働中のすべてのタスクが待たされた時間の割合（PSI <code>full</code> の10秒平均）は最大0.36%。試験サービスのスワップ使用は最大11.8 MiBで、持続的なメモリ圧迫は観測されなかった。この結果は1本の動画を約10分再生した1回の測定。</p>
 </section>
 </section>
 <section class="chapter" id="record"><h2>パッチ・資料・追記履歴</h2>
@@ -170,6 +175,7 @@
 <p>同日追記：4.6 RC1 の実機での H.264 復号60フレームの照合と、既存 Chromium の H.264 非対応を追記。Codex アプリの更新も記録。</p>
 <p>同日夜：YouTube の H.264 GPU 復号、点灯時と消灯時のCPU計測、部分読み戻しの画素照合、当時の画質を追記。本文と目次を日付順に整理。</p>
 <p>2026年11月29日（日）：4 GBの実機で /tmp をディスクへ切り替えた測定と、WebKitGTK の720p・1080p再生試験を追記。</p>
+<p>同日追記：WebKitGTK で1080pを約10分無音再生し、コマ落ち、CPU使用率、メモリ使用量と圧迫の測定結果を記録。</p>
 </section>
 </section></article><aside class="callouts"><h2>検証状況</h2><h3>実機で確認</h3><ul><li>内蔵SDからインストーラー起動・導入</li><li>導入後のOmarchy起動・Wi-Fi接続</li><li>Chromium内のちらつきがGPU無効化で解消</li><li>GPUテスト後、再ログインで通常のデスクトップに復帰</li><li>Codex CLIのデバイスコード認証</li><li>実機のCodexデスクトップからコマンドとGUIを検証</li><li>Chromium Readback v2 で Radeon の GPU 合成と WebGL</li><li>再起動後のディスク自動解除と SDDM ログイン画面の起動（遠隔確認）</li><li>USB-A 変換アダプタと YubiKey で Google とブラウザ版 ChatGPT にログイン</li><li>内蔵ディスクから試験カーネル 7.3.6 を起動し、Hyprland が内蔵 1080p を Radeon で描画</li><li>4.6 RC1 への上書き更新後、ディスクの自動解除、内蔵 1080p での Hyprland ログインと Radeon 描画</li><li>4.6 RC1 の試験起動で、ローカル H.264 動画60フレームを Radeon で復号し CPU 参照と照合</li><li>試験用 Chromium で YouTube の720p・H.264を Radeon で復号</li><li>WebKitGTK で YouTube の720pと1080pをそれぞれ約90秒、コマ落ち0で再生</li></ul><h3 class="pending">未確認</h3><ul><li>最終インストール後のHigh Sierra起動</li><li>SDカードを抜いた状態での起動</li><li>他のアプリの描画と長時間の安定性</li><li>iMac 専用パッケージを使った今後の Omarchy 更新</li><li>Radeon での長時間動画再生と、Chromium の部分読み戻しを使った内蔵画面の目視</li><li>点灯時の YouTube で、全画面と部分読み戻しの負荷を同条件で比較</li></ul></aside></div></main>
 <footer><div class="wrap">非公式の実機記録。試した結果を追記していく。</div></footer></body></html>

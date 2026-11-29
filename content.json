@@ -235,7 +235,16 @@
           "WebKitGTK の試作ブラウザーで、同じ動画を内蔵画面に表示した。一時プロファイル、再生時計に同期する無音出力、Radeon UVD を無効にした通常起動を使用。YouTube の画質を指定し、実際の動画の解像度を確認した。",
           "<strong>720p（1280×720）。</strong> 90.0秒連続再生し、2,160フレーム中コマ落ち0。ブラウザーのCPU使用率は平均101.7%、最大137.4%。メモリ（PSS）は中央値911 MiB、最大986 MiB。",
           "<strong>1080p（1920×1080）。</strong> 91.8秒連続再生し、2,204フレーム中コマ落ち0。CPU使用率は平均125.6%、最大157.1%。メモリ（PSS）は中央値858 MiB、最大1,102 MiB。",
-          "CPU使用率は1コアを100%とし、PSSは共有メモリをプロセス間で按分した値。いずれもGPUの停止やリセットは記録されなかった。同じ1本の動画で各1回の測定。さらに長時間の再生や別の動画は未検証。 <a href=\"https://www.youtube.com/watch?v=YE7VzlLtp-4\">試験動画の Big Buck Bunny</a>"
+          "CPU使用率は1コアを100%とし、PSSは共有メモリをプロセス間で按分した値。いずれもGPUの停止やリセットは記録されなかった。同じ1本の動画で各1回の測定。 <a href=\"https://www.youtube.com/watch?v=YE7VzlLtp-4\">試験動画の Big Buck Bunny</a>"
+        ]
+      ],
+      [
+        "webkit-10min",
+        "WebKitGTK で YouTube の1080pを約10分再生",
+        [
+          "ディスク上の <code>/tmp</code> を使う4 GBの実機で、同じ Big Buck Bunny を内蔵画面に表示した。一時プロファイル、無音出力、Radeon UVD 無効の条件で、1920×1080を9分50秒連続再生。14,003フレーム中12フレーム（0.086%）が落ちた。GPUの停止やリセットは記録されなかった。",
+          "ブラウザー一式のCPU使用率は平均114.4%、最大151.0%（1コア＝100%）。メモリ使用量（PSS）は中央値844.6 MiB、最大901.0 MiB。システム全体の利用可能メモリは最少1,067 MiB、中央値1,382 MiB、再生終了直前は1,348 MiBだった。",
+          "メモリ圧迫で稼働中のすべてのタスクが待たされた時間の割合（PSI <code>full</code> の10秒平均）は最大0.36%。試験サービスのスワップ使用は最大11.8 MiBで、持続的なメモリ圧迫は観測されなかった。この結果は1本の動画を約10分再生した1回の測定。"
         ]
       ],
       [
@@ -282,7 +291,8 @@
           "2026年11月27日（金）：Limine の試験カーネル、初回の起動停止、モジュールのパッケージ化による復旧を追記。仮想マシンと実機の 4.6 RC1 上書き更新、仮想マシンでの 4.5 への復帰、実機での内蔵 1080p・Radeon 描画と設定移行を記録。",
           "同日追記：4.6 RC1 の実機での H.264 復号60フレームの照合と、既存 Chromium の H.264 非対応を追記。Codex アプリの更新も記録。",
           "同日夜：YouTube の H.264 GPU 復号、点灯時と消灯時のCPU計測、部分読み戻しの画素照合、当時の画質を追記。本文と目次を日付順に整理。",
-          "2026年11月29日（日）：4 GBの実機で /tmp をディスクへ切り替えた測定と、WebKitGTK の720p・1080p再生試験を追記。"
+          "2026年11月29日（日）：4 GBの実機で /tmp をディスクへ切り替えた測定と、WebKitGTK の720p・1080p再生試験を追記。",
+          "同日追記：WebKitGTK で1080pを約10分無音再生し、コマ落ち、CPU使用率、メモリ使用量と圧迫の測定結果を記録。"
         ]
       ]
     ],
@@ -352,7 +362,8 @@
         "11月29日 · メモリと動画再生",
         [
           "disk-tmp",
-          "webkit-90s"
+          "webkit-90s",
+          "webkit-10min"
         ]
       ],
       [
@@ -603,7 +614,16 @@
           "We played the same video on the built-in display in a WebKitGTK preview browser. Both trials used a temporary profile, a clock-synchronized silent audio sink and the normal boot with Radeon UVD disabled. We selected each quality in YouTube and verified the decoded video dimensions.",
           "<strong>720p (1280×720).</strong> 90.0 seconds of continuous playback, zero dropped frames out of 2,160. Browser CPU averaged 101.7% and peaked at 137.4%. Browser memory was 911 MiB median and 986 MiB peak PSS.",
           "<strong>1080p (1920×1080).</strong> 91.8 seconds of continuous playback, zero dropped frames out of 2,204. Browser CPU averaged 125.6% and peaked at 157.1%. Browser memory was 858 MiB median and 1,102 MiB peak PSS.",
-          "CPU usage is expressed with one core equal to 100%. PSS counts each process’s share of shared memory. Neither trial recorded a GPU hang or reset. These were individual runs of one video. Longer sessions and other videos remain untested. <a href=\"https://www.youtube.com/watch?v=YE7VzlLtp-4\">Big Buck Bunny, the test video</a>"
+          "CPU usage is expressed with one core equal to 100%. PSS counts each process’s share of shared memory. Neither trial recorded a GPU hang or reset. These were individual runs of one video. <a href=\"https://www.youtube.com/watch?v=YE7VzlLtp-4\">Big Buck Bunny, the test video</a>"
+        ]
+      ],
+      [
+        "webkit-10min",
+        "About 10 minutes of 1080p YouTube playback in WebKitGTK",
+        [
+          "With disk-backed <code>/tmp</code> on the 4 GB iMac, we played the same Big Buck Bunny clip on the built-in display. The test used a temporary browser profile, silent audio output and Radeon UVD disabled. The clip played at 1920×1080 for 9 minutes and 50 seconds. The browser dropped 12 of 14,003 frames (0.086%). No GPU hangs or resets appeared in the logs.",
+          "Browser CPU averaged 114.4% and peaked at 151.0% (one core equals 100%). Browser memory (PSS) was 844.6 MiB median and 901.0 MiB peak. Available system memory was 1,067 MiB at its lowest, 1,382 MiB at the median and 1,348 MiB just before playback ended.",
+          "The 10-second average share of time when all active tasks were stalled on memory (PSI <code>full</code>) peaked at 0.36%. The test service used up to 11.8 MiB of swap. We saw no sustained memory pressure during this single run of one clip."
         ]
       ],
       [
@@ -650,7 +670,8 @@
           "Nov 27, 2026: documented the Limine trial, the first boot failure and the fix to package the trial modules. Added the VM and iMac in-place upgrades to 4.6 RC1, the VM’s return to 4.5, and the iMac’s 1080p Radeon desktop and completed migrations.",
           "Nov 27, 2026: added the 60-frame H.264 decode check on 4.6 RC1, the installed Chromium’s lack of H.264 support, and the Codex app update.",
           "Nov 27 evening: added H.264 GPU decoding in YouTube, CPU measurements with the panel on and off, pixel checks for partial readback, and the 2009 playback context. Reordered the diary and its contents by date.",
-          "Sun, Nov 29, 2026: documented moving /tmp to disk on the 4 GB iMac and the 90-second WebKitGTK trials at 720p and 1080p."
+          "Sun, Nov 29, 2026: documented moving /tmp to disk on the 4 GB iMac and the 90-second WebKitGTK trials at 720p and 1080p.",
+          "Same-day update: added dropped frames, CPU usage, memory use and memory pressure from about 10 minutes of silent 1080p playback in WebKitGTK."
         ]
       ]
     ],
@@ -720,7 +741,8 @@
         "Nov 29 · Memory and video playback",
         [
           "disk-tmp",
-          "webkit-90s"
+          "webkit-90s",
+          "webkit-10min"
         ]
       ],
       [
