@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年11月27日（金）更新",
+    "date": "実機記録 · 2026年11月29日（日）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -27,7 +27,8 @@
       "内蔵ディスクから試験カーネル 7.3.6 を起動し、Hyprland が内蔵 1080p を Radeon で描画",
       "4.6 RC1 への上書き更新後、ディスクの自動解除、内蔵 1080p での Hyprland ログインと Radeon 描画",
       "4.6 RC1 の試験起動で、ローカル H.264 動画60フレームを Radeon で復号し CPU 参照と照合",
-      "試験用 Chromium で YouTube の720p・H.264を Radeon で復号"
+      "試験用 Chromium で YouTube の720p・H.264を Radeon で復号",
+      "WebKitGTK で YouTube の720pと1080pをそれぞれ約90秒、コマ落ち0で再生"
     ],
     "pending": [
       "最終インストール後のHigh Sierra起動",
@@ -219,6 +220,24 @@
         ]
       ],
       [
+        "disk-tmp",
+        "4 GB機の /tmp をディスクへ",
+        [
+          "Chromium を閉じた後も、tmpfs 上の <code>/tmp</code> に約1 GiBの一時ファイルが残り、圧縮スワップを使っていた。ファイルをディスクに退避すると、利用可能メモリは1,508→2,431 MiB（923 MiB増）、zram の物理メモリ使用は約968→60 MiBになった。",
+          "この4 GBの iMac では systemd の <code>tmp.mount</code> を無効化して再起動した。<code>/tmp</code> が内蔵 Btrfs 上にあり、一般ユーザーで書き込めることを確認。ログイン後にブラウザーと Codex を閉じた状態で測ると、利用可能メモリは2,749 MiBで、メモリ圧迫は観測されなかった。"
+        ]
+      ],
+      [
+        "webkit-90s",
+        "WebKitGTK で YouTube の720pと1080pを再生",
+        [
+          "WebKitGTK の試作ブラウザーで、同じ動画を内蔵画面に表示した。一時プロファイル、再生時計に同期する無音出力、Radeon UVD を無効にした通常起動を使用。YouTube の画質を指定し、実際の動画の解像度を確認した。",
+          "<strong>720p（1280×720）。</strong> 90.0秒連続再生し、2,160フレーム中コマ落ち0。ブラウザーのCPU使用率は平均101.7%、最大137.4%。メモリ（PSS）は中央値911 MiB、最大986 MiB。",
+          "<strong>1080p（1920×1080）。</strong> 91.8秒連続再生し、2,204フレーム中コマ落ち0。CPU使用率は平均125.6%、最大157.1%。メモリ（PSS）は中央値858 MiB、最大1,102 MiB。",
+          "CPU使用率は1コアを100%とし、PSSは共有メモリをプロセス間で按分した値。いずれもGPUの停止やリセットは記録されなかった。同じ1本の動画で各1回の測定。さらに長時間の再生や別の動画は未検証。 <a href=\"https://www.youtube.com/watch?v=YE7VzlLtp-4\">試験動画の Big Buck Bunny</a>"
+        ]
+      ],
+      [
         "provenance",
         "修正の出自と、今回作った部分",
         [
@@ -261,7 +280,8 @@
           "同日夜：H.264 の540コマ比較、mpv 再生時の負荷、全編測定の中断と再起動後の USB マウス再検出を追記。",
           "2026年11月27日（金）：Limine の試験カーネル、初回の起動停止、モジュールのパッケージ化による復旧を追記。仮想マシンと実機の 4.6 RC1 上書き更新、仮想マシンでの 4.5 への復帰、実機での内蔵 1080p・Radeon 描画と設定移行を記録。",
           "同日追記：4.6 RC1 の実機での H.264 復号60フレームの照合と、既存 Chromium の H.264 非対応を追記。Codex アプリの更新も記録。",
-          "同日夜：YouTube の H.264 GPU 復号、点灯時と消灯時のCPU計測、部分読み戻しの画素照合、当時の画質を追記。本文と目次を日付順に整理。"
+          "同日夜：YouTube の H.264 GPU 復号、点灯時と消灯時のCPU計測、部分読み戻しの画素照合、当時の画質を追記。本文と目次を日付順に整理。",
+          "2026年11月29日（日）：4 GBの実機で /tmp をディスクへ切り替えた測定と、WebKitGTK の720p・1080p再生試験を追記。"
         ]
       ]
     ],
@@ -327,6 +347,14 @@
         ]
       ],
       [
+        "2026-11-29",
+        "11月29日 · メモリと動画再生",
+        [
+          "disk-tmp",
+          "webkit-90s"
+        ]
+      ],
+      [
         "record",
         "パッチ・資料・追記履歴",
         [
@@ -347,7 +375,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED FRI, NOV 27, 2026",
+    "date": "HARDWARE REPORT · UPDATED SUN, NOV 29, 2026",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -366,7 +394,8 @@
       "Trial kernel 7.3.6 booted from the internal drive, with Radeon rendering in Hyprland at 1080p",
       "Disk auto-unlock and a Hyprland login at 1080p with Radeon rendering after the in-place 4.6 RC1 upgrade",
       "All 60 frames of a local H.264 clip decoded by Radeon matched the CPU reference on a 4.6 RC1 trial boot",
-      "Radeon decoded 720p H.264 on YouTube in a Chromium test build"
+      "Radeon decoded 720p H.264 on YouTube in a Chromium test build",
+      "WebKitGTK played YouTube at 720p and 1080p for about 90 seconds each with zero dropped frames"
     ],
     "pending": [
       "High Sierra boot after final install",
@@ -558,6 +587,24 @@
         ]
       ],
       [
+        "disk-tmp",
+        "Moving /tmp to disk on the 4 GB iMac",
+        [
+          "Chromium had left about 1 GiB of temporary files in <code>/tmp</code>. That directory was on tmpfs, and the files were still using compressed swap after the browser closed. Moving the files to disk raised available memory from 1,508 to 2,431 MiB, a gain of 923 MiB. The physical RAM used by zram fell from about 968 to 60 MiB.",
+          "For this 4 GB iMac, we disabled the systemd <code>tmp.mount</code> unit and rebooted. We verified that <code>/tmp</code> was now on the internal Btrfs filesystem and that an ordinary user could write to it. With the desktop logged in and both the browser and Codex closed, a later sample showed 2,749 MiB available and no measurable memory pressure."
+        ]
+      ],
+      [
+        "webkit-90s",
+        "WebKitGTK plays YouTube at 720p and 1080p",
+        [
+          "We played the same video on the built-in display in a WebKitGTK preview browser. Both trials used a temporary profile, a clock-synchronized silent audio sink and the normal boot with Radeon UVD disabled. We selected each quality in YouTube and verified the decoded video dimensions.",
+          "<strong>720p (1280×720).</strong> 90.0 seconds of continuous playback, zero dropped frames out of 2,160. Browser CPU averaged 101.7% and peaked at 137.4%. Browser memory was 911 MiB median and 986 MiB peak PSS.",
+          "<strong>1080p (1920×1080).</strong> 91.8 seconds of continuous playback, zero dropped frames out of 2,204. Browser CPU averaged 125.6% and peaked at 157.1%. Browser memory was 858 MiB median and 1,102 MiB peak PSS.",
+          "CPU usage is expressed with one core equal to 100%. PSS counts each process’s share of shared memory. Neither trial recorded a GPU hang or reset. These were individual runs of one video. Longer sessions and other videos remain untested. <a href=\"https://www.youtube.com/watch?v=YE7VzlLtp-4\">Big Buck Bunny, the test video</a>"
+        ]
+      ],
+      [
         "provenance",
         "Patch provenance and what this project added",
         [
@@ -600,7 +647,8 @@
           "Nov 25 evening: recorded the 540-frame H.264 comparison, mpv playback load, the interrupted full-length test and USB mouse redetection after reboot.",
           "Nov 27, 2026: documented the Limine trial, the first boot failure and the fix to package the trial modules. Added the VM and iMac in-place upgrades to 4.6 RC1, the VM’s return to 4.5, and the iMac’s 1080p Radeon desktop and completed migrations.",
           "Nov 27, 2026: added the 60-frame H.264 decode check on 4.6 RC1, the installed Chromium’s lack of H.264 support, and the Codex app update.",
-          "Nov 27 evening: added H.264 GPU decoding in YouTube, CPU measurements with the panel on and off, pixel checks for partial readback, and the 2009 playback context. Reordered the diary and its contents by date."
+          "Nov 27 evening: added H.264 GPU decoding in YouTube, CPU measurements with the panel on and off, pixel checks for partial readback, and the 2009 playback context. Reordered the diary and its contents by date.",
+          "Sun, Nov 29, 2026: documented moving /tmp to disk on the 4 GB iMac and the 90-second WebKitGTK trials at 720p and 1080p."
         ]
       ]
     ],
@@ -663,6 +711,14 @@
           "ssh-zsh",
           "rc1-upgrade",
           "youtube"
+        ]
+      ],
+      [
+        "2026-11-29",
+        "Nov 29 · Memory and video playback",
+        [
+          "disk-tmp",
+          "webkit-90s"
         ]
       ],
       [
