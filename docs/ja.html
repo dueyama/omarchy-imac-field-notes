@@ -128,6 +128,7 @@
 </section>
 <section class="chapter" id="2026-11-29"><h2>11月29日 · メモリと動画再生</h2>
 <section id="disk-tmp"><h3>4 GB機の /tmp をディスクへ</h3>
+<p>このiMacに入れた Omarchy の標準設定では、systemd が <code>/tmp</code> を tmpfs としてマウントしていた。4 GB構成では、ここに大きな一時ファイルが残ると、次に開くアプリが使えるメモリを圧迫する。</p>
 <p>Chromium を閉じた後も、tmpfs 上の <code>/tmp</code> に約1 GiBの一時ファイルが残り、圧縮スワップを使っていた。ファイルをディスクに退避すると、利用可能メモリは1,508→2,431 MiB（923 MiB増）、zram の物理メモリ使用は約968→60 MiBになった。</p>
 <p>この4 GBの iMac では systemd の <code>tmp.mount</code> を無効化して再起動した。<code>/tmp</code> が内蔵 Btrfs 上にあり、一般ユーザーで書き込めることを確認。ログイン後にブラウザーと Codex を閉じた状態で測ると、利用可能メモリは2,749 MiBで、メモリ圧迫は観測されなかった。</p>
 </section>

@@ -223,6 +223,7 @@
         "disk-tmp",
         "4 GB機の /tmp をディスクへ",
         [
+          "このiMacに入れた Omarchy の標準設定では、systemd が <code>/tmp</code> を tmpfs としてマウントしていた。4 GB構成では、ここに大きな一時ファイルが残ると、次に開くアプリが使えるメモリを圧迫する。",
           "Chromium を閉じた後も、tmpfs 上の <code>/tmp</code> に約1 GiBの一時ファイルが残り、圧縮スワップを使っていた。ファイルをディスクに退避すると、利用可能メモリは1,508→2,431 MiB（923 MiB増）、zram の物理メモリ使用は約968→60 MiBになった。",
           "この4 GBの iMac では systemd の <code>tmp.mount</code> を無効化して再起動した。<code>/tmp</code> が内蔵 Btrfs 上にあり、一般ユーザーで書き込めることを確認。ログイン後にブラウザーと Codex を閉じた状態で測ると、利用可能メモリは2,749 MiBで、メモリ圧迫は観測されなかった。"
         ]
@@ -590,7 +591,8 @@
         "disk-tmp",
         "Moving /tmp to disk on the 4 GB iMac",
         [
-          "Chromium had left about 1 GiB of temporary files in <code>/tmp</code>. That directory was on tmpfs, and the files were still using compressed swap after the browser closed. Moving the files to disk raised available memory from 1,508 to 2,431 MiB, a gain of 923 MiB. The physical RAM used by zram fell from about 968 to 60 MiB.",
+          "In the default configuration of this Omarchy installation, systemd mounted <code>/tmp</code> as tmpfs. On a machine with 4 GB of RAM, large temporary files left there can leave less memory for the next application.",
+          "Chromium had left about 1 GiB of temporary files in <code>/tmp</code>, and the files were still using compressed swap after the browser closed. Moving the files to disk raised available memory from 1,508 to 2,431 MiB, a gain of 923 MiB. The physical RAM used by zram fell from about 968 to 60 MiB.",
           "For this 4 GB iMac, we disabled the systemd <code>tmp.mount</code> unit and rebooted. We verified that <code>/tmp</code> was now on the internal Btrfs filesystem and that an ordinary user could write to it. With the desktop logged in and both the browser and Codex closed, a later sample showed 2,749 MiB available and no measurable memory pressure."
         ]
       ],
