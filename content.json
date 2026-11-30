@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年11月29日（日）更新",
+    "date": "実機記録 · 2026年11月30日（月）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -261,6 +261,16 @@
         ]
       ],
       [
+        "webkit-fullscreen-debug",
+        "赤い映像を直し、YouTubeのフリーズを追う",
+        [
+          "その後、同じ1080pのH.264映像を保存して、復号と表示を切り分けた。Radeon UVDで復号した12フレームは参照と完全に一致した。同じフレームをGStreamerのDMA-BUF直接取り込みでOpenGLに渡すと、緑と青の成分が失われた。色の成分ごとに取り込む方式へ変え、UVDとOpenGLを使ったまま色が戻った。復号からOpenGLへの受け渡しは、画面に出さない条件で2方式とも75.2秒間通った。",
+          "WebKitGTKには、ミュートした動画が全画面に入ると画面外と判定して止める問題もあった。一時設定でその停止を抑え、色を修正した状態でYouTubeを全画面再生したところ、正常な色で約20秒の再生を観測したあとにiMacが固まった。その後、可視判定そのものを修正した。ローカル試験ではウィンドウ表示が正常に見える一方、全画面で映像が乱れた。別の試験では、保存済みの映像をiMac内で再生して全画面に切り替えた際にも本体が応答しなくなった。",
+          "WebKitGTKのGPU描画用バッファーをリニア配置に変え、Radeonの照会で実際に配置が変わることを確認した。この試作版では、保存済みの映像が全画面への切り替えと解除を通過。34.04秒、提示820フレームまで進み、再生統計上のコマ落ちは0だった。",
+          "最後の無音YouTube試験では、全画面に入る前の通常ウィンドウで1080pが4.74秒進んだところで停止した。別マシンに転送したログは、WebKitがGPUとの同期処理に入ったところまで残った。完了の行は届かず、SSHも応答しなくなった。最後の利用可能メモリは1,290 MiB。フリーズの原因はまだ特定できていない。Radeon UVDでYouTubeを安定して全画面再生できるかは引き続き検証が必要。"
+        ]
+      ],
+      [
         "provenance",
         "修正の出自と、今回作った部分",
         [
@@ -306,7 +316,8 @@
           "同日夜：YouTube の H.264 GPU 復号、点灯時と消灯時のCPU計測、部分読み戻しの画素照合、当時の画質を追記。本文と目次を日付順に整理。",
           "2026年11月29日（日）：4 GBの実機で /tmp をディスクへ切り替えた測定と、WebKitGTK の720p・1080p再生試験を追記。",
           "同日追記：WebKitGTK で1080pを約10分無音再生し、コマ落ち、CPU使用率、メモリ使用量と圧迫の測定結果を記録。",
-          "同日夜：RadeonのH.264復号を使ったWebKitGTKの720p・1080p、全画面試験での停止と再起動後の復帰を追記。"
+          "同日夜：RadeonのH.264復号を使ったWebKitGTKの720p・1080p、全画面試験での停止と再起動後の復帰を追記。",
+          "同日夜の追記：赤い映像の原因、保存した映像での全画面試験、YouTubeが固まる直前のGPU同期ログを記録。"
         ]
       ]
     ],
@@ -378,7 +389,8 @@
           "disk-tmp",
           "webkit-90s",
           "webkit-10min",
-          "webkit-uvd"
+          "webkit-uvd",
+          "webkit-fullscreen-debug"
         ]
       ],
       [
@@ -402,7 +414,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED SUN, NOV 29, 2026",
+    "date": "HARDWARE REPORT · UPDATED MON, NOV 30, 2026",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -655,6 +667,16 @@
         ]
       ],
       [
+        "webkit-fullscreen-debug",
+        "Fixing the red frames and tracing the YouTube freeze",
+        [
+          "Later that evening, I used a saved copy of the same 1080p H.264 stream to separate decoding from display. All 12 frames compared matched the reference after Radeon UVD decoding. GStreamer’s direct DMA-BUF import into OpenGL lost the green and blue channels in those same frames. A per-plane import restored the correct colors while retaining UVD and OpenGL. Both tested routes from the decoder to OpenGL ran for 75.2 seconds without displaying the video.",
+          "WebKitGTK’s visibility check could pause a muted video on entering fullscreen. I tested the corrected color path with a temporary override for that pause. YouTube showed correct colors for about 20 seconds of observed fullscreen playback before the iMac froze. I then patched the visibility check itself. In a later local test the windowed picture looked normal and the fullscreen picture was corrupted. Another run froze as the saved video entered fullscreen, with the clip served locally on the iMac.",
+          "I tried a linear layout for WebKitGTK’s GPU rendering buffers. A Radeon buffer query confirmed that this changed the layout. The local clip made it through fullscreen and back to a window and finished at 34.04 seconds, with 820 presented frames and zero drops reported.",
+          "The final silent YouTube run stopped at 4.74 seconds in a window at 1080p, before fullscreen. I streamed the logs to a second machine. The last rendering trace showed WebKit entering the GPU synchronization step. No completion message arrived, and SSH stopped responding. The last sample showed 1,290 MiB of available memory. The exact cause of the lockup is still unknown, and stable fullscreen playback with Radeon UVD remains open."
+        ]
+      ],
+      [
         "provenance",
         "Patch provenance and what this project added",
         [
@@ -700,7 +722,8 @@
           "Nov 27 evening: added H.264 GPU decoding in YouTube, CPU measurements with the panel on and off, pixel checks for partial readback, and the 2009 playback context. Reordered the diary and its contents by date.",
           "Sun, Nov 29, 2026: documented moving /tmp to disk on the 4 GB iMac and the 90-second WebKitGTK trials at 720p and 1080p.",
           "Same-day update: added dropped frames, CPU usage, memory use and memory pressure from about 10 minutes of silent 1080p playback in WebKitGTK.",
-          "Nov 29 evening: recorded Radeon H.264 decoding in WebKitGTK at 720p and 1080p, the fullscreen test stalls, and recovery after reboot."
+          "Nov 29 evening: recorded Radeon H.264 decoding in WebKitGTK at 720p and 1080p, the fullscreen test stalls, and recovery after reboot.",
+          "Nov 29 late evening: recorded the red-frame diagnosis, local fullscreen comparisons, and the last GPU synchronization trace before the YouTube freeze."
         ]
       ]
     ],
@@ -772,7 +795,8 @@
           "disk-tmp",
           "webkit-90s",
           "webkit-10min",
-          "webkit-uvd"
+          "webkit-uvd",
+          "webkit-fullscreen-debug"
         ]
       ],
       [
