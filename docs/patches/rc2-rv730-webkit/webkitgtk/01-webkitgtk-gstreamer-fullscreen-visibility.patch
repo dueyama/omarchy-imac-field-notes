@@ -1,0 +1,13 @@
+--- a/Source/WebCore/platform/graphics/gstreamer/MediaPlayerPrivateGStreamer.cpp
++++ b/Source/WebCore/platform/graphics/gstreamer/MediaPlayerPrivateGStreamer.cpp
+@@ -4231,7 +4231,9 @@
+ 
+ void MediaPlayerPrivateGStreamer::setViewportVisibility(ViewportVisibility visibility)
+ {
+-    bool isVisible = visibility == ViewportVisibility::VisibleInViewport;
++    bool isVisible = visibility == ViewportVisibility::VisibleInViewport
++        || visibility == ViewportVisibility::VisibleInFullscreen
++        || visibility == ViewportVisibility::VisibleInPictureInPicture;
+     GST_DEBUG_OBJECT(pipeline(), "Player is now %svisible in the viewport", isVisible ? "" : "not ");
+ 
+     if (isMediaStreamPlayer() || isVisible == m_isVisibleInViewport)

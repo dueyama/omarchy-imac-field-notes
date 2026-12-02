@@ -1,0 +1,21 @@
+--- a/Source/WebCore/platform/graphics/gstreamer/GLVideoSinkGStreamer.cpp
++++ b/Source/WebCore/platform/graphics/gstreamer/GLVideoSinkGStreamer.cpp
+@@ -155,6 +155,18 @@
+     gst_caps_set_features(glCaps.get(), 0, gst_caps_features_new(GST_CAPS_FEATURE_MEMORY_GL_MEMORY, nullptr));
+     gst_caps_append(caps.get(), glCaps.leakRef());
+ 
++    if (!quirkGLCaps) {
++        const char* mode = g_getenv("WEBKIT_GST_PREFER_NV12_2D");
++        bool requireNV12 = !g_strcmp0(mode, "strict");
++        if (requireNV12 || !g_strcmp0(mode, "1")) {
++            GRefPtr preferred = adoptGRef(gst_caps_from_string("video/x-raw(" GST_CAPS_FEATURE_MEMORY_GL_MEMORY "), format=(string)NV12, texture-target=(string)2D"));
++            if (!requireNV12)
++                gst_caps_append(preferred.get(), caps.leakRef());
++            caps = WTF::move(preferred);
++            GST_INFO_OBJECT(sink, "GLMemory NV12 2D negotiation mode: %s", mode);
++        }
++    }
++
+     GRefPtr sinkPad = adoptGRef(gst_element_get_static_pad(sink->priv->queue.get(), "sink"));
+ 
+     if (!quirkGLCaps) {

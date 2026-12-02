@@ -1,0 +1,41 @@
+--- a/gst-libs/gst/gl/gstglupload.c
++++ b/gst-libs/gst/gl/gstglupload.c
+@@ -1185,6 +1185,7 @@
+   guint n_mem;
+ 
+   gboolean direct;
++  gboolean disable_direct;
+   GstGLTextureTarget target;
+   GstVideoInfo out_info;
+   /* only used for pointer comparison */
+@@ -1594,6 +1595,9 @@
+   gint fd[GST_VIDEO_MAX_PLANES];
+   guint i;
+ 
++  if (dmabuf->disable_direct)
++    return FALSE;
++
+   n_mem = gst_buffer_n_memory (buffer);
+   meta = gst_buffer_get_video_meta (buffer);
+ 
+@@ -1884,6 +1888,10 @@
+ {
+   struct DmabufUpload *dmabuf = _dma_buf_upload_new (upload);
+   dmabuf->direct = TRUE;
++  /* Some EGL drivers import multi-plane DMA-BUF but lose the chroma
++   * during the direct conversion. Preserve the other upload methods. */
++  dmabuf->disable_direct =
++      g_strcmp0 (g_getenv ("GST_GL_DISABLE_DIRECT_DMABUF"), "1") == 0;
+   gst_video_info_init (&dmabuf->out_info);
+   return dmabuf;
+ }
+@@ -1895,6 +1903,9 @@
+   struct DmabufUpload *dmabuf = impl;
+   GstCaps *ret, *tmp;
+   GstGLDrmFormatFlags flags = GST_GL_DRM_FORMAT_DIRECT_IMPORT;
++
++  if (dmabuf->disable_direct)
++    return NULL;
+ 
+   if (dmabuf->target == GST_GL_TEXTURE_TARGET_EXTERNAL_OES)
+     flags |= GST_GL_DRM_FORMAT_INCLUDE_EXTERNAL;

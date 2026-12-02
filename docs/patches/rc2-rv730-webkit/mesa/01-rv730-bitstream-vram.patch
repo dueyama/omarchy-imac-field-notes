@@ -1,0 +1,47 @@
+--- a/src/gallium/drivers/r600/radeon_uvd.c
++++ b/src/gallium/drivers/r600/radeon_uvd.c
+@@ -13,6 +13,7 @@
+ 
+ #include "pipe/p_video_codec.h"
+ 
++#include "util/u_debug.h"
+ #include "util/u_memory.h"
+ #include "util/u_video.h"
+ #include "util/vl_zscan_data.h"
+@@ -57,6 +58,7 @@
+ 	unsigned			fb_size;
+ 	uint8_t				*it;
+ 
++	enum radeon_bo_domain input_domain;
+ 	struct rvid_buffer		bs_buffers[NUM_BUFFERS];
+ 	void*				bs_ptr;
+ 	unsigned			bs_size;
+@@ -883,7 +885,7 @@
+ 		send_cmd(dec, RUVD_CMD_CONTEXT_BUFFER, dec->ctx.res->buf, 0,
+ 			RADEON_USAGE_READWRITE, RADEON_DOMAIN_VRAM);
+ 	send_cmd(dec, RUVD_CMD_BITSTREAM_BUFFER, bs_buf->res->buf,
+-		 0, RADEON_USAGE_READ, RADEON_DOMAIN_GTT);
++		 0, RADEON_USAGE_READ, dec->input_domain);
+ 	send_cmd(dec, RUVD_CMD_DECODING_TARGET_BUFFER, dt, 0,
+ 		 RADEON_USAGE_WRITE, RADEON_DOMAIN_VRAM);
+ 	send_cmd(dec, RUVD_CMD_FEEDBACK_BUFFER, msg_fb_it_buf->res->buf,
+@@ -977,6 +979,10 @@
+ 		goto error;
+ 	}
+ 
++	/* RV730 test: keep compressed input in local memory during UVD reads. */
++	bool local_input = info.family == CHIP_RV730 &&
++		debug_get_bool_option("R600_UVD_LOCAL_BITSTREAM", false);
++	dec->input_domain = local_input ? RADEON_DOMAIN_VRAM : RADEON_DOMAIN_GTT;
+ 	dec->fb_size = FB_BUFFER_SIZE;
+ 	bs_buf_size = width * height * (512 / (16 * 16));
+ 	for (i = 0; i < NUM_BUFFERS; ++i) {
+@@ -991,7 +997,7 @@
+ 		}
+ 
+ 		if (!rvid_create_buffer(dec->screen, &dec->bs_buffers[i],
+-					bs_buf_size, PIPE_USAGE_STAGING)) {
++					bs_buf_size, local_input ? PIPE_USAGE_DEFAULT : PIPE_USAGE_STAGING)) {
+ 			RVID_ERR("Can't allocated bitstream buffers.\n");
+ 			goto error;
+ 		}

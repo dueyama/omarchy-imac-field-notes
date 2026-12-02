@@ -1,0 +1,54 @@
+--- a/src/gallium/drivers/r600/radeon_uvd.c
++++ b/src/gallium/drivers/r600/radeon_uvd.c
+@@ -8,6 +8,7 @@
+ #include <sys/types.h>
+ #include <assert.h>
+ #include <errno.h>
++#include <limits.h>
+ #include <unistd.h>
+ #include <stdio.h>
+ 
+@@ -60,6 +61,7 @@
+ 	uint8_t				*it;
+ 
+ 	enum radeon_bo_domain input_domain;
++	bool                            compact_h264_input;
+ 	struct rvid_buffer		bs_buffers[NUM_BUFFERS];
+ 	void*				bs_ptr;
+ 	unsigned			bs_size;
+@@ -767,6 +769,18 @@
+ 		struct rvid_buffer *buf = &dec->bs_buffers[dec->cur_buffer];
+ 		unsigned new_size = dec->bs_size + sizes[i];
+ 
++		if (dec->compact_h264_input) {
++			/* Keep space for the firmware's zero padding after the final slice. */
++			uint64_t payload = (uint64_t)dec->bs_size + sizes[i];
++			if (payload > UINT_MAX - 127u) {
++				dec->ws->buffer_unmap(dec->ws, buf->res->buf);
++				dec->bs_ptr = NULL;
++				RVID_ERR("H.264 bitstream exceeds UVD's aligned size field.\n");
++				return;
++			}
++			new_size = align((unsigned)payload, 128);
++		}
++
+ 		if (format == PIPE_VIDEO_FORMAT_JPEG)
+ 			new_size += 2; /* save for EOI */
+ 
+@@ -1000,6 +1014,16 @@
+ 	dec->input_domain = local_input ? RADEON_DOMAIN_VRAM : RADEON_DOMAIN_GTT;
+ 	dec->fb_size = FB_BUFFER_SIZE;
+ 	bs_buf_size = width * height * (512 / (16 * 16));
++	dec->compact_h264_input = info.family == CHIP_RV730 &&
++		dec->stream_type == RUVD_CODEC_H264 &&
++		debug_get_bool_option("R600_UVD_H264_COMPACT_INPUT", false);
++	if (dec->compact_h264_input) {
++		/* Grow individual slots on demand in ruvd_decode_bitstream(). */
++		bs_buf_size = MIN2(bs_buf_size, 256 * 1024u);
++		fprintf(stderr, "IMAC_UVD_INPUT dimensions=%ux%u initial_bytes=%u slots=%u\n",
++		        width, height, bs_buf_size, NUM_BUFFERS);
++	}
++
+ 	for (i = 0; i < NUM_BUFFERS; ++i) {
+ 		unsigned msg_fb_it_size = FB_BUFFER_OFFSET + dec->fb_size;
+ 		STATIC_ASSERT(sizeof(struct ruvd_msg) <= FB_BUFFER_OFFSET);

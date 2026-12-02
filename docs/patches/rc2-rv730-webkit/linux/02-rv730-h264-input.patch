@@ -1,0 +1,196 @@
+--- a/drivers/gpu/drm/radeon/radeon.h
++++ b/drivers/gpu/drm/radeon/radeon.h
+@@ -1680,6 +1680,7 @@
+ 			      uint32_t handle, struct radeon_fence **fence);
+ int radeon_uvd_get_destroy_msg(struct radeon_device *rdev, int ring,
+ 			       uint32_t handle, struct radeon_fence **fence);
++void radeon_uvd_limit_h264_placements(struct radeon_cs_parser *p);
+ void radeon_uvd_force_into_uvd_segment(struct radeon_bo *rbo,
+ 				       uint32_t allowed_domains);
+ void radeon_uvd_free_handles(struct radeon_device *rdev,
+--- a/drivers/gpu/drm/radeon/radeon_cs.c
++++ b/drivers/gpu/drm/radeon/radeon_cs.c
+@@ -193,7 +193,7 @@
+ 	if (need_mmap_lock)
+ 		mmap_read_lock(current->mm);
+ 
+-	r = radeon_bo_list_validate(p->rdev, &p->exec, &p->validated, p->ring);
++	r = radeon_bo_list_validate(p);
+ 
+ 	if (need_mmap_lock)
+ 		mmap_read_unlock(current->mm);
+--- a/drivers/gpu/drm/radeon/radeon_object.c
++++ b/drivers/gpu/drm/radeon/radeon_object.c
+@@ -463,10 +463,12 @@
+ 	return max(bytes_moved_threshold, 1024*1024ull);
+ }
+ 
+-int radeon_bo_list_validate(struct radeon_device *rdev,
+-			    struct drm_exec *exec,
+-			    struct list_head *head, int ring)
+-{
++int radeon_bo_list_validate(struct radeon_cs_parser *p)
++{
++	struct radeon_device *rdev = p->rdev;
++	struct drm_exec *exec = &p->exec;
++	struct list_head *head = &p->validated;
++	int ring = p->ring;
+ 	struct ttm_operation_ctx ctx = { true, false };
+ 	struct radeon_bo_list *lobj;
+ 	u64 bytes_moved = 0, initial_bytes_moved;
+@@ -527,6 +529,10 @@
+ 		}
+ 		lobj->gpu_offset = radeon_bo_gpu_offset(bo);
+ 		lobj->tiling_flags = bo->tiling_flags;
++		/* The message is now resident. All relocation BOs remain reserved. */
++		if (ring == R600_RING_TYPE_UVD_INDEX && lobj == p->relocs &&
++		    list_is_first(&lobj->list, head))
++			radeon_uvd_limit_h264_placements(p);
+ 	}
+ 
+ 	return 0;
+--- a/drivers/gpu/drm/radeon/radeon_object.h
++++ b/drivers/gpu/drm/radeon/radeon_object.h
+@@ -151,9 +151,7 @@
+ extern void radeon_bo_force_delete(struct radeon_device *rdev);
+ extern int radeon_bo_init(struct radeon_device *rdev);
+ extern void radeon_bo_fini(struct radeon_device *rdev);
+-extern int radeon_bo_list_validate(struct radeon_device *rdev,
+-				   struct drm_exec *exec,
+-				   struct list_head *head, int ring);
++extern int radeon_bo_list_validate(struct radeon_cs_parser *p);
+ extern int radeon_bo_set_tiling_flags(struct radeon_bo *bo,
+ 				u32 tiling_flags, u32 pitch);
+ extern void radeon_bo_get_tiling_flags(struct radeon_bo *bo,
+--- a/drivers/gpu/drm/radeon/radeon_uvd.c
++++ b/drivers/gpu/drm/radeon/radeon_uvd.c
+@@ -28,7 +28,9 @@
+  *    Christian König <deathsimple@vodafone.de>
+  */
+ 
++#include <linux/dmi.h>
+ #include <linux/firmware.h>
++#include <linux/io.h>
+ #include <linux/module.h>
+ 
+ #include <drm/drm.h>
+@@ -36,6 +38,20 @@
+ #include "radeon.h"
+ #include "radeon_ucode.h"
+ #include "r600d.h"
++
++/* Extra comparison for RV730 decode under graphics memory pressure. */
++static bool imac_rv730_uvd_local_dpb;
++module_param(imac_rv730_uvd_local_dpb, bool, 0444);
++MODULE_PARM_DESC(imac_rv730_uvd_local_dpb,
++		 "Keep the iMac10,1 RV730 private H.264 DPB in VRAM during decode");
++
++static bool radeon_uvd_bo_private(struct radeon_device *rdev, struct radeon_bo *bo)
++{
++	dma_resv_assert_held(bo->tbo.base.resv);
++	return !bo->prime_shared_count && !bo->tbo.base.import_attach &&
++	       !bo->tbo.base.dma_buf && !bo->tbo.pin_count &&
++	       !radeon_ttm_tt_has_userptr(rdev, bo->tbo.ttm);
++}
+ 
+ /* 1 second timeout */
+ #define UVD_IDLE_TIMEOUT_MS	1000
+@@ -556,6 +572,98 @@
+ 
+ 	radeon_bo_kunmap(bo);
+ 	return -EINVAL;
++}
++
++/* Legacy r600 Mesa emits a 32-dword UVD decode IB containing message,
++ * DPB, bitstream, target and feedback commands, in that order. Match
++ * the actual relocation indices so that unrelated buffers keep their
++ * original placement. Unknown command streams use the normal policy.
++ */
++void radeon_uvd_limit_h264_placements(struct radeon_cs_parser *p)
++{
++	static const u32 cmd[] = { 0, 1, 0x100, 2, 3 };
++	struct radeon_bo_list *role[ARRAY_SIZE(cmd)];
++	struct radeon_bo *msg_bo;
++	u32 msg[23], msg_offset;
++	u64 msg_avail;
++	unsigned int i, j;
++	void *ptr;
++	bool is_iomem;
++
++	if (p->rdev->family != CHIP_RV730 ||
++	    !dmi_match(DMI_PRODUCT_NAME, "iMac10,1") ||
++	    !p->chunk_ib || p->chunk_ib->length_dw != 32 ||
++	    p->ib.length_dw != 32 || !p->nrelocs ||
++	    radeon_get_ib_value(p, 30) != PACKET0(UVD_ENGINE_CNTL, 0) ||
++	    radeon_get_ib_value(p, 31) != 1)
++		return;
++
++	for (i = 0; i < ARRAY_SIZE(cmd); i++) {
++		unsigned int pos = 6 * i;
++		u32 idx = radeon_get_ib_value(p, pos + 3);
++
++		if (radeon_get_ib_value(p, pos) != PACKET0(UVD_GPCOM_VCPU_DATA0, 0) ||
++		    radeon_get_ib_value(p, pos + 2) != PACKET0(UVD_GPCOM_VCPU_DATA1, 0) ||
++		    radeon_get_ib_value(p, pos + 4) != PACKET0(UVD_GPCOM_VCPU_CMD, 0) ||
++		    radeon_get_ib_value(p, pos + 5) != cmd[i] * 2 ||
++		    idx % 4 || idx / 4 >= p->nrelocs)
++			return;
++		role[i] = &p->relocs[idx / 4];
++	}
++
++	msg_bo = role[0]->robj;
++	msg_offset = radeon_get_ib_value(p, 1);
++	if (role[0] != p->relocs || !radeon_uvd_bo_private(p->rdev, msg_bo) ||
++	    (msg_offset & 63) || msg_offset >= radeon_bo_size(msg_bo))
++		return;
++	msg_avail = radeon_bo_size(msg_bo) - msg_offset;
++	if (msg_avail < 2048 || msg_bo->kptr ||
++	    msg_bo->tbo.resource->mem_type != TTM_PL_VRAM)
++		return;
++
++	/* The first relocation has reached its UVD placement. Copy only
++	 * the fixed header through bsd_size while its reservation is held.
++	 * The regular UVD parser still validates the message and command IB.
++	 */
++	if (radeon_bo_kmap(msg_bo, &ptr))
++		return;
++	ptr = ttm_kmap_obj_virtual(&msg_bo->kmap, &is_iomem);
++	if (is_iomem)
++		memcpy_fromio(msg, (u8 __iomem *)ptr + msg_offset, sizeof(msg));
++	else
++		memcpy(msg, (u8 *)ptr + msg_offset, sizeof(msg));
++	radeon_bo_kunmap(msg_bo);
++
++	/* Validate the H.264 decode header before interpreting its role sizes. */
++	if (msg[0] < sizeof(msg) || msg[0] > msg_avail ||
++	    msg[1] != 1 || !msg[2] || msg[4] != 0)
++		return;
++
++	for (i = 1; i <= 2; i++) {
++		struct radeon_bo_list *e = role[i];
++		struct radeon_bo *bo = e->robj;
++		u32 offset = radeon_get_ib_value(p, 6 * i + 1);
++		u32 size = i == 1 ? msg[9] : msg[22];
++
++		if ((i == 1 && !imac_rv730_uvd_local_dpb) ||
++		    e->shared != (i == 2) || !radeon_uvd_bo_private(p->rdev, bo) ||
++		    e->preferred_domains != RADEON_GEM_DOMAIN_VRAM ||
++		    !(e->allowed_domains & RADEON_GEM_DOMAIN_VRAM) || !size ||
++		    offset >= radeon_bo_size(bo) || size > radeon_bo_size(bo) - offset)
++			continue;
++
++		/* A role must have a distinct GEM object in the IB and relocation table. */
++		for (j = 0; j < ARRAY_SIZE(cmd); j++)
++			if (i != j && role[j]->robj == bo)
++				break;
++		if (j != ARRAY_SIZE(cmd))
++			continue;
++		for (j = 0; j < p->nrelocs; j++)
++			if (&p->relocs[j] != e && p->relocs[j].robj == bo)
++				break;
++		if (j == p->nrelocs)
++			e->allowed_domains = RADEON_GEM_DOMAIN_VRAM;
++	}
+ }
+ 
+ static int radeon_uvd_cs_reloc(struct radeon_cs_parser *p,

@@ -39,6 +39,16 @@ The iMac ran Readback v2 under native Wayland with Radeon GPU compositing and We
 
 The Radeon panel correction and Hyprland border shader fix came from an earlier project. The [patch provenance](https://dueyama.github.io/omarchy-imac-field-notes/#provenance) section links to the exact revisions used here.
 
+## Fullscreen YouTube on the Radeon RV730
+
+On Omarchy 4.6 RC2, this 4 GB iMac played the 24 fps YouTube stream of *Caminandes 3: Llamigos* at 1920×1080 in WebKitGTK. Radeon UVD decoded H.264 and the GPU converted the video colors. The morning baseline averaged 18.5 fps over 109.9 seconds. After a reboot, the patched configuration averaged 24.01 fps over 116.22 seconds with zero browser-reported drops or logged GPU resets. A separate run from the WebKit Preview address bar averaged 23.67 fps over 122.12 seconds with four drops. All three final runs used muted audio.
+
+The source bundle covers the Linux Radeon driver, Mesa, GStreamer and WebKitGTK. It includes application order, build inputs, test settings and checksums. The measurements cover one short film on this iMac. The cause of every earlier hang and stability over longer viewing sessions remain open.
+
+- [Source patches, prerequisites and test settings](docs/patches/rc2-rv730-webkit/README.md)
+- [Per-run measurements](docs/measurements/rc2-webkit-1080p.json)
+- [English diary](https://dueyama.github.io/omarchy-imac-field-notes/#rc2-webkit-frame-pacing) · [日本語の日記](https://dueyama.github.io/omarchy-imac-field-notes/ja.html#rc2-webkit-frame-pacing)
+
 ## GitHub Pages
 
 The publication source for `dueyama/omarchy-imac-field-notes` is the generated HTML in `docs/`. In Pages settings, choose **Deploy from a branch**, then **`main`** and **`/docs`**. GitHub Pages serves the generated HTML directly. [Configuring a publishing source for GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)

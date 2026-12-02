@@ -1,0 +1,6 @@
+a1de071e3c6cab41cfe0b0479e6a433d398a33e8647aba603796dbca06a9b451  drivers/gpu/drm/radeon/radeon.h
+943a6473678bad99765d937fb6c99b873e34b1ac68f28d3e9a0ae48130d88902  drivers/gpu/drm/radeon/radeon_connectors.c
+9667299be5d349df9fba07b1fcc5b5b0e7aeb5b2658320572ddc6be5c8ee140a  drivers/gpu/drm/radeon/radeon_cs.c
+c0bb09575e3da5dbaf839b0d67b7aa174e2c371c3945f83010e975beb228525e  drivers/gpu/drm/radeon/radeon_object.c
+d44ec4b6a91206d4628c9a0117902db55b0542ee24041ad1639a0b3a89892929  drivers/gpu/drm/radeon/radeon_object.h
+9d80e564fec271b7c19706e0bea42b38d5728a9f6772db3712d5a89af93c92fa  drivers/gpu/drm/radeon/radeon_uvd.c

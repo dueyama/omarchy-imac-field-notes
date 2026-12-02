@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-02",
+  "hardware": "iMac10,1, Core 2 Duo, 4 GB RAM, Radeon RV730",
+  "os": "Omarchy 4.6 RC2",
+  "browser": "WebKitGTK",
+  "video": {
+    "title": "Caminandes 3: Llamigos",
+    "url": "https://www.youtube.com/watch?v=SkVqJ1SGeL0",
+    "stream": "YouTube H.264",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "source_fps": 24,
+    "muted": true,
+    "fullscreen": true,
+    "hardware_decode": "Radeon UVD"
+  },
+  "definitions": {
+    "presented_fps": "Average rate of presented frames as observed by the browser in the fullscreen interval.",
+    "browser_dropped": "Change in the browser dropped-frame counter over the given interval.",
+    "callback_gap_ms": "Percentiles and maximum of intervals between browser frame callbacks.",
+    "gpu_resets_logged": "GPU resets recorded in the kernel log during the test.",
+    "cpu_busy_percent": "Average machine CPU use over the trial, expressed as a percentage of total two-core capacity, excluding I/O wait.",
+    "min_mem_available_mib": "Lowest sampled Linux MemAvailable over the trial, in MiB.",
+    "comparison_window": "A common approximately 94-second section of the same stream, aligned by media time."
+  },
+  "runs": [
+    {
+      "id": "trial-011",
+      "pipeline": "Morning baseline, Radeon UVD decode",
+      "fullscreen": {
+        "wall_seconds": 109.88,
+        "video_seconds": 109.895,
+        "frames": 2033,
+        "presented_fps": 18.5,
+        "browser_dropped": 16
+      },
+      "gpu_resets_logged": 0,
+      "cpu_busy_percent": 60.5,
+      "min_mem_available_mib": 1339
+    },
+    {
+      "id": "run-45",
+      "pipeline": "Radeon UVD decode, GPU color conversion, shared-memory presentation",
+      "gpu_resets_logged": 0,
+      "cpu_busy_percent": 59.28,
+      "min_mem_available_mib": 1942,
+      "fullscreen": {
+        "wall_seconds": 122.16,
+        "video_seconds": 122.163,
+        "frames": 2897,
+        "presented_fps": 23.71,
+        "browser_dropped": 1,
+        "callback_gap_ms": {
+          "p50": 43,
+          "p95": 52,
+          "p99": 75,
+          "max": 847
+        }
+      },
+      "comparison_window": {
+        "wall_seconds": 94.09,
+        "video_seconds": 94.095,
+        "frames": 2258,
+        "presented_fps": 24.0,
+        "browser_dropped": 0,
+        "callback_gap_ms": {
+          "p50": 42,
+          "p95": 52,
+          "p99": 67,
+          "max": 311
+        }
+      }
+    },
+    {
+      "id": "run-46",
+      "pipeline": "Radeon UVD decode, GPU color conversion, shared-memory presentation",
+      "gpu_resets_logged": 0,
+      "cpu_busy_percent": 58.1,
+      "min_mem_available_mib": 1929,
+      "fullscreen": {
+        "wall_seconds": 116.22,
+        "video_seconds": 116.222,
+        "frames": 2790,
+        "presented_fps": 24.01,
+        "browser_dropped": 0,
+        "callback_gap_ms": {
+          "p50": 42,
+          "p95": 52,
+          "p99": 68,
+          "max": 472
+        }
+      },
+      "comparison_window": {
+        "wall_seconds": 94.19,
+        "video_seconds": 94.197,
+        "frames": 2260,
+        "presented_fps": 23.99,
+        "browser_dropped": 0,
+        "callback_gap_ms": {
+          "p50": 42,
+          "p95": 52,
+          "p99": 68,
+          "max": 472
+        }
+      }
+    },
+    {
+      "id": "run-47",
+      "pipeline": "Radeon UVD decode, GPU color conversion, shared-memory presentation",
+      "gpu_resets_logged": 0,
+      "cpu_busy_percent": 57.67,
+      "min_mem_available_mib": 1915,
+      "fullscreen": {
+        "wall_seconds": 122.12,
+        "video_seconds": 122.131,
+        "frames": 2890,
+        "presented_fps": 23.67,
+        "browser_dropped": 4,
+        "callback_gap_ms": {
+          "p50": 42,
+          "p95": 52,
+          "p99": 76,
+          "max": 487
+        }
+      },
+      "comparison_window": {
+        "wall_seconds": 94.1,
+        "video_seconds": 94.099,
+        "frames": 2259,
+        "presented_fps": 24.01,
+        "browser_dropped": 0,
+        "callback_gap_ms": {
+          "p50": 42,
+          "p95": 52,
+          "p99": 71,
+          "max": 369
+        }
+      }
+    }
+  ]
+}

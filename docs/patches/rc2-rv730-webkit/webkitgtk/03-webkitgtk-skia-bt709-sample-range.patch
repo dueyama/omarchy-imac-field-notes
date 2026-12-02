@@ -1,0 +1,94 @@
+--- a/Source/WebCore/platform/graphics/texmap/coordinated/CoordinatedPlatformLayerBufferYUV.h
++++ b/Source/WebCore/platform/graphics/texmap/coordinated/CoordinatedPlatformLayerBufferYUV.h
+@@ -37,9 +37,10 @@
+     enum class Format : uint8_t { AYUV, NV12, NV21, P010, YUV420, YVU420, YUV444, YUV411, YUV422, A420 };
+     enum class YuvToRgbColorSpace : uint8_t { Bt601, Bt709, Bt2020, Smpte240M };
+     enum class TransferFunction : uint8_t { Bt709, Pq };
+-    static std::unique_ptr<CoordinatedPlatformLayerBufferYUV> create(Format, unsigned planeCount, std::array<unsigned, 4>&& planes, std::array<unsigned, 4>&& yuvPlane, std::array<unsigned, 4>&& yuvPlaneOffset, YuvToRgbColorSpace, TransferFunction, const IntSize&, OptionSet<TextureMapperFlags>, std::unique_ptr<GLFence>&&);
++    enum class Rec709SampleRange : uint8_t { Unspecified, Limited, Full };
++    static std::unique_ptr<CoordinatedPlatformLayerBufferYUV> create(Format, unsigned planeCount, std::array<unsigned, 4>&& planes, std::array<unsigned, 4>&& yuvPlane, std::array<unsigned, 4>&& yuvPlaneOffset, YuvToRgbColorSpace, TransferFunction, Rec709SampleRange, const IntSize&, OptionSet<TextureMapperFlags>, std::unique_ptr<GLFence>&&);
+     static std::unique_ptr<CoordinatedPlatformLayerBufferYUV> create(Format, unsigned planeCount, Vector<RefPtr<BitmapTexture>, 4>&& textures, std::array<unsigned, 4>&& yuvPlane, std::array<unsigned, 4>&& yuvPlaneOffset, YuvToRgbColorSpace, TransferFunction, const IntSize&, OptionSet<TextureMapperFlags>, std::unique_ptr<GLFence>&&);
+-    CoordinatedPlatformLayerBufferYUV(Format, unsigned planeCount, std::array<unsigned, 4>&& planes, std::array<unsigned, 4>&& yuvPlane, std::array<unsigned, 4>&& yuvPlaneOffset, YuvToRgbColorSpace, TransferFunction, const IntSize&, OptionSet<TextureMapperFlags>, std::unique_ptr<GLFence>&&);
++    CoordinatedPlatformLayerBufferYUV(Format, unsigned planeCount, std::array<unsigned, 4>&& planes, std::array<unsigned, 4>&& yuvPlane, std::array<unsigned, 4>&& yuvPlaneOffset, YuvToRgbColorSpace, TransferFunction, Rec709SampleRange, const IntSize&, OptionSet<TextureMapperFlags>, std::unique_ptr<GLFence>&&);
+     CoordinatedPlatformLayerBufferYUV(Format, unsigned planeCount, Vector<RefPtr<BitmapTexture>, 4>&& textures, std::array<unsigned, 4>&& yuvPlane, std::array<unsigned, 4>&& yuvPlaneOffset, YuvToRgbColorSpace, TransferFunction, const IntSize&, OptionSet<TextureMapperFlags>, std::unique_ptr<GLFence>&&);
+     virtual ~CoordinatedPlatformLayerBufferYUV();
+ 
+@@ -58,6 +59,7 @@
+     std::array<unsigned, 4> m_yuvPlaneOffset;
+     YuvToRgbColorSpace m_yuvToRgbColorSpace { YuvToRgbColorSpace::Bt601 };
+     TransferFunction m_transferFunction { TransferFunction::Bt709 };
++    Rec709SampleRange m_rec709SampleRange { Rec709SampleRange::Unspecified };
+ };
+ 
+ } // namespace WebCore
+--- a/Source/WebCore/platform/graphics/texmap/coordinated/CoordinatedPlatformLayerBufferYUV.cpp
++++ b/Source/WebCore/platform/graphics/texmap/coordinated/CoordinatedPlatformLayerBufferYUV.cpp
+@@ -45,9 +45,9 @@
+ 
+ namespace WebCore {
+ 
+-std::unique_ptr<CoordinatedPlatformLayerBufferYUV> CoordinatedPlatformLayerBufferYUV::create(Format format, unsigned planeCount, std::array<unsigned, 4>&& planes, std::array<unsigned, 4>&& yuvPlane, std::array<unsigned, 4>&& yuvPlaneOffset, YuvToRgbColorSpace yuvToRgbColorSpace, TransferFunction transferFunction, const IntSize& size, OptionSet<TextureMapperFlags> flags, std::unique_ptr<GLFence>&& fence)
+-{
+-    return makeUnique<CoordinatedPlatformLayerBufferYUV>(format, planeCount, WTF::move(planes), WTF::move(yuvPlane), WTF::move(yuvPlaneOffset), yuvToRgbColorSpace, transferFunction, size, flags, WTF::move(fence));
++std::unique_ptr<CoordinatedPlatformLayerBufferYUV> CoordinatedPlatformLayerBufferYUV::create(Format format, unsigned planeCount, std::array<unsigned, 4>&& planes, std::array<unsigned, 4>&& yuvPlane, std::array<unsigned, 4>&& yuvPlaneOffset, YuvToRgbColorSpace yuvToRgbColorSpace, TransferFunction transferFunction, Rec709SampleRange rec709SampleRange, const IntSize& size, OptionSet<TextureMapperFlags> flags, std::unique_ptr<GLFence>&& fence)
++{
++    return makeUnique<CoordinatedPlatformLayerBufferYUV>(format, planeCount, WTF::move(planes), WTF::move(yuvPlane), WTF::move(yuvPlaneOffset), yuvToRgbColorSpace, transferFunction, rec709SampleRange, size, flags, WTF::move(fence));
+ }
+ 
+ std::unique_ptr<CoordinatedPlatformLayerBufferYUV> CoordinatedPlatformLayerBufferYUV::create(Format format, unsigned planeCount, Vector<RefPtr<BitmapTexture>, 4>&& textures, std::array<unsigned, 4>&& yuvPlane, std::array<unsigned, 4>&& yuvPlaneOffset, YuvToRgbColorSpace yuvToRgbColorSpace, TransferFunction transferFunction, const IntSize& size, OptionSet<TextureMapperFlags> flags, std::unique_ptr<GLFence>&& fence)
+@@ -55,7 +55,7 @@
+     return makeUnique<CoordinatedPlatformLayerBufferYUV>(format, planeCount, WTF::move(textures), WTF::move(yuvPlane), WTF::move(yuvPlaneOffset), yuvToRgbColorSpace, transferFunction, size, flags, WTF::move(fence));
+ }
+ 
+-CoordinatedPlatformLayerBufferYUV::CoordinatedPlatformLayerBufferYUV(Format format, unsigned planeCount, std::array<unsigned, 4>&& planes, std::array<unsigned, 4>&& yuvPlane, std::array<unsigned, 4>&& yuvPlaneOffset, YuvToRgbColorSpace yuvToRgbColorSpace, TransferFunction transferFunction, const IntSize& size, OptionSet<TextureMapperFlags> flags, std::unique_ptr<GLFence>&& fence)
++CoordinatedPlatformLayerBufferYUV::CoordinatedPlatformLayerBufferYUV(Format format, unsigned planeCount, std::array<unsigned, 4>&& planes, std::array<unsigned, 4>&& yuvPlane, std::array<unsigned, 4>&& yuvPlaneOffset, YuvToRgbColorSpace yuvToRgbColorSpace, TransferFunction transferFunction, Rec709SampleRange rec709SampleRange, const IntSize& size, OptionSet<TextureMapperFlags> flags, std::unique_ptr<GLFence>&& fence)
+     : CoordinatedPlatformLayerBuffer(Type::YUV, size, flags, WTF::move(fence))
+     , m_format(format)
+     , m_planeCount(planeCount)
+@@ -64,6 +64,7 @@
+     , m_yuvPlaneOffset(WTF::move(yuvPlaneOffset))
+     , m_yuvToRgbColorSpace(yuvToRgbColorSpace)
+     , m_transferFunction(transferFunction)
++    , m_rec709SampleRange(rec709SampleRange)
+ {
+ }
+ 
+@@ -259,6 +260,15 @@
+         return nullptr;
+ 
+     SkYUVColorSpace yuvaColorSpace = [&] {
++        switch (m_rec709SampleRange) {
++        case Rec709SampleRange::Limited:
++            return kRec709_Limited_SkYUVColorSpace;
++        case Rec709SampleRange::Full:
++            return kRec709_Full_SkYUVColorSpace;
++        case Rec709SampleRange::Unspecified:
++            break;
++        }
++
+         switch (m_yuvToRgbColorSpace) {
+         case YuvToRgbColorSpace::Bt601:
+             return kRec601_Limited_SkYUVColorSpace;
+--- a/Source/WebCore/platform/graphics/texmap/coordinated/CoordinatedPlatformLayerBufferVideo.cpp
++++ b/Source/WebCore/platform/graphics/texmap/coordinated/CoordinatedPlatformLayerBufferVideo.cpp
+@@ -251,8 +251,18 @@
+             yuvPlaneOffset[i] = m_mappedVideoFrame->componentPlaneOffset(i);
+         }
+ 
+-        auto [yuvToRgbColorSpace, transferFunction] = yuvColorSpaceFromVideoInfo(*m_mappedVideoFrame->info());
+-        return CoordinatedPlatformLayerBufferYUV::create(*format, numberOfPlanes, WTF::move(planes), WTF::move(yuvPlane), WTF::move(yuvPlaneOffset), yuvToRgbColorSpace, transferFunction, m_size, m_flags, nullptr);
++        const auto& info = *m_mappedVideoFrame->info();
++        auto [yuvToRgbColorSpace, transferFunction] = yuvColorSpaceFromVideoInfo(info);
++        const auto& colorimetry = GST_VIDEO_INFO_COLORIMETRY(&info);
++        using Rec709SampleRange = CoordinatedPlatformLayerBufferYUV::Rec709SampleRange;
++        auto rec709SampleRange = Rec709SampleRange::Unspecified;
++        if (colorimetry.matrix == GST_VIDEO_COLOR_MATRIX_BT709 && colorimetry.transfer == GST_VIDEO_TRANSFER_BT709 && colorimetry.primaries == GST_VIDEO_COLOR_PRIMARIES_BT709) {
++            if (colorimetry.range == GST_VIDEO_COLOR_RANGE_16_235)
++                rec709SampleRange = Rec709SampleRange::Limited;
++            else if (colorimetry.range == GST_VIDEO_COLOR_RANGE_0_255)
++                rec709SampleRange = Rec709SampleRange::Full;
++        }
++        return CoordinatedPlatformLayerBufferYUV::create(*format, numberOfPlanes, WTF::move(planes), WTF::move(yuvPlane), WTF::move(yuvPlaneOffset), yuvToRgbColorSpace, transferFunction, rec709SampleRange, m_size, m_flags, nullptr);
+     }
+ 
+     return nullptr;

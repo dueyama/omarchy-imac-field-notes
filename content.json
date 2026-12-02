@@ -30,7 +30,8 @@
       "試験用 Chromium で YouTube の720p・H.264を Radeon で復号",
       "WebKitGTK で YouTube の720pと1080pをそれぞれ約90秒、コマ落ち0で再生",
       "Radeonで復号したYouTubeの720pを6分28秒、1080pを90秒、WebKitGTKのウィンドウで再生",
-      "4.6 RC2に上書き更新し、内蔵1080p画面でHyprlandにログイン。Radeonで描画し、Footのウィンドウを移動"
+      "4.6 RC2に上書き更新し、内蔵1080p画面でHyprlandにログイン。Radeonで描画し、Footのウィンドウを移動",
+      "同じ動画の1080p全画面を3回、116～122秒再生。平均23.67～24.01 fpsで、GPUリセットの記録は3回とも0"
     ],
     "pending": [
       "最終インストール後のHigh Sierra起動",
@@ -39,7 +40,7 @@
       "iMac 専用パッケージを使った今後の Omarchy 更新",
       "Radeon での長時間動画再生と、Chromium の部分読み戻しを使った内蔵画面の目視",
       "点灯時の YouTube で、全画面と部分読み戻しの負荷を同条件で比較",
-      "RadeonのGPU復号を使ったYouTubeの安定した1080p全画面再生"
+      "修正版を使ったYouTubeの長時間再生と、各パッチ単独の効果"
     ],
     "sections": [
       [
@@ -287,6 +288,7 @@
         "実機で更新する89パッケージを決める",
         [
           "RC1のiMacには901個のパッケージが入っていた。実機のパッケージ一覧と、前日にVMで使ったリポジトリの索引を組み合わせて更新対象を調べた。VMで更新した87件は、版・配布元・SHA-256がすべて一致した。実機では <code>antigravity-cli</code> と <code>github-cli</code> の更新が加わった。",
+          "RC2に更新したこのiMacで、YouTubeの1080p全画面を再生した。Radeonで動画を復号し、WebKitGTKでGPU色変換を使うと、素材の24 fpsに近づいた。<a href=\"#rc2-webkit-frame-pacing\">再起動後の実測とソースパッチを見る</a>。",
           "この89件をiMacに適用した。Omarchy <code>4.6.0rc2-1</code> とカーネルパッケージ <code>1:7.3.6-5</code> を含む87件は公式配布のもの。残る2件は、iMac向けの修正を組み込んで署名したHyprland <code>0.57.2-11.1</code> とRadeon <code>7.3.6-5.1</code> を使った。"
         ]
       ],
@@ -303,6 +305,7 @@
         "再起動して内蔵画面でFootを動かす",
         [
           "朝7時42分、iMacを通常の起動項目から立ち上げた。ルートはBtrfsの <code>/@</code>、Omarchyは <code>4.6.0rc2-1</code>、動作中のカーネルは <code>7.3.6-5-omarchy</code>。実機でログインすると、HyprlandのWaylandセッションが内蔵画面（1920×1080、59.934 Hz）で開いた。",
+          "RC2に更新したこのiMacで、YouTubeの1080p全画面を再生した。Radeonで動画を復号し、WebKitGTKでGPU色変換を使うと、素材の24 fpsに近づいた。<a href=\"#rc2-webkit-frame-pacing\">再起動後の実測とソースパッチを見る</a>。",
           "描画用のGLES 3.2コンテキストは作成に失敗したが、3.0で再試行するとAMD RV730で描画できた。カーネルログにはRadeonの動画デコーダー（UVD）の初期化成功が記録され、ドライバーの設定も <code>uvd=1</code> だった。この起動確認では動画は再生していない。",
           "7時47分、Footを開き、同じウィンドウを画面上の (585, 330) から (220, 160) へ動かして閉じた。Hyprlandの設定エラーも、失敗状態のsystemdユニットも0件。4 GBの実験用に変えていた <code>/tmp</code> はディスク上のBtrfsにあり、自動ロックを止める「Stay Awake」も有効だった。"
         ]
@@ -357,6 +360,30 @@
           "同日夜の追記：赤い映像の原因、保存した映像での全画面試験、YouTubeが固まる直前のGPU同期ログを記録。",
           "12月1日、4 GiBのVMでRC1をRC2に更新し、手動ログインとFootのウィンドウ移動まで確認した。",
           "12月2日、実機にRC2の89パッケージを適用し、Radeonファームウェアのリンクを扱えるよう起動前の検査を修正。再起動後、内蔵1080p画面でHyprlandにログインし、Footを開いて移動・終了できた。"
+        ]
+      ],
+      [
+        "rc2-youtube-retest",
+        "RC2でYouTubeの1080pを再試験",
+        [
+          "朝8時02分、内蔵1080p画面でCaminandes 3を無音再生した。XWaylandでWebKitGTKを起動し、Radeon UVDでH.264を復号してOpenGLへ渡した。YouTubeが480pから1080pに切り替わった直後、再生位置0秒のままRadeonの非同期転送用リングが停止した。全画面に切り替わる前だった。2024側にはGPUの停止とリセット、CPUとメモリの記録が残った。停止直前までの利用可能メモリの最低は1,755 MiB、CPU使用率は全コア平均40.1%だった（I/O待ちを除く）。",
+          "10時04分、通常のRC2カーネルで、WebKitGTKの合成側に動画を渡し、Mesaの非同期転送と書き込み結合をオフにした。UVDには圧縮ビットストリームの置き場としてVRAMに代えてシステムメモリのGTTを使った。この組み合わせで、YouTube配信をRadeon UVDでH.264復号し、無音・1920×1080の全画面で109.9秒連続再生できた。約2秒間隔の計測ですべての区間で提示フレームが増え、GPUリセットは記録されなかった。<a href=\"https://www.youtube.com/watch?v=SkVqJ1SGeL0\">試験動画 Caminandes 3: Llamigos</a>",
+          "最初に90秒を越えた試行では、WebKitが全画面で2,033枚を提示し、ブラウザーのコマ落ちカウンターは16増えた。CPUは両コア全体に対して平均60.5%、利用可能メモリの最少は1,339 MiBだった。",
+          "GStreamerにフレーム計測を追加すると、Radeon UVDの復号結果はVAメモリ上のNV12で、WebKitの動画シンクにはCPU側のBGRxとして届いていた。色変換を挟んだ分、1080pの各フレームはWebKitに届く時点で約7.9 MiBになる。"
+        ]
+      ],
+      [
+        "rc2-webkit-frame-pacing",
+        "RadeonとWebKitGTKを修正し、YouTubeの1080p全画面が18.5 fpsから約24 fpsへ",
+        [
+          "4 GB RAMのiMac10,1で、実際のYouTube配信を無音・1920×1080の全画面で試した。動画は24 fpsの「Caminandes 3: Llamigos」。午前の試験は109.9秒で平均18.5 fpsだった。午後の修正版では別々の起動で3回とも116秒以上続き、うち再起動直後の1回は116.22秒で24.01 fps、ブラウザー報告のコマ落ち0枚だった。<a href=\"https://www.youtube.com/watch?v=SkVqJ1SGeL0\">試験動画</a>。",
+          "<a href=\"https://github.com/dueyama/omarchy-imac-field-notes/tree/main/docs/patches/rc2-rv730-webkit\">ソースパッチと適用順</a> · <a href=\"patches/rc2-rv730-webkit/linux/02-rv730-h264-input.patch\">Radeonドライバーの差分</a> · <a href=\"patches/rc2-rv730-webkit/SHA256SUMS\">SHA-256一覧</a> · <a href=\"measurements/rc2-webkit-1080p.json\">試行別の実測データ（JSON）</a>",
+          "いくつかの失敗でGPUの転送リングの停止を記録した。動画の参照画像だけをVRAMに置いた試験ではブロック状の崩れが残った。圧縮入力もVRAMに置くと、それまで崩れていた場面を含む26フレームのサンプル59,904点が、色変換前にCPUで復号した参照とすべて一致した。WebKitGTKではNV12の2平面をGPUで色変換し、BT.709の輝度レンジを反映した。最終描画には共有メモリを使った。",
+          "16:21、WebKit本体でNV12を選ぶ変更、正しい明暗レンジ、圧縮入力の初期容量を減らしたMesa、RadeonのVRAM配置を組み合わせた。実際のYouTubeを無音の1080p全画面で122秒流し、平均23.71 fps。比較用の94秒は素材と同じ24.00 fpsでブラウザーのコマ落ち0枚。CPU使用率59.28%、利用可能メモリは最少1,942 MiBだった。9.79秒と29.75秒で画面を元の動画と比べると、正しい色変換を含めて平均0.49階調差。90秒の画面もラマと雪山が自然に見えた。90秒までの同一参照は手元になく、この1枚は目視で確かめた。",
+          "16:31、iMacを再起動して同じ構成で再試験した。無音の1080p全画面を116.22秒、2,790枚・24.01 fpsで再生し、ブラウザー報告のコマ落ちとGPUリセットの記録はともに0。比較用の94秒では23.99 fps。試験全体のCPU使用率は58.10%、利用可能メモリは最少1,929 MiBだった。9.50秒と29.25秒の内蔵画面は再び元動画の参照と平均0.49階調差で一致し、90秒の画像にはラマの顔と字幕が写った。",
+          "16:50、普段使うWebKit Previewと同じランチャーとブラウザーを試験用アカウントで開いた。無音を確認してから通常のアドレスバーで同じYouTube動画を開き、1920×1080全画面で122.12秒再生できた。Radeonで復号しGPUで色変換。平均23.67 fps、全体で4コマ落ち、中央94秒では24.01 fps・0枚落ち。CPU使用率は57.67%、利用可能メモリは最少1,915 MiB、GPUリセットの記録は0。9秒と29秒の実画面は参照との比較に合格し、9秒の画像は約3コマ早い場面の方が近かった。90秒の画面にもラマと字幕が自然な色で映った。",
+          "この約2分の再生に使った主な変更は3か所にある。Radeonのカーネルドライバーで、H.264の圧縮入力と復号に使う参照画像をこのiMacのVRAMに置いた。MesaではUVDに渡す圧縮入力バッファーの初期サイズを小さくした。WebKitGTKでは復号後のNV12映像をそのままGPUの色変換に渡し、BT.709の輝度レンジも修正した。朝の試験は109.9秒で平均18.5 fps。この構成は再起動後にも116.22秒で24.01 fpsを記録した。各パッチ単独の効果と、長時間連続再生での安定性はまだ測っていない。",
+          "3回の全画面区間全体で、ブラウザーが報告したコマ落ちは順に1・0・4枚だった。提示fpsはブラウザーのフレーム通知から求めた平均で、内蔵パネルの全フレームを光学測定した値ではない。今回の結果から、すべてのハングの根本原因や、長編動画を最後まで再生したときの安定性までは分からない。"
         ]
       ]
     ],
@@ -445,7 +472,9 @@
         [
           "rc2-imac-upgrade",
           "rc2-imac-firmware",
-          "rc2-imac-boot"
+          "rc2-imac-boot",
+          "rc2-youtube-retest",
+          "rc2-webkit-frame-pacing"
         ]
       ],
       [
@@ -491,7 +520,8 @@
       "Radeon decoded 720p H.264 on YouTube in a Chromium test build",
       "WebKitGTK played YouTube at 720p and 1080p for about 90 seconds each with zero dropped frames",
       "Radeon decoded YouTube in a WebKitGTK window at 720p for 6 min 28 s and at 1080p for 90 s",
-      "After an in-place upgrade to 4.6 RC2, the iMac opened Hyprland on its built-in 1080p display, rendered with Radeon, and moved a Foot window"
+      "After an in-place upgrade to 4.6 RC2, the iMac opened Hyprland on its built-in 1080p display, rendered with Radeon, and moved a Foot window",
+      "Three fullscreen 1080p YouTube runs lasted 116–122 seconds at 23.67–24.01 fps, with zero GPU resets logged across the three runs"
     ],
     "pending": [
       "High Sierra boot after final install",
@@ -500,7 +530,7 @@
       "Future Omarchy upgrades with the iMac-specific packages",
       "Sustained Radeon playback and visual inspection of the built-in panel with partial readback",
       "A matched comparison of full and partial readback on YouTube with the panel on",
-      "Stable 1080p fullscreen YouTube playback with Radeon hardware decoding"
+      "Longer YouTube sessions with the patched build and the contribution of each patch"
     ],
     "sections": [
       [
@@ -748,6 +778,7 @@
         "Choosing the 89 packages for the iMac",
         [
           "The iMac had 901 packages installed on RC1. We used its package list and the repository indexes from the previous day’s VM test to plan the upgrade. All 87 packages from the VM run matched by version, repository and SHA-256 hash. The iMac needed two more updates, <code>antigravity-cli</code> and <code>github-cli</code>.",
+          "After booting RC2, we tried fullscreen 1080p YouTube on this iMac. Radeon decoded the video and WebKitGTK converted its colors on the GPU, bringing presentation close to the source rate of 24 fps. <a href=\"#rc2-webkit-frame-pacing\">Read the results after reboot and get the patches</a>.",
           "We applied all 89 updates to the iMac. The official repositories supplied 87 packages, including Omarchy <code>4.6.0rc2-1</code> and the kernel package <code>1:7.3.6-5</code>. The two locally built, signed packages carried the iMac fixes for Hyprland (<code>0.57.2-11.1</code>) and Radeon (<code>7.3.6-5.1</code>)."
         ]
       ],
@@ -764,6 +795,7 @@
         "Booting RC2 and moving a terminal on the built-in display",
         [
           "At 07:42 JST the iMac booted from its normal menu entry. The root filesystem was the Btrfs <code>/@</code> subvolume. Omarchy reported <code>4.6.0rc2-1</code> and the running kernel was <code>7.3.6-5-omarchy</code>. Signing in at the iMac opened a Hyprland Wayland session on the built-in display at 1920×1080 and 59.934 Hz.",
+          "After booting RC2, we tried fullscreen 1080p YouTube on this iMac. Radeon decoded the video and WebKitGTK converted its colors on the GPU, bringing presentation close to the source rate of 24 fps. <a href=\"#rc2-webkit-frame-pacing\">Read the results after reboot and get the patches</a>.",
           "The renderer failed to create a GLES 3.2 context, retried with GLES 3.0 and used the AMD RV730. The kernel logged successful initialization of the Radeon video decoder (UVD), and the loaded driver reported <code>uvd=1</code>. This boot check did not exercise video playback.",
           "At 07:47 JST we opened Foot, moved the same window from (585, 330) to (220, 160), then closed it. Hyprland reported zero configuration errors and systemd listed zero failed system units. We also checked the settings from the 4 GB experiments. <code>/tmp</code> was on disk-backed Btrfs, and Stay Awake kept automatic locking disabled."
         ]
@@ -818,6 +850,30 @@
           "Nov 29 late evening: recorded the red-frame diagnosis, local fullscreen comparisons, and the last GPU synchronization trace before the YouTube freeze.",
           "Dec 1. The 4 GiB VM upgraded from RC1 to RC2. Password login and moving a Foot window both worked.",
           "Dec 2. Applied 89 RC2 updates to the iMac and fixed the pre-reboot check for a Radeon firmware link. After reboot we signed in to Hyprland on the built-in 1080p display and opened, moved and closed a Foot window."
+        ]
+      ],
+      [
+        "rc2-youtube-retest",
+        "Retesting fullscreen YouTube at 1080p on RC2",
+        [
+          "At 08:02 JST we opened Caminandes 3 with the audio muted on the iMac’s built-in 1080p display. WebKitGTK ran through XWayland, with Radeon UVD decoding H.264 and OpenGL handling the video. After YouTube switched from 480p to 1080p, the Radeon asynchronous DMA ring stalled with playback at 0 seconds, before fullscreen. The 2024 Mac captured the GPU stall and reset along with CPU and memory samples. Available memory bottomed out at 1,755 MiB before the stall was logged, and CPU use averaged 40.1% across both cores, excluding I/O wait.",
+          "At 10:04 JST a run on the normal RC2 kernel used WebKitGTK’s compositor to upload video, kept Mesa asynchronous transfers and write combining disabled, and put the compressed UVD bitstream buffers in system memory through GTT. Radeon UVD decoded the H.264 stream from YouTube. The clip played muted at 1920×1080 in fullscreen for 109.9 seconds. The presented-frame count advanced in every roughly two-second sample, and the kernel logged no GPU reset. <a href=\"https://www.youtube.com/watch?v=SkVqJ1SGeL0\">Test video: Caminandes 3: Llamigos</a>",
+          "In the first run to pass 90 seconds, WebKit presented 2,033 fullscreen frames and its dropped-frame counter rose by 16. CPU use averaged 60.5% of total two-core capacity and available memory reached a low of 1,339 MiB.",
+          "Frame probes in GStreamer showed Radeon UVD emitting NV12 in VA memory and the WebKit video sink receiving BGRx in CPU memory. Each 1080p frame takes about 7.9 MiB by the time it reaches the sink."
+        ]
+      ],
+      [
+        "rc2-webkit-frame-pacing",
+        "From 18.5 to nearly 24 fps in fullscreen 1080p YouTube on the Radeon",
+        [
+          "On the 4 GB iMac10,1 we played the actual YouTube stream of <i>Caminandes 3: Llamigos</i> muted at 1920×1080 in fullscreen. The source runs at 24 fps. The morning trial averaged 18.5 fps over 109.9 seconds. The patched build ran for at least 116 seconds on each of three separate boots. One run immediately after reboot averaged 24.01 fps over 116.22 seconds, with zero browser-reported drops. <a href=\"https://www.youtube.com/watch?v=SkVqJ1SGeL0\">Watch the test video</a>.",
+          "<a href=\"https://github.com/dueyama/omarchy-imac-field-notes/tree/main/docs/patches/rc2-rv730-webkit\">Source patches and application order</a> · <a href=\"patches/rc2-rv730-webkit/linux/02-rv730-h264-input.patch\">Radeon driver diff</a> · <a href=\"patches/rc2-rv730-webkit/SHA256SUMS\">SHA-256 checksums</a> · <a href=\"measurements/rc2-webkit-1080p.json\">Per-run measurements (JSON)</a>",
+          "The Radeon transfer ring stalled in some failed runs. Keeping only the decoder’s reference pictures in video memory still left visible blocks. After placing the compressed input there as well, all 59,904 sampled points across 26 decoded frames matched a CPU-decoded reference before color conversion, including previously damaged scenes. WebKitGTK converted the two NV12 planes on the GPU with the limited range specified by the BT.709 video. The final rendered output used shared memory.",
+          "At 16:21 we combined WebKit’s own NV12 selection, the corrected video range, smaller compressed-input buffers in Mesa, and Radeon VRAM placement. The real YouTube page played muted at 1080p fullscreen for 122 seconds, averaging 23.71 fps. The common 94-second interval reached the source rate of 24.00 fps with zero browser-reported drops. CPU use was 59.28% and available memory stayed at or above 1,942 MiB. Screenshots at 9.79 and 29.75 seconds matched the source after standard color conversion to an average of 0.49 levels on the 8-bit scale. At 90 seconds the llama and snowy mountains looked natural on screen. Our independently decoded copy ended earlier, so we checked that last image by sight.",
+          "At 16:31 we rebooted the iMac and repeated the same test. Muted 1080p fullscreen playback ran for 116.22 seconds, presenting 2,790 frames at 24.01 fps with zero browser-reported drops or logged GPU resets. The common 94-second interval averaged 23.99 fps. Across the trial, CPU use averaged 58.10% and available memory stayed at or above 1,929 MiB. Screen captures at 9.50 and 29.25 seconds again matched the reference within 0.49 levels on average. At 90 seconds the display showed the llama’s face and subtitles.",
+          "At 16:50 we opened the same launcher and browser code used by WebKit Preview, running in the test account. After verifying mute, we opened the YouTube video from the normal address bar and played it fullscreen at 1920×1080 for 122.12 seconds. Radeon decoded the stream, and the GPU converted the colors. Presentation averaged 23.67 fps with four browser-reported drops overall, and 24.01 fps with zero drops over the middle 94 seconds. CPU use was 57.67%, at least 1,915 MiB of memory remained available, and the kernel logged zero GPU resets. Display samples near 9 and 29 seconds passed the reference comparison. The earlier sample matched a scene about three frames earlier more closely. A screen capture at 90 seconds showed the llama and subtitles in natural color.",
+          "Three changes went into these two-minute runs. The Radeon kernel driver kept H.264 compressed input and reference pictures in this iMac’s video memory. Mesa started the UVD compressed-input buffer at a smaller size. WebKitGTK passed the decoded NV12 video to the GPU for color conversion and corrected the BT.709 sample range. The morning run averaged 18.5 fps over 109.9 seconds. After rebooting, the combined changes delivered 24.01 fps over 116.22 seconds. We have yet to measure the contribution of each patch individually or stability over a longer viewing session.",
+          "Across the full runs the browser reported one, zero and four dropped frames respectively. Presented fps comes from browser frame notifications. We did not measure each refresh at the physical panel. The tests leave the root cause of all the hangs and stability over a feature-length video open."
         ]
       ]
     ],
@@ -906,7 +962,9 @@
         [
           "rc2-imac-upgrade",
           "rc2-imac-firmware",
-          "rc2-imac-boot"
+          "rc2-imac-boot",
+          "rc2-youtube-retest",
+          "rc2-webkit-frame-pacing"
         ]
       ],
       [

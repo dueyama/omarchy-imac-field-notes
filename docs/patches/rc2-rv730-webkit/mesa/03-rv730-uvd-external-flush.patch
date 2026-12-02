@@ -1,0 +1,17 @@
+--- a/src/gallium/drivers/r600/radeon_uvd.c
++++ b/src/gallium/drivers/r600/radeon_uvd.c
+@@ -893,9 +893,12 @@
+ 			 FB_BUFFER_OFFSET + dec->fb_size, RADEON_USAGE_READ, RADEON_DOMAIN_GTT);
+ 	set_reg(dec, dec->reg.cntl, 1);
+ 
+-	flush(dec, PIPE_FLUSH_ASYNC, picture->out_fence);
++	/* External surfaces may be imported as soon as EndPicture returns. */
++	unsigned flags = picture->out_fence ? picture->flush_flags : PIPE_FLUSH_ASYNC;
++	int result = flush(dec, flags, picture->out_fence);
++
+ 	next_buffer(dec);
+-	return 0;
++	return result;
+ }
+ 
+ /**

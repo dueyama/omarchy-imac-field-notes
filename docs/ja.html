@@ -15,7 +15,7 @@
 <div class="toc-group"><a class="toc-heading" href="#2026-11-27">11月27日 · RC1 と YouTube</a><ul><li><a href="#codex-update">Codex デスクトップの更新</a></li><li><a href="#updates">Limine で試験カーネルを起動</a></li><li><a href="#ssh-zsh">SSH でも Foot と同じ zsh</a></li><li><a href="#rc1-upgrade">4.5 から 4.6 RC1 へ上書き更新</a></li><li><a href="#youtube">YouTube の GPU 再生と負荷</a></li></ul></div>
 <div class="toc-group"><a class="toc-heading" href="#2026-11-29">11月29日 · メモリと動画再生</a><ul><li><a href="#disk-tmp">4 GB機の /tmp をディスクへ</a></li><li><a href="#webkit-90s">WebKitGTK で YouTube の720pと1080pを再生</a></li><li><a href="#webkit-10min">WebKitGTK で YouTube の1080pを約10分再生</a></li><li><a href="#webkit-uvd">Radeonの動画復号で720p・1080pを再生</a></li><li><a href="#webkit-fullscreen-debug">赤い映像を直し、YouTubeのフリーズを追う</a></li></ul></div>
 <div class="toc-group"><a class="toc-heading" href="#2026-12-01">12月1日 · 仮想マシンをRC2に更新</a><ul><li><a href="#rc2-prep">RC1をRC2に更新し、パスワードでHyprlandに入る</a></li></ul></div>
-<div class="toc-group"><a class="toc-heading" href="#2026-12-02">12月2日 · iMac実機をRC2に更新</a><ul><li><a href="#rc2-imac-upgrade">実機で更新する89パッケージを決める</a></li><li><a href="#rc2-imac-firmware">起動イメージ内のRadeonファームウェアを照合する</a></li><li><a href="#rc2-imac-boot">再起動して内蔵画面でFootを動かす</a></li></ul></div>
+<div class="toc-group"><a class="toc-heading" href="#2026-12-02">12月2日 · iMac実機をRC2に更新</a><ul><li><a href="#rc2-imac-upgrade">実機で更新する89パッケージを決める</a></li><li><a href="#rc2-imac-firmware">起動イメージ内のRadeonファームウェアを照合する</a></li><li><a href="#rc2-imac-boot">再起動して内蔵画面でFootを動かす</a></li><li><a href="#rc2-youtube-retest">RC2でYouTubeの1080pを再試験</a></li><li><a href="#rc2-webkit-frame-pacing">RadeonとWebKitGTKを修正し、YouTubeの1080p全画面が18.5 fpsから約24 fpsへ</a></li></ul></div>
 <div class="toc-group"><a class="toc-heading" href="#record">パッチ・資料・追記履歴</a><ul><li><a href="#provenance">修正の出自と、今回作った部分</a></li><li><a href="#patches">パッチとビルド設定</a></li><li><a href="#references">参考資料</a></li><li><a href="#journal">追記履歴</a></li></ul></div></nav><div class="article"><article><section class="chapter" id="2026-11-23"><h2>11月23日 · 導入と初回起動</h2>
 <section id="display"><h3>Radeonと内蔵画面</h3>
 <p>標準の起動画面が4分割で重複して見える問題に対し、Omarchy 4.5.0をベースに改修版R2を作成した。対象機種かつ1080pの内蔵パネルに絞り、起動時のパネル設定を補正。クロックを108 MHzから138.5 MHzに変更し、RGB888/FPDIを有効化した。GPUのROMには書き込んでいない。</p>
@@ -171,6 +171,7 @@
 <section class="chapter" id="2026-12-02"><h2>12月2日 · iMac実機をRC2に更新</h2>
 <section id="rc2-imac-upgrade"><h3>実機で更新する89パッケージを決める</h3>
 <p>RC1のiMacには901個のパッケージが入っていた。実機のパッケージ一覧と、前日にVMで使ったリポジトリの索引を組み合わせて更新対象を調べた。VMで更新した87件は、版・配布元・SHA-256がすべて一致した。実機では <code>antigravity-cli</code> と <code>github-cli</code> の更新が加わった。</p>
+<p>RC2に更新したこのiMacで、YouTubeの1080p全画面を再生した。Radeonで動画を復号し、WebKitGTKでGPU色変換を使うと、素材の24 fpsに近づいた。<a href="#rc2-webkit-frame-pacing">再起動後の実測とソースパッチを見る</a>。</p>
 <p>この89件をiMacに適用した。Omarchy <code>4.6.0rc2-1</code> とカーネルパッケージ <code>1:7.3.6-5</code> を含む87件は公式配布のもの。残る2件は、iMac向けの修正を組み込んで署名したHyprland <code>0.57.2-11.1</code> とRadeon <code>7.3.6-5.1</code> を使った。</p>
 </section>
 <section id="rc2-imac-firmware"><h3>起動イメージ内のRadeonファームウェアを照合する</h3>
@@ -179,8 +180,25 @@
 </section>
 <section id="rc2-imac-boot"><h3>再起動して内蔵画面でFootを動かす</h3>
 <p>朝7時42分、iMacを通常の起動項目から立ち上げた。ルートはBtrfsの <code>/@</code>、Omarchyは <code>4.6.0rc2-1</code>、動作中のカーネルは <code>7.3.6-5-omarchy</code>。実機でログインすると、HyprlandのWaylandセッションが内蔵画面（1920×1080、59.934 Hz）で開いた。</p>
+<p>RC2に更新したこのiMacで、YouTubeの1080p全画面を再生した。Radeonで動画を復号し、WebKitGTKでGPU色変換を使うと、素材の24 fpsに近づいた。<a href="#rc2-webkit-frame-pacing">再起動後の実測とソースパッチを見る</a>。</p>
 <p>描画用のGLES 3.2コンテキストは作成に失敗したが、3.0で再試行するとAMD RV730で描画できた。カーネルログにはRadeonの動画デコーダー（UVD）の初期化成功が記録され、ドライバーの設定も <code>uvd=1</code> だった。この起動確認では動画は再生していない。</p>
 <p>7時47分、Footを開き、同じウィンドウを画面上の (585, 330) から (220, 160) へ動かして閉じた。Hyprlandの設定エラーも、失敗状態のsystemdユニットも0件。4 GBの実験用に変えていた <code>/tmp</code> はディスク上のBtrfsにあり、自動ロックを止める「Stay Awake」も有効だった。</p>
+</section>
+<section id="rc2-youtube-retest"><h3>RC2でYouTubeの1080pを再試験</h3>
+<p>朝8時02分、内蔵1080p画面でCaminandes 3を無音再生した。XWaylandでWebKitGTKを起動し、Radeon UVDでH.264を復号してOpenGLへ渡した。YouTubeが480pから1080pに切り替わった直後、再生位置0秒のままRadeonの非同期転送用リングが停止した。全画面に切り替わる前だった。2024側にはGPUの停止とリセット、CPUとメモリの記録が残った。停止直前までの利用可能メモリの最低は1,755 MiB、CPU使用率は全コア平均40.1%だった（I/O待ちを除く）。</p>
+<p>10時04分、通常のRC2カーネルで、WebKitGTKの合成側に動画を渡し、Mesaの非同期転送と書き込み結合をオフにした。UVDには圧縮ビットストリームの置き場としてVRAMに代えてシステムメモリのGTTを使った。この組み合わせで、YouTube配信をRadeon UVDでH.264復号し、無音・1920×1080の全画面で109.9秒連続再生できた。約2秒間隔の計測ですべての区間で提示フレームが増え、GPUリセットは記録されなかった。<a href="https://www.youtube.com/watch?v=SkVqJ1SGeL0">試験動画 Caminandes 3: Llamigos</a></p>
+<p>最初に90秒を越えた試行では、WebKitが全画面で2,033枚を提示し、ブラウザーのコマ落ちカウンターは16増えた。CPUは両コア全体に対して平均60.5%、利用可能メモリの最少は1,339 MiBだった。</p>
+<p>GStreamerにフレーム計測を追加すると、Radeon UVDの復号結果はVAメモリ上のNV12で、WebKitの動画シンクにはCPU側のBGRxとして届いていた。色変換を挟んだ分、1080pの各フレームはWebKitに届く時点で約7.9 MiBになる。</p>
+</section>
+<section id="rc2-webkit-frame-pacing"><h3>RadeonとWebKitGTKを修正し、YouTubeの1080p全画面が18.5 fpsから約24 fpsへ</h3>
+<p>4 GB RAMのiMac10,1で、実際のYouTube配信を無音・1920×1080の全画面で試した。動画は24 fpsの「Caminandes 3: Llamigos」。午前の試験は109.9秒で平均18.5 fpsだった。午後の修正版では別々の起動で3回とも116秒以上続き、うち再起動直後の1回は116.22秒で24.01 fps、ブラウザー報告のコマ落ち0枚だった。<a href="https://www.youtube.com/watch?v=SkVqJ1SGeL0">試験動画</a>。</p>
+<p><a href="https://github.com/dueyama/omarchy-imac-field-notes/tree/main/docs/patches/rc2-rv730-webkit">ソースパッチと適用順</a> · <a href="patches/rc2-rv730-webkit/linux/02-rv730-h264-input.patch">Radeonドライバーの差分</a> · <a href="patches/rc2-rv730-webkit/SHA256SUMS">SHA-256一覧</a> · <a href="measurements/rc2-webkit-1080p.json">試行別の実測データ（JSON）</a></p>
+<p>いくつかの失敗でGPUの転送リングの停止を記録した。動画の参照画像だけをVRAMに置いた試験ではブロック状の崩れが残った。圧縮入力もVRAMに置くと、それまで崩れていた場面を含む26フレームのサンプル59,904点が、色変換前にCPUで復号した参照とすべて一致した。WebKitGTKではNV12の2平面をGPUで色変換し、BT.709の輝度レンジを反映した。最終描画には共有メモリを使った。</p>
+<p>16:21、WebKit本体でNV12を選ぶ変更、正しい明暗レンジ、圧縮入力の初期容量を減らしたMesa、RadeonのVRAM配置を組み合わせた。実際のYouTubeを無音の1080p全画面で122秒流し、平均23.71 fps。比較用の94秒は素材と同じ24.00 fpsでブラウザーのコマ落ち0枚。CPU使用率59.28%、利用可能メモリは最少1,942 MiBだった。9.79秒と29.75秒で画面を元の動画と比べると、正しい色変換を含めて平均0.49階調差。90秒の画面もラマと雪山が自然に見えた。90秒までの同一参照は手元になく、この1枚は目視で確かめた。</p>
+<p>16:31、iMacを再起動して同じ構成で再試験した。無音の1080p全画面を116.22秒、2,790枚・24.01 fpsで再生し、ブラウザー報告のコマ落ちとGPUリセットの記録はともに0。比較用の94秒では23.99 fps。試験全体のCPU使用率は58.10%、利用可能メモリは最少1,929 MiBだった。9.50秒と29.25秒の内蔵画面は再び元動画の参照と平均0.49階調差で一致し、90秒の画像にはラマの顔と字幕が写った。</p>
+<p>16:50、普段使うWebKit Previewと同じランチャーとブラウザーを試験用アカウントで開いた。無音を確認してから通常のアドレスバーで同じYouTube動画を開き、1920×1080全画面で122.12秒再生できた。Radeonで復号しGPUで色変換。平均23.67 fps、全体で4コマ落ち、中央94秒では24.01 fps・0枚落ち。CPU使用率は57.67%、利用可能メモリは最少1,915 MiB、GPUリセットの記録は0。9秒と29秒の実画面は参照との比較に合格し、9秒の画像は約3コマ早い場面の方が近かった。90秒の画面にもラマと字幕が自然な色で映った。</p>
+<p>この約2分の再生に使った主な変更は3か所にある。Radeonのカーネルドライバーで、H.264の圧縮入力と復号に使う参照画像をこのiMacのVRAMに置いた。MesaではUVDに渡す圧縮入力バッファーの初期サイズを小さくした。WebKitGTKでは復号後のNV12映像をそのままGPUの色変換に渡し、BT.709の輝度レンジも修正した。朝の試験は109.9秒で平均18.5 fps。この構成は再起動後にも116.22秒で24.01 fpsを記録した。各パッチ単独の効果と、長時間連続再生での安定性はまだ測っていない。</p>
+<p>3回の全画面区間全体で、ブラウザーが報告したコマ落ちは順に1・0・4枚だった。提示fpsはブラウザーのフレーム通知から求めた平均で、内蔵パネルの全フレームを光学測定した値ではない。今回の結果から、すべてのハングの根本原因や、長編動画を最後まで再生したときの安定性までは分からない。</p>
 </section>
 </section>
 <section class="chapter" id="record"><h2>パッチ・資料・追記履歴</h2>
@@ -220,5 +238,5 @@
 <p>12月1日、4 GiBのVMでRC1をRC2に更新し、手動ログインとFootのウィンドウ移動まで確認した。</p>
 <p>12月2日、実機にRC2の89パッケージを適用し、Radeonファームウェアのリンクを扱えるよう起動前の検査を修正。再起動後、内蔵1080p画面でHyprlandにログインし、Footを開いて移動・終了できた。</p>
 </section>
-</section></article><aside class="callouts"><h2>検証状況</h2><h3>実機で確認</h3><ul><li>内蔵SDからインストーラー起動・導入</li><li>導入後のOmarchy起動・Wi-Fi接続</li><li>Chromium内のちらつきがGPU無効化で解消</li><li>GPUテスト後、再ログインで通常のデスクトップに復帰</li><li>Codex CLIのデバイスコード認証</li><li>実機のCodexデスクトップからコマンドとGUIを検証</li><li>Chromium Readback v2 で Radeon の GPU 合成と WebGL</li><li>再起動後のディスク自動解除と SDDM ログイン画面の起動（遠隔確認）</li><li>USB-A 変換アダプタと YubiKey で Google とブラウザ版 ChatGPT にログイン</li><li>内蔵ディスクから試験カーネル 7.3.6 を起動し、Hyprland が内蔵 1080p を Radeon で描画</li><li>4.6 RC1 への上書き更新後、ディスクの自動解除、内蔵 1080p での Hyprland ログインと Radeon 描画</li><li>4.6 RC1 の試験起動で、ローカル H.264 動画60フレームを Radeon で復号し CPU 参照と照合</li><li>試験用 Chromium で YouTube の720p・H.264を Radeon で復号</li><li>WebKitGTK で YouTube の720pと1080pをそれぞれ約90秒、コマ落ち0で再生</li><li>Radeonで復号したYouTubeの720pを6分28秒、1080pを90秒、WebKitGTKのウィンドウで再生</li><li>4.6 RC2に上書き更新し、内蔵1080p画面でHyprlandにログイン。Radeonで描画し、Footのウィンドウを移動</li></ul><h3 class="pending">未確認</h3><ul><li>最終インストール後のHigh Sierra起動</li><li>SDカードを抜いた状態での起動</li><li>他のアプリの描画と長時間の安定性</li><li>iMac 専用パッケージを使った今後の Omarchy 更新</li><li>Radeon での長時間動画再生と、Chromium の部分読み戻しを使った内蔵画面の目視</li><li>点灯時の YouTube で、全画面と部分読み戻しの負荷を同条件で比較</li><li>RadeonのGPU復号を使ったYouTubeの安定した1080p全画面再生</li></ul></aside></div></main>
+</section></article><aside class="callouts"><h2>検証状況</h2><h3>実機で確認</h3><ul><li>内蔵SDからインストーラー起動・導入</li><li>導入後のOmarchy起動・Wi-Fi接続</li><li>Chromium内のちらつきがGPU無効化で解消</li><li>GPUテスト後、再ログインで通常のデスクトップに復帰</li><li>Codex CLIのデバイスコード認証</li><li>実機のCodexデスクトップからコマンドとGUIを検証</li><li>Chromium Readback v2 で Radeon の GPU 合成と WebGL</li><li>再起動後のディスク自動解除と SDDM ログイン画面の起動（遠隔確認）</li><li>USB-A 変換アダプタと YubiKey で Google とブラウザ版 ChatGPT にログイン</li><li>内蔵ディスクから試験カーネル 7.3.6 を起動し、Hyprland が内蔵 1080p を Radeon で描画</li><li>4.6 RC1 への上書き更新後、ディスクの自動解除、内蔵 1080p での Hyprland ログインと Radeon 描画</li><li>4.6 RC1 の試験起動で、ローカル H.264 動画60フレームを Radeon で復号し CPU 参照と照合</li><li>試験用 Chromium で YouTube の720p・H.264を Radeon で復号</li><li>WebKitGTK で YouTube の720pと1080pをそれぞれ約90秒、コマ落ち0で再生</li><li>Radeonで復号したYouTubeの720pを6分28秒、1080pを90秒、WebKitGTKのウィンドウで再生</li><li>4.6 RC2に上書き更新し、内蔵1080p画面でHyprlandにログイン。Radeonで描画し、Footのウィンドウを移動</li><li>同じ動画の1080p全画面を3回、116～122秒再生。平均23.67～24.01 fpsで、GPUリセットの記録は3回とも0</li></ul><h3 class="pending">未確認</h3><ul><li>最終インストール後のHigh Sierra起動</li><li>SDカードを抜いた状態での起動</li><li>他のアプリの描画と長時間の安定性</li><li>iMac 専用パッケージを使った今後の Omarchy 更新</li><li>Radeon での長時間動画再生と、Chromium の部分読み戻しを使った内蔵画面の目視</li><li>点灯時の YouTube で、全画面と部分読み戻しの負荷を同条件で比較</li><li>修正版を使ったYouTubeの長時間再生と、各パッチ単独の効果</li></ul></aside></div></main>
 <footer><div class="wrap">非公式の実機記録。試した結果を追記していく。</div></footer></body></html>

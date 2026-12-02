@@ -1,0 +1,27 @@
+--- a/Source/WebCore/platform/graphics/texmap/coordinated/CoordinatedPlatformLayerBufferYUV.cpp
++++ b/Source/WebCore/platform/graphics/texmap/coordinated/CoordinatedPlatformLayerBufferYUV.cpp
+@@ -32,6 +32,8 @@
+ #include "TextureMapper.h"
+ 
+ #if USE(SKIA)
++#include <mutex>
++#include <wtf/DataLog.h>
+ WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
+ #include <skia/core/SkColorSpace.h>
+ #include <skia/core/SkImage.h>
+@@ -282,6 +284,15 @@
+         RELEASE_ASSERT_NOT_REACHED();
+     }();
+ 
++    if (m_rec709SampleRange != Rec709SampleRange::Unspecified) {
++        static std::once_flag limitedOnce;
++        static std::once_flag fullOnce;
++        bool limited = m_rec709SampleRange == Rec709SampleRange::Limited;
++        std::call_once(limited ? limitedOnce : fullOnce, [limited] {
++            dataLogLn("IMAC_SKIA_YUV_RANGE BT.709 ", limited ? "limited" : "full");
++        });
++    }
++
+     SkYUVAInfo info(SkISize::Make(m_size.width(), m_size.height()), planeConfig, subsampling, yuvaColorSpace);
+     auto origin = m_flags.contains(TextureMapperFlags::ShouldFlipTexture) ? kBottomLeft_GrSurfaceOrigin : kTopLeft_GrSurfaceOrigin;
+     GrYUVABackendTextures yuvaBackendTextures(info, backendTextures.data(), origin);

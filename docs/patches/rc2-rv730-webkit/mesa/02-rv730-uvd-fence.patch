@@ -1,0 +1,38 @@
+--- a/src/gallium/drivers/r600/radeon_uvd.c
++++ b/src/gallium/drivers/r600/radeon_uvd.c
+@@ -13,6 +13,7 @@
+ 
+ #include "pipe/p_video_codec.h"
+ 
++#include "util/os_time.h"
+ #include "util/u_debug.h"
+ #include "util/u_memory.h"
+ #include "util/u_video.h"
+@@ -915,6 +916,18 @@
+   return dec->ws->fence_wait(dec->ws, fence, timeout);
+ }
+ 
++/* A surface can outlive its VA decode context. Finish its outstanding
++ * work before dropping the last fence that VA can wait on.
++ */
++static void ruvd_destroy_fence(struct pipe_video_codec *decoder,
++                               struct pipe_fence_handle *fence)
++{
++	struct ruvd_decoder *dec = (struct ruvd_decoder *)decoder;
++
++	dec->ws->fence_wait(dec->ws, fence, OS_TIMEOUT_INFINITE);
++	dec->ws->fence_reference(dec->ws, &fence, NULL);
++}
++
+ /**
+  * create and UVD decoder
+  */
+@@ -967,6 +980,8 @@
+ 	dec->base.end_frame = ruvd_end_frame;
+ 	dec->base.flush = ruvd_flush;
+ 	dec->base.fence_wait = ruvd_fence_wait;
++	if (info.family == CHIP_RV730)
++		dec->base.destroy_fence = ruvd_destroy_fence;
+ 
+ 	dec->stream_type = profile2stream_type(dec, info.family);
+ 	dec->set_dtb = set_dtb;
