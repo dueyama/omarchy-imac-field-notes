@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年11月30日（月）更新",
+    "date": "実機記録 · 2026年12月2日（水）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -29,7 +29,8 @@
       "4.6 RC1 の試験起動で、ローカル H.264 動画60フレームを Radeon で復号し CPU 参照と照合",
       "試験用 Chromium で YouTube の720p・H.264を Radeon で復号",
       "WebKitGTK で YouTube の720pと1080pをそれぞれ約90秒、コマ落ち0で再生",
-      "Radeonで復号したYouTubeの720pを6分28秒、1080pを90秒、WebKitGTKのウィンドウで再生"
+      "Radeonで復号したYouTubeの720pを6分28秒、1080pを90秒、WebKitGTKのウィンドウで再生",
+      "4.6 RC2に上書き更新し、内蔵1080p画面でHyprlandにログイン。Radeonで描画し、Footのウィンドウを移動"
     ],
     "pending": [
       "最終インストール後のHigh Sierra起動",
@@ -271,6 +272,42 @@
         ]
       ],
       [
+        "rc2-prep",
+        "RC1をRC2に更新し、パスワードでHyprlandに入る",
+        [
+          "Omarchy 4.6 RC2が公開された。iMacの電源を切ったまま、ビルド用のMacでRC1との差分を調べた。カーネル本体は同じ7.3.6系でも、公式パッケージは <code>7.3.6-1</code> から <code>1:7.3.6-5</code> に変わった。Hyprlandも <code>0.57.2-7</code> から <code>0.57.2-11</code> に上がった。内蔵画面用のRadeon修正とウィンドウ枠の修正を、新しいパッケージに合わせるところから始めた。<a href=\"https://github.com/omacom/omarchy/releases/tag/v4.6.0-rc2\">公式のRC2リリースノート</a>",
+          "ログイン画面がSDDMからgreetdに替わると、このiMac特有の設定の組み合わせが問題になる。ディスクは自動解除し、デスクトップに入るときだけパスワードを入力したい。RC2の公式スクリプトを一時ディレクトリで試すと、古いSDDM設定にユーザー名が残っている場合、後から手動ログインに切り替えた設定を読み飛ばし、greetdの自動ログインを有効にした。移行後に <code>omarchy-system-login --no-autologin</code> を適用すると自動ログインの項目が消え、手動ログインの設定が残ることを確かめた。<a href=\"https://raw.githubusercontent.com/omacom/omarchy/v4.6.0-rc2/bin/omarchy-system-login\">RC2のログイン設定スクリプト</a>",
+          "RC2用のRadeonとHyprlandをビルドして署名した。Radeonは新しいカーネルに合わせ、通常起動でも動画復号を有効にする <code>radeon.uvd=1</code> を指定。Hyprlandは公式版に含まれる7つのパッチを残し、ウィンドウ枠のシェーダーを修正した。完成した版は <code>0.57.2-11.1</code>。",
+          "試験にはCore 2 Duo相当の仮想CPUと4 GiBのメモリを使った。新しい仮想ディスクにRC1を導入し、ISOを外して起動。通常のRC1から87パッケージを更新し、45本の設定移行を実行した。再起動すると暗号ディスクは自動解除され、greetdがパスワード入力を待った。",
+          "試験ユーザーのパスワードでHyprlandにログインできた。カーネルは <code>7.3.6-5-omarchy</code>。1280×800の画面でFootを開き、同じウィンドウをワークスペース1から2へ移し、画面内でも動かせた。描画ログはソフトウェアの <code>llvmpipe</code> を示した。更新後も <code>/tmp</code> はディスク上にあり、自動ロックは停止していた。試験中、iMacの電源は切ったまま。この日の検証はVMまで。翌朝、実機で起動と描画を試した。"
+        ]
+      ],
+      [
+        "rc2-imac-upgrade",
+        "実機で更新する89パッケージを決める",
+        [
+          "RC1のiMacには901個のパッケージが入っていた。実機のパッケージ一覧と、前日にVMで使ったリポジトリの索引を組み合わせて更新対象を調べた。VMで更新した87件は、版・配布元・SHA-256がすべて一致した。実機では <code>antigravity-cli</code> と <code>github-cli</code> の更新が加わった。",
+          "この89件をiMacに適用した。Omarchy <code>4.6.0rc2-1</code> とカーネルパッケージ <code>1:7.3.6-5</code> を含む87件は公式配布のもの。残る2件は、iMac向けの修正を組み込んで署名したHyprland <code>0.57.2-11.1</code> とRadeon <code>7.3.6-5.1</code> を使った。"
+        ]
+      ],
+      [
+        "rc2-imac-firmware",
+        "起動イメージ内のRadeonファームウェアを照合する",
+        [
+          "再起動前の検査は <code>RV730_pfp.bin.zst</code> で止まった。Radeonのファームウェアパッケージは、この名前を <code>RV710_pfp.bin.zst</code> へのシンボリックリンクとして収めている。自作の検査ツールがリンクを拒み、中身を読む前にエラーにしていた。",
+          "検査ツールを直し、Radeonのファームウェアディレクトリ内にあるリンク先をたどって展開し、起動イメージの中身と実機に入っているファイルをバイト単位で照合した。動画復号用のUVDファームウェアを含む5件すべてが一致した。"
+        ]
+      ],
+      [
+        "rc2-imac-boot",
+        "再起動して内蔵画面でFootを動かす",
+        [
+          "朝7時42分、iMacを通常の起動項目から立ち上げた。ルートはBtrfsの <code>/@</code>、Omarchyは <code>4.6.0rc2-1</code>、動作中のカーネルは <code>7.3.6-5-omarchy</code>。実機でログインすると、HyprlandのWaylandセッションが内蔵画面（1920×1080、59.934 Hz）で開いた。",
+          "描画用のGLES 3.2コンテキストは作成に失敗したが、3.0で再試行するとAMD RV730で描画できた。カーネルログにはRadeonの動画デコーダー（UVD）の初期化成功が記録され、ドライバーの設定も <code>uvd=1</code> だった。この起動確認では動画は再生していない。",
+          "7時47分、Footを開き、同じウィンドウを画面上の (585, 330) から (220, 160) へ動かして閉じた。Hyprlandの設定エラーも、失敗状態のsystemdユニットも0件。4 GBの実験用に変えていた <code>/tmp</code> はディスク上のBtrfsにあり、自動ロックを止める「Stay Awake」も有効だった。"
+        ]
+      ],
+      [
         "provenance",
         "修正の出自と、今回作った部分",
         [
@@ -317,7 +354,9 @@
           "2026年11月29日（日）：4 GBの実機で /tmp をディスクへ切り替えた測定と、WebKitGTK の720p・1080p再生試験を追記。",
           "同日追記：WebKitGTK で1080pを約10分無音再生し、コマ落ち、CPU使用率、メモリ使用量と圧迫の測定結果を記録。",
           "同日夜：RadeonのH.264復号を使ったWebKitGTKの720p・1080p、全画面試験での停止と再起動後の復帰を追記。",
-          "同日夜の追記：赤い映像の原因、保存した映像での全画面試験、YouTubeが固まる直前のGPU同期ログを記録。"
+          "同日夜の追記：赤い映像の原因、保存した映像での全画面試験、YouTubeが固まる直前のGPU同期ログを記録。",
+          "12月1日、4 GiBのVMでRC1をRC2に更新し、手動ログインとFootのウィンドウ移動まで確認した。",
+          "12月2日、実機にRC2の89パッケージを適用し、Radeonファームウェアのリンクを扱えるよう起動前の検査を修正。再起動後、内蔵1080p画面でHyprlandにログインし、Footを開いて移動・終了できた。"
         ]
       ]
     ],
@@ -394,6 +433,22 @@
         ]
       ],
       [
+        "2026-12-01",
+        "12月1日 · 仮想マシンをRC2に更新",
+        [
+          "rc2-prep"
+        ]
+      ],
+      [
+        "2026-12-02",
+        "12月2日 · iMac実機をRC2に更新",
+        [
+          "rc2-imac-upgrade",
+          "rc2-imac-firmware",
+          "rc2-imac-boot"
+        ]
+      ],
+      [
         "record",
         "パッチ・資料・追記履歴",
         [
@@ -414,7 +469,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED MON, NOV 30, 2026",
+    "date": "HARDWARE REPORT · UPDATED WED, DEC 2, 2026",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -435,7 +490,8 @@
       "All 60 frames of a local H.264 clip decoded by Radeon matched the CPU reference on a 4.6 RC1 trial boot",
       "Radeon decoded 720p H.264 on YouTube in a Chromium test build",
       "WebKitGTK played YouTube at 720p and 1080p for about 90 seconds each with zero dropped frames",
-      "Radeon decoded YouTube in a WebKitGTK window at 720p for 6 min 28 s and at 1080p for 90 s"
+      "Radeon decoded YouTube in a WebKitGTK window at 720p for 6 min 28 s and at 1080p for 90 s",
+      "After an in-place upgrade to 4.6 RC2, the iMac opened Hyprland on its built-in 1080p display, rendered with Radeon, and moved a Foot window"
     ],
     "pending": [
       "High Sierra boot after final install",
@@ -677,6 +733,42 @@
         ]
       ],
       [
+        "rc2-prep",
+        "Upgrading RC1 to RC2 and signing in to Hyprland",
+        [
+          "Omarchy 4.6 RC2 arrived. I left the iMac powered off and compared the packages on the build Mac. The kernel is still in the 7.3.6 series, but its package changed from <code>7.3.6-1</code> to <code>1:7.3.6-5</code>. The official Hyprland package moved from <code>0.57.2-7</code> to <code>0.57.2-11</code>. I started checking the Radeon panel fix and the window-border patch against those revisions. <a href=\"https://github.com/omacom/omarchy/releases/tag/v4.6.0-rc2\">Official RC2 release notes</a>",
+          "RC2 replaces SDDM with greetd. I want the iMac to unlock the disk on its own, then wait for my password before opening the desktop. I ran the packaged migration helper against a temporary system directory. When an older SDDM file still named an autologin user, the helper ignored the later manual-login override and configured greetd to start a desktop automatically. Running <code>omarchy-system-login --no-autologin</code> after the import removed that startup session and preserved the manual greeter configuration. <a href=\"https://raw.githubusercontent.com/omacom/omarchy/v4.6.0-rc2/bin/omarchy-system-login\">RC2 login configuration code</a>",
+          "I built and signed the Radeon and Hyprland packages for RC2. The Radeon module targets the new kernel and keeps video decoding enabled in the normal boot entry with <code>radeon.uvd=1</code>. For Hyprland I kept all seven patches from the official package, applied the window-border shader fix, and built <code>0.57.2-11.1</code>.",
+          "I installed RC1 on a fresh virtual disk with a Core 2 Duo-class CPU and 4 GiB of memory, detached the installer ISO, and booted that disk. The in-place upgrade from RC1 applied 87 packages and ran 45 configuration migrations. On reboot the encrypted disk unlocked automatically and greetd waited for a password.",
+          "I entered the test account password and signed in to Hyprland on kernel <code>7.3.6-5-omarchy</code>. On the 1280×800 desktop I opened Foot, moved the same window from workspace 1 to workspace 2, and repositioned it on screen. The graphics log identified the software renderer as <code>llvmpipe</code>. The disk-backed <code>/tmp</code> and disabled idle lock survived the upgrade. The iMac stayed powered off throughout the test. The hardware boot and display checks followed the next morning."
+        ]
+      ],
+      [
+        "rc2-imac-upgrade",
+        "Choosing the 89 packages for the iMac",
+        [
+          "The iMac had 901 packages installed on RC1. We used its package list and the repository indexes from the previous day’s VM test to plan the upgrade. All 87 packages from the VM run matched by version, repository and SHA-256 hash. The iMac needed two more updates, <code>antigravity-cli</code> and <code>github-cli</code>.",
+          "We applied all 89 updates to the iMac. The official repositories supplied 87 packages, including Omarchy <code>4.6.0rc2-1</code> and the kernel package <code>1:7.3.6-5</code>. The two locally built, signed packages carried the iMac fixes for Hyprland (<code>0.57.2-11.1</code>) and Radeon (<code>7.3.6-5.1</code>)."
+        ]
+      ],
+      [
+        "rc2-imac-firmware",
+        "Following a Radeon firmware link in the boot image",
+        [
+          "The first pre-reboot check stopped at <code>RV730_pfp.bin.zst</code>. The Radeon firmware package ships it as a symbolic link to <code>RV710_pfp.bin.zst</code>. Our checker rejected the link before it read the file.",
+          "We changed the checker to follow links within the Radeon firmware directory, decompress the files, and compare the bytes in the boot image with the installed copies. All five matched, including the firmware for the UVD video decoder."
+        ]
+      ],
+      [
+        "rc2-imac-boot",
+        "Booting RC2 and moving a terminal on the built-in display",
+        [
+          "At 07:42 JST the iMac booted from its normal menu entry. The root filesystem was the Btrfs <code>/@</code> subvolume. Omarchy reported <code>4.6.0rc2-1</code> and the running kernel was <code>7.3.6-5-omarchy</code>. Signing in at the iMac opened a Hyprland Wayland session on the built-in display at 1920×1080 and 59.934 Hz.",
+          "The renderer failed to create a GLES 3.2 context, retried with GLES 3.0 and used the AMD RV730. The kernel logged successful initialization of the Radeon video decoder (UVD), and the loaded driver reported <code>uvd=1</code>. This boot check did not exercise video playback.",
+          "At 07:47 JST we opened Foot, moved the same window from (585, 330) to (220, 160), then closed it. Hyprland reported zero configuration errors and systemd listed zero failed system units. We also checked the settings from the 4 GB experiments. <code>/tmp</code> was on disk-backed Btrfs, and Stay Awake kept automatic locking disabled."
+        ]
+      ],
+      [
         "provenance",
         "Patch provenance and what this project added",
         [
@@ -723,7 +815,9 @@
           "Sun, Nov 29, 2026: documented moving /tmp to disk on the 4 GB iMac and the 90-second WebKitGTK trials at 720p and 1080p.",
           "Same-day update: added dropped frames, CPU usage, memory use and memory pressure from about 10 minutes of silent 1080p playback in WebKitGTK.",
           "Nov 29 evening: recorded Radeon H.264 decoding in WebKitGTK at 720p and 1080p, the fullscreen test stalls, and recovery after reboot.",
-          "Nov 29 late evening: recorded the red-frame diagnosis, local fullscreen comparisons, and the last GPU synchronization trace before the YouTube freeze."
+          "Nov 29 late evening: recorded the red-frame diagnosis, local fullscreen comparisons, and the last GPU synchronization trace before the YouTube freeze.",
+          "Dec 1. The 4 GiB VM upgraded from RC1 to RC2. Password login and moving a Foot window both worked.",
+          "Dec 2. Applied 89 RC2 updates to the iMac and fixed the pre-reboot check for a Radeon firmware link. After reboot we signed in to Hyprland on the built-in 1080p display and opened, moved and closed a Foot window."
         ]
       ]
     ],
@@ -797,6 +891,22 @@
           "webkit-10min",
           "webkit-uvd",
           "webkit-fullscreen-debug"
+        ]
+      ],
+      [
+        "2026-12-01",
+        "December 1 · Upgrading the VM to RC2",
+        [
+          "rc2-prep"
+        ]
+      ],
+      [
+        "2026-12-02",
+        "December 2 · Upgrading the iMac to RC2",
+        [
+          "rc2-imac-upgrade",
+          "rc2-imac-firmware",
+          "rc2-imac-boot"
         ]
       ],
       [
