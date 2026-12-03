@@ -1,0 +1,24 @@
+--- a/Libraries/LibWebView/PlatformFeatureDecisions.cpp
++++ b/Libraries/LibWebView/PlatformFeatureDecisions.cpp
+@@ -100,7 +100,9 @@
+     case Feature::VAAPIH264:
+         // The decoder server probes render nodes and profiles before advertising H.264. Its frames can travel in
+         // shared memory, including when the Compositor has no Vulkan device.
+-        if (!facts.system_ffmpeg.has_value())
++        // A failed system-wide probe does not establish whether FFmpeg exists. The decoder server
++        // checks its own library ABI, render node and H.264 profiles before registering a decoder.
++        if (!facts.system_ffmpeg.has_value() && !facts.probe_failure.has_value())
+             return "No system FFmpeg was found"_string;
+         return {};
+     case Feature::VulkanVideoBundledFFmpeg:
+--- a/Libraries/LibWebView/Application.cpp
++++ b/Libraries/LibWebView/Application.cpp
+@@ -2107,6 +2107,8 @@
+ 
+     m_system_facts = facts;
+     reevaluate_platform_features();
++    if (facts.probe_failure.has_value() && m_platform_feature_decisions->is_enabled(PlatformFeatures::Feature::VAAPIH264))
++        dbgln("VA-API H.264: system probe unavailable; the decoder server will check FFmpeg and the render node if requested");
+ 
+     // RequestServer leaves curl's TLS configuration alone in this case, rather than corrupt memory, but the user can only
+     // fix it by rebuilding Ladybird.

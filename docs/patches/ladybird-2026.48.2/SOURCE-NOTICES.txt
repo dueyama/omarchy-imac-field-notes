@@ -1,0 +1,95 @@
+Notices in the original Ladybird 2026.48.2 files touched by these patches.
+The corresponding BSD 2-Clause terms are in LICENSE.ladybird.
+
+Libraries/LibGfx/Rust/src/yuv.rs
+Libraries/LibMediaCodecs/HardwareVideoDecoders.cpp
+Libraries/LibPlatformFeatures/Build.h
+Libraries/LibPlatformFeatures/Feature.cpp
+Libraries/LibPlatformFeatures/Feature.h
+Libraries/LibWasm/Engine/build.rs
+Libraries/LibWasm/Engine/src/runtime/interpreter.rs
+Libraries/LibWeb/Loader/LoaderConfig.cpp
+Libraries/LibWebCommon/Loader/SiteCompatibility.cpp
+Libraries/LibWebCommon/Loader/SiteCompatibility.h
+Libraries/LibWebView/PlatformFeatureDecisions.cpp
+Services/Compositor/CompositorState.cpp
+Services/Compositor/CompositorState.h
+Services/Compositor/Rust/src/presenting/layers.rs
+Services/Compositor/Rust/src/raster_host.rs
+Services/Compositor/Rust/src/test_stubs.rs
+Services/Compositor/VideoFrameSkiaVulkan.cpp
+Services/Compositor/main.cpp
+Services/SystemProbe/FFmpegDescription.h
+Services/SystemProbe/main.cpp
+Services/VideoDecoderServer/Sandbox.h
+Services/VideoDecoderServer/SandboxLinux.cpp
+Services/VideoDecoderServer/main.cpp
+Tests/LibGfx/TestYUVData.cpp
+Tests/LibWebCommon/TestSiteCompatibility.cpp
+Tests/LibWebView/TestHelperProcessEnvironment.cpp
+Tests/LibWebView/TestPlatformFeatures.cpp
+UI/Qt/WaylandPageSurface.cpp
+UI/Qt/WaylandPageSurface.h
+UI/Qt/WebContentViewLinux.cpp
+* Copyright (c) 2026-present, the Ladybird developers.
+* SPDX-License-Identifier: BSD-2-Clause
+
+Libraries/LibGfx/YUVData.cpp
+Libraries/LibGfx/YUVData.h
+Services/Compositor/VideoFrameSkia.cpp
+* Copyright (c) 2026, Gregory Bertilson <gregory@ladybird.org>
+* SPDX-License-Identifier: BSD-2-Clause
+
+Libraries/LibMediaCodecs/FFmpeg/FFmpegVideoDecoder.cpp
+Libraries/LibMediaCodecs/FFmpeg/FFmpegVideoDecoder.h
+* Copyright (c) 2024, Gregory Bertilson <zaggy1024@gmail.com>
+* SPDX-License-Identifier: BSD-2-Clause
+
+Libraries/LibWasm/Interpreter/interpreter.flap
+# Copyright (c) 2026-present, the Ladybird developers.
+# SPDX-License-Identifier: BSD-2-Clause
+
+Libraries/LibWeb/HTML/HTMLMediaElement.cpp
+* Copyright (c) 2020, the SerenityOS developers.
+* Copyright (c) 2023-2026, Tim Flynn <trflynn89@ladybird.org>
+* Copyright (c) 2025-2026, Gregory Bertilson <gregory@ladybird.org>
+* SPDX-License-Identifier: BSD-2-Clause
+
+Libraries/LibWeb/MediaCapabilitiesAPI/MediaCapabilities.cpp
+* Copyright (c) 2024, Jamie Mansfield <jmansfield@cadixdev.org>
+* Copyright (c) 2025, Psychpsyo <psychpsyo@gmail.com>
+* SPDX-License-Identifier: BSD-2-Clause
+
+Libraries/LibWeb/MediaSourceExtensions/MediaSource.cpp
+* Copyright (c) 2024, Jelle Raaijmakers <jelle@ladybird.org>
+* SPDX-License-Identifier: BSD-2-Clause
+
+Libraries/LibWebView/Application.cpp
+Libraries/LibWebView/Process.cpp
+* Copyright (c) 2024, Andrew Kaster <akaster@serenityos.org>
+* SPDX-License-Identifier: BSD-2-Clause
+
+Services/Compositor/BackingStoreFactory.cpp
+Services/Compositor/SkiaBackendContext.cpp
+Services/Compositor/SkiaBackendContext.h
+* Copyright (c) 2024-2026, Aliaksandr Kalenik <kalenik.aliaksandr@gmail.com>
+* SPDX-License-Identifier: BSD-2-Clause
+
+Services/Compositor/DisplayListPlayerSkia.cpp
+* Copyright (c) 2024-2026, Aliaksandr Kalenik <kalenik.aliaksandr@gmail.com>
+* Copyright (c) 2025, Jelle Raaijmakers <jelle@ladybird.org>
+* SPDX-License-Identifier: BSD-2-Clause
+
+Services/Compositor/OpenGLContext.cpp
+* Copyright (c) 2024, Aliaksandr Kalenik <kalenik.aliaksandr@gmail.com>
+* SPDX-License-Identifier: BSD-2-Clause
+
+Services/Compositor/PaintingSurface.cpp
+* Copyright (c) 2024-2025, Aliaksandr Kalenik <kalenik.aliaksandr@gmail.com>
+* SPDX-License-Identifier: BSD-2-Clause
+
+UI/Qt/WebContentView.cpp
+* Copyright (c) 2022-2023, Andreas Kling <andreas@ladybird.org>
+* Copyright (c) 2023, Linus Groh <linusg@serenityos.org>
+* Copyright (c) 2024-2025, Sam Atkins <sam@ladybird.org>
+* SPDX-License-Identifier: BSD-2-Clause

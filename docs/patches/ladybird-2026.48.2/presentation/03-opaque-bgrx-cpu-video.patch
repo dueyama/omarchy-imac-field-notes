@@ -1,0 +1,160 @@
+diff --git a/Libraries/LibGfx/YUVData.h b/Libraries/LibGfx/YUVData.h
+--- a/Libraries/LibGfx/YUVData.h
++++ b/Libraries/LibGfx/YUVData.h
+@@ -45,6 +45,7 @@
+     ReadonlyBytes v_data() const { return m_v_data; }
+ 
+     ErrorOr<NonnullRefPtr<Bitmap>> to_bitmap() const;
++    ErrorOr<NonnullRefPtr<Bitmap>> to_bitmap_for_opaque_cpu_video() const;
+ 
+ private:
+     YUVData(IntSize size, u8 bit_depth, Media::Subsampling, Media::CodingIndependentCodePoints, Bytes y_data, Bytes u_data, Bytes v_data);
+diff --git a/Libraries/LibGfx/YUVData.cpp b/Libraries/LibGfx/YUVData.cpp
+--- a/Libraries/LibGfx/YUVData.cpp
++++ b/Libraries/LibGfx/YUVData.cpp
+@@ -129,6 +129,28 @@
+     }
+ }
+ 
++// A CPU page backing store uses BGRA. For an SDR frame with no alpha plane,
++// store the native channel order and mark it opaque before Skia draws it.
++ErrorOr<NonnullRefPtr<Bitmap>> YUVData::to_bitmap_for_opaque_cpu_video() const
++{
++    auto range = m_cicp.video_full_range_flag();
++    if (m_bit_depth != 8 || m_subsampling != Media::Subsampling::yuv420()
++        || m_cicp.color_primaries() != Media::ColorPrimaries::BT709
++        || m_cicp.transfer_characteristics() != Media::TransferCharacteristics::BT709
++        || m_cicp.matrix_coefficients() != Media::MatrixCoefficients::BT709
++        || (range != Media::VideoFullRangeFlag::Studio && range != Media::VideoFullRangeFlag::Full))
++        return to_bitmap();
++
++    auto bitmap = TRY(Bitmap::create(BitmapFormat::BGRx8888, m_size));
++    auto output = bitmap->scanline_u8(0);
++    auto yuv_range = range == Media::VideoFullRangeFlag::Full ? FFI::YUVRange::Full : FFI::YUVRange::Limited;
++    if (!FFI::yuv420_u8_to_bgra(m_y_data.data(), m_u_data.data(), m_v_data.data(),
++            static_cast<u32>(m_size.width()), static_cast<u32>(m_size.height()),
++            output, static_cast<u32>(bitmap->pitch()), yuv_range))
++        return Error::from_string_literal("YUV-to-BGRx conversion failed");
++    return bitmap;
++}
++
+ ErrorOr<NonnullRefPtr<Bitmap>> YUVData::to_bitmap() const
+ {
+     VERIFY(m_bit_depth <= 12);
+diff --git a/Libraries/LibGfx/Rust/src/yuv.rs b/Libraries/LibGfx/Rust/src/yuv.rs
+--- a/Libraries/LibGfx/Rust/src/yuv.rs
++++ b/Libraries/LibGfx/Rust/src/yuv.rs
+@@ -94,6 +94,36 @@
+     };
+ 
+     result.is_ok()
++}
++
++/// # Safety
++/// The input planes must contain tightly packed 8-bit 4:2:0 data for the
++/// specified dimensions. The destination must span `dst_stride * height` bytes.
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn yuv420_u8_to_bgra(
++    y: *const u8,
++    u: *const u8,
++    v: *const u8,
++    width: u32,
++    height: u32,
++    dst: *mut u8,
++    dst_stride: u32,
++    range: YUVRange,
++) -> bool {
++    let chroma_width = width.div_ceil(2);
++    let chroma_len = chroma_width as usize * height.div_ceil(2) as usize;
++    let planar_image = YuvPlanarImage {
++        y_plane: unsafe { ak::slice_from_raw_parts(y, width as usize * height as usize) },
++        y_stride: width,
++        u_plane: unsafe { ak::slice_from_raw_parts(u, chroma_len) },
++        u_stride: chroma_width,
++        v_plane: unsafe { ak::slice_from_raw_parts(v, chroma_len) },
++        v_stride: chroma_width,
++        width,
++        height,
++    };
++    let dst = unsafe { ak::slice_from_raw_parts_mut(dst, dst_stride as usize * height as usize) };
++    yuv::yuv420_to_bgra(&planar_image, dst, dst_stride, range.into(), YuvStandardMatrix::Bt709).is_ok()
+ }
+ 
+ /// # Safety
+diff --git a/Services/Compositor/VideoFrameSkia.cpp b/Services/Compositor/VideoFrameSkia.cpp
+--- a/Services/Compositor/VideoFrameSkia.cpp
++++ b/Services/Compositor/VideoFrameSkia.cpp
+@@ -28,6 +28,8 @@
+ #include <gpu/ganesh/SkImageGanesh.h>
+ #include <gpu/ganesh/SkSurfaceGanesh.h>
+ #include <private/SkHdrMetadata.h>
++
++#include <cstdlib>
+ 
+ namespace Compositor {
+ 
+@@ -436,7 +438,17 @@
+ 
+     if (!image) {
+         // Without a GPU to sample a surface on, its pixels have to be read back into memory to be drawn.
+-        auto bitmap_or_error = frame.to_bitmap();
++        auto bitmap_or_error = [&] {
++#if defined(AK_OS_LINUX)
++            static bool const prefer_native = [] {
++                auto* value = getenv("LADYBIRD_CPU_VIDEO_OPAQUE_BGRX");
++                return value && value[0] == '1' && value[1] == '\0';
++            }();
++            if (prefer_native && !gr_context && !surface && yuv_data.has_value())
++                return yuv_data->to_bitmap_for_opaque_cpu_video();
++#endif
++            return frame.to_bitmap();
++        }();
+         if (bitmap_or_error.is_error()) {
+             dbgln("Could not convert video frame to bitmap: {}", bitmap_or_error.release_error());
+             return nullptr;
+diff --git a/Tests/LibGfx/TestYUVData.cpp b/Tests/LibGfx/TestYUVData.cpp
+--- a/Tests/LibGfx/TestYUVData.cpp
++++ b/Tests/LibGfx/TestYUVData.cpp
+@@ -124,3 +124,42 @@
+     EXPECT(Gfx::biplanar_yuv_to_bitmap(size, 8, Media::Subsampling::yuv420(), {}, unpadded_luma, padded_chroma).is_error());
+     EXPECT(Gfx::biplanar_yuv_to_bitmap(size, 8, Media::Subsampling::yuv420(), {}, padded_luma, unpadded_chroma).is_error());
+ }
++
++TEST_CASE(opaque_cpu_video_preserves_each_channel_and_selects_only_supported_planes)
++{
++    for (auto size : { Gfx::IntSize { 1, 1 }, Gfx::IntSize { 33, 17 }, Gfx::IntSize { 192, 108 } }) {
++        for (auto subsampling : { Media::Subsampling::yuv420(), Media::Subsampling::yuv422() }) {
++            for (u8 depth : { 8, 10 }) {
++                auto sizes = MUST(Gfx::YUVData::plane_sizes(size, depth, subsampling));
++                auto luma = MUST(ByteBuffer::create_zeroed(sizes.y));
++                auto u = MUST(ByteBuffer::create_zeroed(sizes.u));
++                auto v = MUST(ByteBuffer::create_zeroed(sizes.v));
++                size_t bytes_per_sample = depth == 8 ? 1 : 2;
++                u16 scale = 1 << (depth - 8);
++                for (size_t i = 0; i < sizes.y / bytes_per_sample; ++i)
++                    write_sample(luma, i * bytes_per_sample, ((17 + i * 37) % 256) * scale, depth, SampleAlignment::LowBits);
++                for (size_t i = 0; i < sizes.u / bytes_per_sample; ++i) {
++                    write_sample(u, i * bytes_per_sample, ((7 + i * 53) % 256) * scale, depth, SampleAlignment::LowBits);
++                    write_sample(v, i * bytes_per_sample, ((193 + i * 29) % 256) * scale, depth, SampleAlignment::LowBits);
++                }
++                for (auto range : { Media::VideoFullRangeFlag::Full, Media::VideoFullRangeFlag::Studio, Media::VideoFullRangeFlag::Unspecified }) {
++                    for (auto matrix : { Media::MatrixCoefficients::BT709, Media::MatrixCoefficients::BT601 }) {
++                        Media::CodingIndependentCodePoints cicp { Media::ColorPrimaries::BT709, Media::TransferCharacteristics::BT709, matrix, range };
++                        auto planes = MUST(Gfx::YUVData::create(size, depth, subsampling, cicp, luma.bytes(), u.bytes(), v.bytes()));
++                        auto rgba = MUST(planes.to_bitmap());
++                        auto native = MUST(planes.to_bitmap_for_opaque_cpu_video());
++                        bool eligible = depth == 8 && subsampling == Media::Subsampling::yuv420()
++                            && matrix == Media::MatrixCoefficients::BT709 && range != Media::VideoFullRangeFlag::Unspecified;
++                        EXPECT(native->format() == (eligible ? Gfx::BitmapFormat::BGRx8888 : Gfx::BitmapFormat::RGBA8888));
++                        for (int row = 0; row < size.height(); ++row) {
++                            for (int col = 0; col < size.width(); ++col) {
++                                EXPECT_EQ(native->get_pixel(col, row), rgba->get_pixel(col, row));
++                                EXPECT_EQ(native->scanline_u8(row)[4 * col + 3], 255);
++                            }
++                        }
++                    }
++                }
++            }
++        }
++    }
++}

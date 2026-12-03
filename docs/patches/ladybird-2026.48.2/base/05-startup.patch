@@ -1,0 +1,377 @@
+--- a/Libraries/LibPlatformFeatures/Build.h
++++ b/Libraries/LibPlatformFeatures/Build.h
+@@ -8,6 +8,7 @@
+ 
+ #include <AK/Assertions.h>
+ #include <AK/Platform.h>
++#include <LibPlatformFeatures/BuildConfig.h>
+ #include <LibPlatformFeatures/Feature.h>
+ 
+ namespace PlatformFeatures {
+@@ -21,6 +22,8 @@
+     bool shares_vulkan_images { false };
+     // H.264 and HEVC can be decoded through an FFmpeg the system has, rather than the bundled one.
+     bool has_system_ffmpeg { false };
++    bool has_vaapi { false };
++    constexpr bool describes_ffmpeg() const { return decodes_video_through_vulkan() || has_vaapi; }
+ 
+     // Video decoded through Vulkan reaches the Compositor as shared images.
+     constexpr bool decodes_video_through_vulkan() const { return shares_vulkan_images; }
+@@ -30,6 +33,8 @@
+         switch (feature) {
+         case Feature::GpuPainting:
+             return true;
++        case Feature::VAAPIH264:
++            return has_system_ffmpeg && has_vaapi;
+         case Feature::YCbCrImport:
+             return shares_vulkan_images;
+         case Feature::VulkanVideo:
+@@ -51,7 +56,7 @@
+     // A build with every feature, so that tests can decide them all on any platform.
+     static constexpr Build with_every_feature()
+     {
+-        return { .paints_through_vulkan = true, .shares_vulkan_images = true, .has_system_ffmpeg = true };
++        return { .paints_through_vulkan = true, .shares_vulkan_images = true, .has_system_ffmpeg = true, .has_vaapi = true };
+     }
+ };
+ 
+@@ -81,6 +86,7 @@
+     .paints_through_vulkan = Detail::paints_through_vulkan,
+     .shares_vulkan_images = Detail::shares_vulkan_images,
+     .has_system_ffmpeg = Detail::has_system_ffmpeg,
++    .has_vaapi = LADYBIRD_HAS_VAAPI,
+ };
+ 
+ }
+--- /dev/null
++++ b/Libraries/LibPlatformFeatures/BuildConfig.h.in
+@@ -0,0 +1,7 @@
++/*
++ * SPDX-License-Identifier: BSD-2-Clause
++ */
++
++#pragma once
++
++#cmakedefine01 LADYBIRD_HAS_VAAPI
+--- a/Libraries/LibPlatformFeatures/CMakeLists.txt
++++ b/Libraries/LibPlatformFeatures/CMakeLists.txt
+@@ -1,3 +1,12 @@
++if (TARGET PkgConfig::VAAPI)
++    set(LADYBIRD_HAS_VAAPI ON)
++endif()
++configure_file(BuildConfig.h.in BuildConfig.h)
++if (ENABLE_INSTALL_HEADERS)
++    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/BuildConfig.h" COMPONENT Lagom_Development
++        DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/LibPlatformFeatures")
++endif()
++
+ set(SOURCES
+     Feature.cpp
+     ProcessFeatures.cpp
+--- a/Libraries/LibPlatformFeatures/Feature.cpp
++++ b/Libraries/LibPlatformFeatures/Feature.cpp
+@@ -35,6 +35,8 @@
+         return "vulkan_video.system_ffmpeg.h264"sv;
+     case Feature::VulkanVideoSystemFFmpegH265:
+         return "vulkan_video.system_ffmpeg.h265"sv;
++    case Feature::VAAPIH264:
++        return "vaapi.h264"sv;
+     }
+     VERIFY_NOT_REACHED();
+ }
+@@ -64,6 +66,7 @@
+     case Feature::VulkanVideoSystemFFmpegDirectExport:
+     case Feature::VulkanVideoSystemFFmpegH264:
+     case Feature::VulkanVideoSystemFFmpegH265:
++    case Feature::VAAPIH264:
+         return FeatureProcess::VideoDecoderServer;
+     }
+     VERIFY_NOT_REACHED();
+@@ -73,6 +76,7 @@
+ {
+     switch (feature) {
+     case Feature::GpuPainting:
++    case Feature::VAAPIH264:
+         return {};
+     case Feature::YCbCrImport:
+         return Feature::GpuPainting;
+--- a/Libraries/LibPlatformFeatures/Feature.h
++++ b/Libraries/LibPlatformFeatures/Feature.h
+@@ -33,6 +33,7 @@
+     VulkanVideoSystemFFmpegDirectExport,
+     VulkanVideoSystemFFmpegH264,
+     VulkanVideoSystemFFmpegH265,
++    VAAPIH264,
+ };
+ 
+ constexpr Array all_features {
+@@ -48,6 +49,7 @@
+     Feature::VulkanVideoSystemFFmpegDirectExport,
+     Feature::VulkanVideoSystemFFmpegH264,
+     Feature::VulkanVideoSystemFFmpegH265,
++    Feature::VAAPIH264,
+ };
+ 
+ StringView feature_id(Feature);
+--- a/Libraries/LibWebView/Application.cpp
++++ b/Libraries/LibWebView/Application.cpp
+@@ -2165,7 +2165,7 @@
+     JsonObject report;
+     report.set("features"sv, platform_features_json({}));
+     report.set("describes_gpu"sv, PlatformFeatures::this_build.paints_through_vulkan);
+-    report.set("describes_ffmpeg"sv, PlatformFeatures::this_build.decodes_video_through_vulkan());
++    report.set("describes_ffmpeg"sv, PlatformFeatures::this_build.describes_ffmpeg());
+     report.set("facts"sv, m_system_facts.to_json());
+     if (m_system_facts.probe_failure.has_value())
+         report.set("probe_failure"sv, *m_system_facts.probe_failure);
+--- a/Libraries/LibWebView/PlatformFeatureDecisions.cpp
++++ b/Libraries/LibWebView/PlatformFeatureDecisions.cpp
+@@ -97,6 +97,12 @@
+         if (facts.gpu->cannot_decode_video_because.has_value())
+             return *facts.gpu->cannot_decode_video_because;
+         return {};
++    case Feature::VAAPIH264:
++        // The decoder server probes render nodes and profiles before advertising H.264. Its frames can travel in
++        // shared memory, including when the Compositor has no Vulkan device.
++        if (!facts.system_ffmpeg.has_value())
++            return "No system FFmpeg was found"_string;
++        return {};
+     case Feature::VulkanVideoBundledFFmpeg:
+         if (!facts.bundled_ffmpeg.has_value())
+             return "The bundled FFmpeg was not described"_string;
+--- a/Meta/CMake/check_for_dependencies.cmake
++++ b/Meta/CMake/check_for_dependencies.cmake
+@@ -1,6 +1,10 @@
+ include_guard()
+ 
+ find_package(PkgConfig REQUIRED)
++
++if (LINUX AND NOT ANDROID)
++    pkg_check_modules(VAAPI QUIET IMPORTED_TARGET libva)
++endif()
+ 
+ if (NOT WIN32 AND NOT ANDROID)
+     pkg_check_modules(LIBEDIT REQUIRED IMPORTED_TARGET libedit)
+--- a/Services/SystemProbe/CMakeLists.txt
++++ b/Services/SystemProbe/CMakeLists.txt
+@@ -8,7 +8,11 @@
+ endif()
+ 
+ if (USE_VULKAN_DMABUF_IMAGES)
+-    list(APPEND SOURCES FFmpegDescription.cpp VulkanVideoDescription.cpp)
++    list(APPEND SOURCES VulkanVideoDescription.cpp)
++endif()
++
++if (USE_VULKAN_DMABUF_IMAGES OR TARGET PkgConfig::VAAPI)
++    list(APPEND SOURCES FFmpegDescription.cpp)
+ endif()
+ 
+ add_executable(SystemProbe ${SOURCES})
+@@ -18,7 +22,7 @@
+ if (HAS_VULKAN)
+     target_link_libraries(SystemProbe PRIVATE Vulkan::Vulkan)
+ endif()
+-if (USE_VULKAN_DMABUF_IMAGES)
++if (USE_VULKAN_DMABUF_IMAGES OR TARGET PkgConfig::VAAPI)
+     target_link_libraries(SystemProbe PRIVATE LibMediaCodecs)
+ endif()
+ 
+--- a/Services/SystemProbe/FFmpegDescription.h
++++ b/Services/SystemProbe/FFmpegDescription.h
+@@ -9,7 +9,6 @@
+ #include <AK/Optional.h>
+ #include <LibPlatformFeatures/SystemFacts.h>
+ 
+-// Only builds that decode video through Vulkan define these. The system FFmpeg is only described once the bundled one has
+-// been, as loading it relies on the bundled one.
++// The system FFmpeg is described after the bundled one because loading it relies on the bundled library.
+ Optional<PlatformFeatures::FFmpegFacts> describe_bundled_ffmpeg();
+ Optional<PlatformFeatures::FFmpegFacts> describe_system_ffmpeg();
+--- a/Services/SystemProbe/main.cpp
++++ b/Services/SystemProbe/main.cpp
+@@ -36,7 +36,7 @@
+     PlatformFeatures::SystemFacts facts;
+     if constexpr (PlatformFeatures::this_build.paints_through_vulkan)
+         facts.gpu = describe_gpu_through_vulkan(preferred_device);
+-    if constexpr (PlatformFeatures::this_build.decodes_video_through_vulkan()) {
++    if constexpr (PlatformFeatures::this_build.describes_ffmpeg()) {
+         facts.bundled_ffmpeg = describe_bundled_ffmpeg();
+         if (facts.bundled_ffmpeg.has_value())
+             facts.system_ffmpeg = describe_system_ffmpeg();
+--- a/Services/VideoDecoderServer/Sandbox.h
++++ b/Services/VideoDecoderServer/Sandbox.h
+@@ -6,7 +6,10 @@
+ 
+ #pragma once
+ 
++#include <AK/ByteString.h>
+ #include <AK/Error.h>
++#include <AK/Span.h>
++#include <AK/Vector.h>
+ #include <AK/Platform.h>
+ #include <AK/StringView.h>
+ 
+@@ -15,7 +18,8 @@
+ #if defined(AK_OS_LINUX)
+ // Landlock confines only the calling thread and the threads that it starts later, so this has to run before the GPU
+ // driver starts its threads. apply_sandbox() then installs the rest of the sandbox.
+-[[nodiscard]] ErrorOr<void> restrict_filesystem(bool allow_gpu_driver);
++Vector<ByteString> accessible_render_nodes();
++[[nodiscard]] ErrorOr<void> restrict_filesystem(bool allow_gpu_driver, ReadonlySpan<ByteString> render_nodes);
+ #endif
+ 
+ [[nodiscard]] ErrorOr<void> apply_sandbox(StringView mach_server_name);
+--- a/Services/VideoDecoderServer/SandboxLinux.cpp
++++ b/Services/VideoDecoderServer/SandboxLinux.cpp
+@@ -4,7 +4,11 @@
+  * SPDX-License-Identifier: BSD-2-Clause
+  */
+ 
++#include <AK/AllOf.h>
++#include <AK/CharacterTypes.h>
+ #include <AK/LexicalPath.h>
++#include <AK/QuickSort.h>
++#include <LibCore/DirIterator.h>
+ #include <LibCore/System.h>
+ #include <LibSandbox/Sandbox.h>
+ #include <LibSandbox/Seccomp.h>
+@@ -12,7 +16,26 @@
+ 
+ namespace VideoDecoderServer {
+ 
+-ErrorOr<void> restrict_filesystem(bool allow_gpu_driver)
++Vector<ByteString> accessible_render_nodes()
++{
++    Vector<ByteString> nodes;
++    Core::DirIterator devices("/dev/dri", Core::DirIterator::SkipDots);
++    for (auto entry = devices.next(); entry.has_value(); entry = devices.next()) {
++        constexpr auto prefix = "renderD"sv;
++        if (entry->type != Core::DirectoryEntry::Type::CharacterDevice || !entry->name.starts_with(prefix))
++            continue;
++        auto suffix = entry->name.substring_view(prefix.length());
++        if (suffix.is_empty() || !all_of(suffix, is_ascii_digit))
++            continue;
++        auto path = ByteString::formatted("/dev/dri/{}", entry->name);
++        if (!Core::System::access(path, R_OK | W_OK).is_error())
++            nodes.append(move(path));
++    }
++    quick_sort(nodes);
++    return nodes;
++}
++
++ErrorOr<void> restrict_filesystem(bool allow_gpu_driver, ReadonlySpan<ByteString> render_nodes)
+ {
+     TRY(Sandbox::install_no_new_privileges());
+     TRY(Sandbox::configure_runtime());
+@@ -26,8 +49,17 @@
+     TRY(Sandbox::add_path_if_exists(paths, LexicalPath::join(build_root, "lib"sv).string(), Sandbox::PathRule::Access::ReadOnly));
+     TRY(Sandbox::add_loaded_library_directories(paths, build_root));
+     TRY(Sandbox::add_path_if_exists(paths, "/proc/self"sv, Sandbox::PathRule::Access::ReadOnly));
+-    if (allow_gpu_driver)
++    if (allow_gpu_driver) {
+         TRY(Sandbox::add_gpu_driver_paths(paths));
++    } else if (!render_nodes.is_empty()) {
++        // VA-API uses render nodes only. The window system and DRM primary nodes are not used for frame readback.
++        for (auto const& node : render_nodes)
++            TRY(Sandbox::add_path_if_exists(paths, node, Sandbox::PathRule::Access::ReadWrite));
++        TRY(Sandbox::add_loaded_library_directories(paths));
++        for (auto path : { "/etc/ld.so.cache"sv, "/usr/share/libdrm"sv, "/usr/share/drirc.d"sv,
++                 "/sys/dev/char"sv, "/sys/class/drm"sv, "/sys/devices"sv, "/proc/meminfo"sv, "/proc/stat"sv })
++            TRY(Sandbox::add_path_if_exists(paths, path, Sandbox::PathRule::Access::ReadOnly));
++    }
+ 
+     TRY(Sandbox::restrict_filesystem(paths.span()));
+     return {};
+--- a/Services/VideoDecoderServer/main.cpp
++++ b/Services/VideoDecoderServer/main.cpp
+@@ -26,6 +26,7 @@
+ #include <VideoDecoderServer/Sandbox.h>
+ 
+ #if defined(AK_OS_LINUX) && !defined(AK_OS_ANDROID)
++#    include <LibMediaCodecs/FFmpeg/FFmpegVAAPIVideoDecoder.h>
+ #    include <LibMediaCodecs/FFmpeg/SystemFFmpeg.h>
+ #endif
+ 
+@@ -104,8 +105,15 @@
+ #endif
+ 
+ #if defined(AK_OS_LINUX)
++    auto render_nodes = features.is_enabled(PlatformFeatures::Feature::VAAPIH264) ? VideoDecoderServer::accessible_render_nodes() : Vector<ByteString> {};
+     if (!disable_sandbox)
+-        TRY(VideoDecoderServer::restrict_filesystem(gpu_device_identity.has_value()));
++        TRY(VideoDecoderServer::restrict_filesystem(gpu_device_identity.has_value(), render_nodes));
++#    if !defined(AK_OS_ANDROID)
++    for (auto const& node : render_nodes) {
++        if (Media::FFmpeg::FFmpegVAAPIVideoDecoder::initialize_for_process(node.characters()))
++            break;
++    }
++#    endif
+ #endif
+ 
+ #ifdef USE_VULKAN_DMABUF_IMAGES
+--- a/Tests/LibWebView/TestPlatformFeatures.cpp
++++ b/Tests/LibWebView/TestPlatformFeatures.cpp
+@@ -130,17 +130,30 @@
+     EXPECT(evaluate_with_test_rules(facts_with_a_separate_dpb()).is_enabled(Feature::YCbCrImport));
+ }
+ 
+-TEST_CASE(without_a_gpu_nothing_is_enabled)
++TEST_CASE(without_a_vulkan_gpu_readback_can_still_use_vaapi)
+ {
+     auto facts = facts_with_a_coinciding_dpb();
+     facts.gpu.clear();
+     auto decisions = evaluate(facts);
+ 
+     EXPECT_EQ(decisions.status_of(Feature::GpuPainting).state, FeatureStatus::State::Unsupported);
++    EXPECT(decisions.features_for(FeatureProcess::VideoDecoderServer).is_enabled(Feature::VAAPIH264));
++    EXPECT(!decisions.features_for(FeatureProcess::Compositor).to_byte_string().contains("vaapi.h264"sv));
+     for (auto feature : PlatformFeatures::all_features) {
+-        if (feature != Feature::GpuPainting)
++        if (feature != Feature::GpuPainting && feature != Feature::VAAPIH264)
+             EXPECT_EQ(decisions.status_of(feature).blocking_feature, Feature::GpuPainting);
+     }
++}
++
++TEST_CASE(vaapi_needs_system_ffmpeg_and_can_be_disabled_separately)
++{
++    auto facts = facts_with_a_coinciding_dpb();
++    FeatureOverrides overrides;
++    overrides.disabled.set(Feature::VAAPIH264);
++    EXPECT(!evaluate(facts, overrides).is_enabled(Feature::VAAPIH264));
++    EXPECT(evaluate(facts, overrides).is_enabled(Feature::VulkanVideo));
++    facts.system_ffmpeg.clear();
++    EXPECT_EQ(evaluate(facts).status_of(Feature::VAAPIH264).state, FeatureStatus::State::Unsupported);
+ }
+ 
+ TEST_CASE(a_failed_probe_turns_off_gpu_painting)
+@@ -250,7 +263,7 @@
+     auto decisions = evaluate(facts_with_a_separate_dpb());
+     EXPECT_EQ(decisions.features_for(FeatureProcess::Compositor).to_byte_string(), "gpu_painting,ycbcr_import"sv);
+     EXPECT_EQ(decisions.features_for(FeatureProcess::VideoDecoderServer).to_byte_string(),
+-        "vulkan_video,vulkan_video.bundled_ffmpeg,vulkan_video.bundled_ffmpeg.direct_export,vulkan_video.bundled_ffmpeg.vp9,vulkan_video.bundled_ffmpeg.av1,vulkan_video.bundled_ffmpeg.av1.keep_sequence_header_enable_ref_mvs_flag,vulkan_video.system_ffmpeg,vulkan_video.system_ffmpeg.h264,vulkan_video.system_ffmpeg.h265"sv);
++        "vulkan_video,vulkan_video.bundled_ffmpeg,vulkan_video.bundled_ffmpeg.direct_export,vulkan_video.bundled_ffmpeg.vp9,vulkan_video.bundled_ffmpeg.av1,vulkan_video.bundled_ffmpeg.av1.keep_sequence_header_enable_ref_mvs_flag,vulkan_video.system_ffmpeg,vulkan_video.system_ffmpeg.h264,vulkan_video.system_ffmpeg.h265,vaapi.h264"sv);
+ }
+ 
+ TEST_CASE(nvidia_av1_decoding_works_around_the_tiles_bug)
+@@ -290,8 +303,10 @@
+     auto decisions = evaluate_with_test_rules(facts_with_a_coinciding_dpb(), overrides);
+ 
+     EXPECT_EQ(decisions.status_of(Feature::GpuPainting).state, FeatureStatus::State::DisabledByUser);
++    EXPECT(decisions.features_for(FeatureProcess::VideoDecoderServer).is_enabled(Feature::VAAPIH264));
++    EXPECT(!decisions.features_for(FeatureProcess::Compositor).to_byte_string().contains("vaapi.h264"sv));
+     for (auto feature : PlatformFeatures::all_features) {
+-        if (feature != Feature::GpuPainting)
++        if (feature != Feature::GpuPainting && feature != Feature::VAAPIH264)
+             EXPECT_EQ(decisions.status_of(feature).blocking_feature, Feature::GpuPainting);
+     }
+ }
+@@ -352,6 +367,9 @@
+ 
+         FeatureOverrides overrides;
+         overrides.disabled.set(Feature::GpuPainting);
++        if (process == FeatureProcess::VideoDecoderServer)
++            EXPECT(!PlatformFeatureDecisions::decides_without_facts(process, overrides, Build::with_every_feature()));
++        overrides.disabled.set(Feature::VAAPIH264);
+         EXPECT(PlatformFeatureDecisions::decides_without_facts(process, overrides, Build::with_every_feature()));
+ 
+         overrides.force_enabled.set(Feature::GpuPainting);

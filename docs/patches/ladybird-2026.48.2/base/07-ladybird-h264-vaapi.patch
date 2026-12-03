@@ -1,0 +1,422 @@
+diff --git a/Libraries/LibMediaCodecs/CMakeLists.txt b/Libraries/LibMediaCodecs/CMakeLists.txt
+index 94a1685..c87e704 100644
+--- a/Libraries/LibMediaCodecs/CMakeLists.txt
++++ b/Libraries/LibMediaCodecs/CMakeLists.txt
+@@ -30,6 +30,10 @@ set(SOURCES
+     VideoSurface.cpp
+ )
+ 
++if (LINUX AND NOT ANDROID)
++    list(APPEND SOURCES FFmpeg/FFmpegVAAPIVideoDecoder.cpp)
++endif()
++
+ if (LINUX)
+     list(APPEND SOURCES FFmpeg/SystemFFmpeg.cpp)
+ endif()
+@@ -108,6 +112,11 @@ else()
+     target_link_libraries(LibMediaCodecs PRIVATE PkgConfig::AVCODEC PkgConfig::AVUTIL PkgConfig::LIBSWRESAMPLE)
+ endif()
+ 
++if (TARGET PkgConfig::VAAPI)
++    target_link_libraries(LibMediaCodecs PRIVATE PkgConfig::VAAPI)
++    target_compile_definitions(LibMediaCodecs PRIVATE HAVE_FFMPEG_VAAPI=1)
++endif()
++
+ if (LINUX)
+     target_link_libraries(LibMediaCodecs PRIVATE ${CMAKE_DL_LIBS})
+ endif()
+diff --git a/Libraries/LibMediaCodecs/FFmpeg/FFmpegVAAPIVideoDecoder.cpp b/Libraries/LibMediaCodecs/FFmpeg/FFmpegVAAPIVideoDecoder.cpp
+new file mode 100644
+index 0000000..b8e1c0c
+--- /dev/null
++++ b/Libraries/LibMediaCodecs/FFmpeg/FFmpegVAAPIVideoDecoder.cpp
+@@ -0,0 +1,202 @@
++/*
++ * SPDX-License-Identifier: BSD-2-Clause
++ */
++
++#include <LibMediaCodecs/FFmpeg/FFmpegVAAPIVideoDecoder.h>
++
++#ifdef HAVE_FFMPEG_VAAPI
++#    include <AK/NeverDestroyed.h>
++#    include <AK/OwnPtr.h>
++#    include <AK/ScopeGuard.h>
++#    include <LibMediaCodecs/FFmpeg/FFmpegFunctions.h>
++#    include <LibMediaCodecs/FFmpeg/FFmpegVideoDecoder.h>
++#    include <LibMediaCodecs/FFmpeg/SystemFFmpeg.h>
++#    include <dlfcn.h>
++extern "C" {
++#    include <libavutil/hwcontext_vaapi.h>
++}
++#endif
++
++namespace Media::FFmpeg {
++
++#ifdef HAVE_FFMPEG_VAAPI
++
++struct VAAPIDevice {
++    AK_ALLOC_WITH_KMALLOC;
++    FFmpegFunctions const* functions { nullptr };
++    AVBufferRef* handle { nullptr };
++    decltype(&av_hwframe_transfer_data) transfer { nullptr };
++    decltype(&av_frame_copy_props) copy_props { nullptr };
++    bool constrained_baseline { false };
++    bool main { false };
++    bool high { false };
++
++    ~VAAPIDevice()
++    {
++        if (handle)
++            functions->av_buffer_unref(&handle);
++    }
++};
++
++static NeverDestroyed<OwnPtr<VAAPIDevice>> s_process_device;
++
++static VAAPIDevice* process_device()
++{
++    return s_process_device->ptr();
++}
++
++bool FFmpegVAAPIVideoDecoder::initialize_for_process(char const* render_node)
++{
++    if (process_device())
++        return true;
++    auto const* library = SystemFFmpeg::the();
++    if (!library || !render_node || !*render_node)
++        return false;
++    auto const& functions = library->functions();
++    // Unlike the software path, this uses AVCodecContext.get_format and hw_device_ctx.
++    // Their locations depend on the major version of both libraries.
++    if (library->major() != LIBAVCODEC_VERSION_MAJOR || AV_VERSION_MAJOR(functions.avutil_version()) != LIBAVUTIL_VERSION_MAJOR)
++        return false;
++    auto const* codec = functions.avcodec_find_decoder(functions.ffmpeg_codec_id(CodecID::H264));
++    if (!codec)
++        return false;
++    bool offers_vaapi = false;
++    for (int i = 0; auto const* config = functions.avcodec_get_hw_config(codec, i); ++i) {
++        if (config->device_type == AV_HWDEVICE_TYPE_VAAPI && config->pix_fmt == AV_PIX_FMT_VAAPI
++            && (config->methods & AV_CODEC_HW_CONFIG_METHOD_HW_DEVICE_CTX)) {
++            offers_vaapi = true;
++            break;
++        }
++    }
++    if (!offers_vaapi)
++        return false;
++
++    auto create_device = reinterpret_cast<decltype(&av_hwdevice_ctx_create)>(dlsym(library->library_handle(), "av_hwdevice_ctx_create"));
++    auto candidate = adopt_own_if_nonnull(new (nothrow) VAAPIDevice);
++    if (!candidate || !create_device)
++        return false;
++    candidate->functions = &functions;
++    candidate->transfer = reinterpret_cast<decltype(candidate->transfer)>(dlsym(library->library_handle(), "av_hwframe_transfer_data"));
++    candidate->copy_props = reinterpret_cast<decltype(candidate->copy_props)>(dlsym(library->library_handle(), "av_frame_copy_props"));
++    if (!candidate->transfer || !candidate->copy_props)
++        return false;
++    auto result = create_device(&candidate->handle, AV_HWDEVICE_TYPE_VAAPI, render_node, nullptr, 0);
++    if (result < 0) {
++        dbgln("VA-API H.264: device {} initialization failed ({})", render_node, result);
++        return false;
++    }
++    auto* device = reinterpret_cast<AVHWDeviceContext*>(candidate->handle->data);
++    auto* va = static_cast<AVVAAPIDeviceContext*>(device->hwctx);
++    auto supports_profile = [&](VAProfile profile) {
++        VAConfigAttrib attribute { VAConfigAttribRTFormat, VA_ATTRIB_NOT_SUPPORTED };
++        return vaGetConfigAttributes(va->display, profile, VAEntrypointVLD, &attribute, 1) == VA_STATUS_SUCCESS
++            && attribute.value != VA_ATTRIB_NOT_SUPPORTED && (attribute.value & VA_RT_FORMAT_YUV420);
++    };
++    candidate->constrained_baseline = supports_profile(VAProfileH264ConstrainedBaseline);
++    candidate->main = supports_profile(VAProfileH264Main);
++    candidate->high = supports_profile(VAProfileH264High);
++    if (!candidate->constrained_baseline && !candidate->main && !candidate->high)
++        return false;
++    dbgln("VA-API H.264: initialized {} for 8-bit VLD, constrained baseline={} main={} high={}",
++        render_node, candidate->constrained_baseline, candidate->main, candidate->high);
++    *s_process_device = move(candidate);
++    return true;
++}
++
++Optional<DecoderCapabilities> FFmpegVAAPIVideoDecoder::capabilities(ParsedCodec const& codec)
++{
++    auto* device = process_device();
++    if (codec.codec_id() != CodecID::H264 || !device)
++        return {};
++    if (auto parameters = codec.h264_parameters(); parameters.has_value()) {
++        auto profile = parameters->profile();
++        if (!profile.has_value())
++            return {};
++        switch (*profile) {
++        case Codecs::H264::Profile::Baseline:
++            if (!(parameters->constraint_set_flags & 0x40) || !device->constrained_baseline)
++                return {};
++            break;
++        case Codecs::H264::Profile::Main:
++            if (!device->main)
++                return {};
++            break;
++        case Codecs::H264::Profile::High:
++            if (!device->high)
++                return {};
++            break;
++        default:
++            return {};
++        }
++    }
++    return DecoderCapabilities { .smooth = true, .power_efficient = true };
++}
++
++static AVPixelFormat select_vaapi_format(AVCodecContext*, AVPixelFormat const* formats)
++{
++    for (; *formats != AV_PIX_FMT_NONE; ++formats) {
++        if (*formats == AV_PIX_FMT_VAAPI)
++            return *formats;
++    }
++    return AV_PIX_FMT_NONE;
++}
++
++static DecoderErrorOr<void> configure_context(AVCodecContext& context)
++{
++    auto* device = process_device();
++    auto const& functions = *device->functions;
++    context.hw_device_ctx = functions.av_buffer_ref(device->handle);
++    if (!context.hw_device_ctx)
++        return DecoderError::with_description(DecoderErrorCategory::Memory, "Could not retain VA-API device"sv);
++    context.get_format = select_vaapi_format;
++    if (functions.av_opt_set_int(&context, "threads", 1, 0) < 0)
++        return DecoderError::with_description(DecoderErrorCategory::Invalid, "Could not set VA-API codec threading"sv);
++    return {};
++}
++
++static DecoderErrorOr<void> download_frame(AVFrame& surface, u64 output_number)
++{
++    if (surface.format != AV_PIX_FMT_VAAPI || !surface.hw_frames_ctx)
++        return DecoderError::with_description(DecoderErrorCategory::Invalid, "H.264 decoder returned a non-VA-API frame"sv);
++    auto* device = process_device();
++    auto const& functions = *device->functions;
++    auto* frame = functions.av_frame_alloc();
++    if (!frame)
++        return DecoderError::with_description(DecoderErrorCategory::Memory, "Could not allocate VA-API download frame"sv);
++    ScopeGuard free_frame = [&] { functions.av_frame_free(&frame); };
++    // Request native 8-bit two-plane output. The GPU may pad both pitches.
++    frame->format = AV_PIX_FMT_NV12;
++    auto rc = device->transfer(frame, &surface, 0);
++    if (rc < 0)
++        return DecoderError::format(DecoderErrorCategory::Unknown, "VA-API H.264 frame transfer failed ({})", rc);
++    if (frame->format != AV_PIX_FMT_NV12 || frame->width != surface.width || frame->height != surface.height)
++        return DecoderError::with_description(DecoderErrorCategory::Invalid, "Unexpected VA-API download dimensions or format"sv);
++    if (device->copy_props(frame, &surface) < 0)
++        return DecoderError::with_description(DecoderErrorCategory::Memory, "Could not preserve VA-API frame properties"sv);
++    if (output_number == 1)
++        dbgln("VA-API H.264: first hardware frame {}x{} transferred from VAAPI to NV12", frame->width, frame->height);
++    else if (output_number % 240 == 0)
++        dbgln("VA-API H.264: hardware frame {} {}x{} transferred from VAAPI to NV12", output_number, frame->width, frame->height);
++    functions.av_frame_unref(&surface);
++    functions.av_frame_move_ref(&surface, frame);
++    return {};
++}
++
++DecoderErrorOr<NonnullOwnPtr<VideoDecoder>> FFmpegVAAPIVideoDecoder::try_create(CodecID codec, ReadonlyBytes parameters)
++{
++    auto* device = process_device();
++    if (codec != CodecID::H264 || !device)
++        return DecoderError::with_description(DecoderErrorCategory::NotImplemented, "VA-API H.264 decoding is unavailable"sv);
++    if (auto parsed = Codecs::H264::parse_configuration_record(parameters); parsed.has_value() && !capabilities(ParsedCodec(*parsed)).has_value())
++        return DecoderError::with_description(DecoderErrorCategory::NotImplemented, "Unsupported VA-API H.264 profile"sv);
++    static constexpr FFmpegVideoDecoder::HardwareFrameAccess access { configure_context, download_frame };
++    return NonnullOwnPtr<VideoDecoder> { TRY(FFmpegVideoDecoder::try_create(*device->functions, codec, parameters, &access)) };
++}
++
++#else
++
++bool FFmpegVAAPIVideoDecoder::initialize_for_process(char const*) { return false; }
++
++#endif
++
++}
+diff --git a/Libraries/LibMediaCodecs/FFmpeg/FFmpegVAAPIVideoDecoder.h b/Libraries/LibMediaCodecs/FFmpeg/FFmpegVAAPIVideoDecoder.h
+new file mode 100644
+index 0000000..b7fdb8f
+--- /dev/null
++++ b/Libraries/LibMediaCodecs/FFmpeg/FFmpegVAAPIVideoDecoder.h
+@@ -0,0 +1,19 @@
++/*
++ * SPDX-License-Identifier: BSD-2-Clause
++ */
++
++#pragma once
++
++#include <LibMediaCodecs/VideoDecoderRegistry.h>
++
++namespace Media::FFmpeg {
++
++class MEDIACODECS_API FFmpegVAAPIVideoDecoder {
++public:
++    // Called by the GPU-capable decoder server during driver initialization.
++    static bool initialize_for_process(char const* render_node);
++    static Optional<DecoderCapabilities> capabilities(ParsedCodec const&);
++    static DecoderErrorOr<NonnullOwnPtr<VideoDecoder>> try_create(CodecID, ReadonlyBytes);
++};
++
++}
+diff --git a/Libraries/LibMediaCodecs/FFmpeg/FFmpegVideoDecoder.cpp b/Libraries/LibMediaCodecs/FFmpeg/FFmpegVideoDecoder.cpp
+index 30edf47..216c9f7 100644
+--- a/Libraries/LibMediaCodecs/FFmpeg/FFmpegVideoDecoder.cpp
++++ b/Libraries/LibMediaCodecs/FFmpeg/FFmpegVideoDecoder.cpp
+@@ -26,7 +26,7 @@ Optional<DecoderCapabilities> FFmpegVideoDecoder::capabilities(FFmpegFunctions c
+     return DecoderCapabilities { .smooth = true, .power_efficient = false };
+ }
+ 
+-DecoderErrorOr<NonnullOwnPtr<FFmpegVideoDecoder>> FFmpegVideoDecoder::try_create(FFmpegFunctions const& functions, CodecID codec_id, ReadonlyBytes codec_initialization_data)
++DecoderErrorOr<NonnullOwnPtr<FFmpegVideoDecoder>> FFmpegVideoDecoder::try_create(FFmpegFunctions const& functions, CodecID codec_id, ReadonlyBytes codec_initialization_data, HardwareFrameAccess const* hardware_frame_access)
+ {
+     AVCodecContext* codec_context = nullptr;
+     AVPacket* packet = nullptr;
+@@ -51,6 +51,9 @@ DecoderErrorOr<NonnullOwnPtr<FFmpegVideoDecoder>> FFmpegVideoDecoder::try_create
+     VERIFY(functions.av_opt_set_int(codec_context, "threads", min(Core::System::hardware_concurrency(), 4u), 0) == 0);
+     VERIFY(functions.av_opt_set_int(codec_context, "max_pixels", MAX_VIDEO_FRAME_AREA, 0) == 0);
+ 
++    if (hardware_frame_access)
++        TRY(hardware_frame_access->configure(*codec_context));
++
+     if (functions.avcodec_open2(codec_context, codec, nullptr) < 0)
+         return DecoderError::format(DecoderErrorCategory::Unknown, "Unknown error occurred when opening FFmpeg codec {}", codec_id);
+ 
+@@ -66,8 +69,9 @@ DecoderErrorOr<NonnullOwnPtr<FFmpegVideoDecoder>> FFmpegVideoDecoder::try_create
+     if (frame_pool_result.is_error())
+         return DecoderError::format(DecoderErrorCategory::Memory, "Failed to create a video frame pool: {}", frame_pool_result.release_error());
+ 
++    auto decoder = DECODER_TRY_ALLOC(try_make<FFmpegVideoDecoder>(functions, codec_id, codec_initialization_data, codec_context, packet, frame, frame_pool_result.release_value(), hardware_frame_access));
+     memory_guard.disarm();
+-    return DECODER_TRY_ALLOC(try_make<FFmpegVideoDecoder>(functions, codec_id, codec_initialization_data, codec_context, packet, frame, frame_pool_result.release_value()));
++    return decoder;
+ }
+ 
+ Optional<DecoderCapabilities> FFmpegVideoDecoder::capabilities(ParsedCodec const& codec)
+@@ -80,8 +84,9 @@ DecoderErrorOr<NonnullOwnPtr<FFmpegVideoDecoder>> FFmpegVideoDecoder::try_create
+     return try_create(FFmpegFunctions::bundled(), codec_id, codec_initialization_data);
+ }
+ 
+-FFmpegVideoDecoder::FFmpegVideoDecoder(FFmpegFunctions const& functions, CodecID codec_id, ReadonlyBytes codec_initialization_data, AVCodecContext* codec_context, AVPacket* packet, AVFrame* frame, NonnullRefPtr<VideoFramePool> frame_pool)
++FFmpegVideoDecoder::FFmpegVideoDecoder(FFmpegFunctions const& functions, CodecID codec_id, ReadonlyBytes codec_initialization_data, AVCodecContext* codec_context, AVPacket* packet, AVFrame* frame, NonnullRefPtr<VideoFramePool> frame_pool, HardwareFrameAccess const* hardware_frame_access)
+     : m_functions(functions)
++    , m_hardware_frame_access(hardware_frame_access)
+     , m_codec_context(codec_context)
+     , m_packet(packet)
+     , m_frame(frame)
+@@ -129,6 +134,10 @@ DecoderErrorOr<NonnullRefPtr<VideoFrame>> FFmpegVideoDecoder::take_next_output(C
+             }
+             if (frame->intent == DecodeIntent::Reference)
+                 continue;
++            if (m_hardware_frame_access) {
++                TRY(m_hardware_frame_access->download(*m_frame, m_hardware_frames_downloaded + 1));
++                ++m_hardware_frames_downloaded;
++            }
+             m_pending_frame = frame.release_value();
+             break;
+         }
+@@ -150,6 +159,7 @@ DecoderErrorOr<NonnullRefPtr<VideoFrame>> FFmpegVideoDecoder::take_next_output(C
+     auto pixel_format = static_cast<AVPixelFormat>(m_frame->format);
+     auto bit_depth = [&]() -> Optional<u8> {
+         switch (pixel_format) {
++        case AV_PIX_FMT_NV12:
+         case AV_PIX_FMT_YUV420P:
+         case AV_PIX_FMT_YUV422P:
+         case AV_PIX_FMT_YUV444P:
+@@ -180,6 +190,7 @@ DecoderErrorOr<NonnullRefPtr<VideoFrame>> FFmpegVideoDecoder::take_next_output(C
+ 
+     auto subsampling = [&] {
+         switch (pixel_format) {
++        case AV_PIX_FMT_NV12:
+         case AV_PIX_FMT_YUV420P:
+         case AV_PIX_FMT_YUV420P10:
+         case AV_PIX_FMT_YUV420P12:
+@@ -232,6 +243,25 @@ DecoderErrorOr<void> FFmpegVideoDecoder::copy_pending_frame_into(Gfx::YUVData& y
+     auto component_size = yuv_data.bit_depth() <= 8 ? 1 : 2;
+ 
+     auto pixel_format = static_cast<AVPixelFormat>(m_frame->format);
++    if (pixel_format == AV_PIX_FMT_NV12) {
++        // The frame pool owns planar output. VA drivers may pad both input pitches.
++        if (!m_frame->data[0] || !m_frame->data[1] || m_frame->linesize[0] < 0 || m_frame->linesize[1] < 0
++            || static_cast<size_t>(m_frame->linesize[0]) < y_plane_size.width()
++            || static_cast<size_t>(m_frame->linesize[1]) < 2 * uv_plane_size.width())
++            return DecoderError::with_description(DecoderErrorCategory::Invalid, "Invalid NV12 plane layout"sv);
++        for (size_t y = 0; y < y_plane_size.height(); ++y)
++            memcpy(buffers[0].data() + y * y_plane_size.width(), m_frame->data[0] + y * m_frame->linesize[0], y_plane_size.width());
++        for (size_t y = 0; y < uv_plane_size.height(); ++y) {
++            auto const* row = m_frame->data[1] + y * m_frame->linesize[1];
++            auto* u = buffers[1].data() + y * uv_plane_size.width();
++            auto* v = buffers[2].data() + y * uv_plane_size.width();
++            for (size_t x = 0; x < uv_plane_size.width(); ++x) {
++                u[x] = row[2 * x];
++                v[x] = row[2 * x + 1];
++            }
++        }
++        return {};
++    }
+     auto has_chroma = !first_is_one_of(pixel_format, AV_PIX_FMT_GRAY8, AV_PIX_FMT_GRAY10, AV_PIX_FMT_GRAY12);
+ 
+     for (u32 plane = 0; plane < 3; plane++) {
+diff --git a/Libraries/LibMediaCodecs/FFmpeg/FFmpegVideoDecoder.h b/Libraries/LibMediaCodecs/FFmpeg/FFmpegVideoDecoder.h
+index a66a726..b058652 100644
+--- a/Libraries/LibMediaCodecs/FFmpeg/FFmpegVideoDecoder.h
++++ b/Libraries/LibMediaCodecs/FFmpeg/FFmpegVideoDecoder.h
+@@ -22,11 +22,16 @@ class MEDIACODECS_API FFmpegVideoDecoder final : public VideoDecoder {
+ public:
+     AK_ALLOC_WITH_KMALLOC;
+ 
++    struct HardwareFrameAccess {
++        DecoderErrorOr<void> (*configure)(AVCodecContext&);
++        DecoderErrorOr<void> (*download)(AVFrame&, u64 output_number);
++    };
++
+     static Optional<DecoderCapabilities> capabilities(FFmpegFunctions const&, ParsedCodec const&);
+     static Optional<DecoderCapabilities> capabilities(ParsedCodec const&);
+-    static DecoderErrorOr<NonnullOwnPtr<FFmpegVideoDecoder>> try_create(FFmpegFunctions const&, CodecID, ReadonlyBytes codec_initialization_data);
++    static DecoderErrorOr<NonnullOwnPtr<FFmpegVideoDecoder>> try_create(FFmpegFunctions const&, CodecID, ReadonlyBytes codec_initialization_data, HardwareFrameAccess const* = nullptr);
+     static DecoderErrorOr<NonnullOwnPtr<FFmpegVideoDecoder>> try_create(CodecID, ReadonlyBytes codec_initialization_data);
+-    FFmpegVideoDecoder(FFmpegFunctions const&, CodecID, ReadonlyBytes codec_initialization_data, AVCodecContext* codec_context, AVPacket* packet, AVFrame* frame, NonnullRefPtr<VideoFramePool> frame_pool);
++    FFmpegVideoDecoder(FFmpegFunctions const&, CodecID, ReadonlyBytes codec_initialization_data, AVCodecContext* codec_context, AVPacket* packet, AVFrame* frame, NonnullRefPtr<VideoFramePool> frame_pool, HardwareFrameAccess const*);
+     virtual ~FFmpegVideoDecoder() override;
+ 
+     virtual void set_storage_freed_callback(Function<void()> callback) override { m_frame_pool->set_slot_freed_callback(move(callback)); }
+@@ -43,6 +48,8 @@ private:
+     DecoderErrorOr<void> copy_pending_frame_into(Gfx::YUVData&);
+ 
+     FFmpegFunctions const& m_functions;
++    HardwareFrameAccess const* m_hardware_frame_access;
++    u64 m_hardware_frames_downloaded { 0 };
+     AVCodecContext* m_codec_context;
+     AVPacket* m_packet;
+     AVFrame* m_frame;
+diff --git a/Libraries/LibMediaCodecs/HardwareVideoDecoders.cpp b/Libraries/LibMediaCodecs/HardwareVideoDecoders.cpp
+index 91dfd78..b164b21 100644
+--- a/Libraries/LibMediaCodecs/HardwareVideoDecoders.cpp
++++ b/Libraries/LibMediaCodecs/HardwareVideoDecoders.cpp
+@@ -6,6 +6,9 @@
+ 
+ #include <AK/Array.h>
+ #include <LibMediaCodecs/HardwareVideoDecoders.h>
++#ifdef HAVE_FFMPEG_VAAPI
++#    include <LibMediaCodecs/FFmpeg/FFmpegVAAPIVideoDecoder.h>
++#endif
+ #ifdef AK_OS_MACOS
+ #    include <LibMediaCodecs/VideoToolbox/VideoToolboxVideoDecoder.h>
+ #endif
+@@ -52,10 +55,15 @@ ReadonlySpan<VideoDecoderRegistration> hardware_video_decoders()
+         VideoDecoderRegistration { WindowsMediaFoundation::WindowsMediaFoundationVideoDecoder::capabilities, create_windows_media_foundation_video_decoder },
+     };
+     return decoders;
+-#elif defined(USE_VULKAN_DMABUF_IMAGES)
+-    // Without a Vulkan device in the process, this answers no capabilities and creates nothing.
++#elif defined(USE_VULKAN_DMABUF_IMAGES) || defined(HAVE_FFMPEG_VAAPI)
++    // Backends report capabilities only when their device was successfully initialized.
+     static constexpr Array decoders {
++#ifdef USE_VULKAN_DMABUF_IMAGES
+         VideoDecoderRegistration { FFmpeg::FFmpegVulkanVideoDecoder::capabilities, create_vulkan_video_decoder },
++#endif
++#ifdef HAVE_FFMPEG_VAAPI
++        VideoDecoderRegistration { FFmpeg::FFmpegVAAPIVideoDecoder::capabilities, FFmpeg::FFmpegVAAPIVideoDecoder::try_create },
++#endif
+     };
+     return decoders;
+ #else

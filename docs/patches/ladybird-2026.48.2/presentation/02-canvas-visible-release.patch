@@ -1,0 +1,123 @@
+--- a/Services/Compositor/DisplayListPlayerSkia.cpp
++++ b/Services/Compositor/DisplayListPlayerSkia.cpp
+@@ -19,6 +19,7 @@
+ #include <core/SkPathBuilder.h>
+ #include <core/SkPathEffect.h>
+ #include <core/SkPathUtils.h>
++#include <core/SkPixmap.h>
+ #include <core/SkPicture.h>
+ #include <core/SkPictureRecorder.h>
+ #include <core/SkRRect.h>
+@@ -34,6 +35,8 @@
+ #include <gpu/ganesh/SkImageGanesh.h>
+ #include <gpu/ganesh/SkSurfaceGanesh.h>
+ #include <pathops/SkPathOps.h>
++#include <src/core/SkCanvasPriv.h>
++#include <src/core/SkDevice.h>
+ 
+ #include <Compositor/CanvasSurfaceRegistry.h>
+ #include <Compositor/DisplayListPlayerSkia.h>
+@@ -52,6 +55,94 @@
+ 
+ struct DisplayListPlayerSkia::RasterState {
+     AK_ALLOC_WITH_KMALLOC;
++
++    // Immutable raster snapshots may feed the same large, clipped canvas draw for many frames.
++    // Keep at most two viewport-sized, opaque rasters. Dynamic snapshots render normally on
++    // their first use and do not trigger a resample into the cache unless reused.
++    struct ScaledCanvas {
++        u64 canvas_id {};
++        sk_sp<SkImage> source;
++        SkMatrix transform = SkMatrix::I();
++        SkRect destination = SkRect::MakeEmpty();
++        SkIRect clip = SkIRect::MakeEmpty();
++        int sampling_mode {};
++        SkColorType color_type { kUnknown_SkColorType };
++        sk_sp<SkColorSpace> color_space;
++        sk_sp<SkImage> scaled;
++        bool checked_opacity { false };
++    };
++    ScaledCanvas scaled_canvases[2];
++    size_t next_scaled_canvas { 0 };
++
++    bool draw_cached_canvas(SkCanvas& canvas, sk_sp<SkImage> const& source, DrawCanvas const& command, SkRect destination)
++    {
++        if (source->width() > 512 || source->height() > 512)
++            return false;
++
++        auto transform = canvas.getTotalMatrix();
++        if (!transform.isScaleTranslate() || transform.getScaleX() <= 0 || transform.getScaleY() <= 0)
++            return false;
++        auto device_rect = transform.mapRect(destination);
++        auto clip = canvas.getDeviceClipBounds();
++        // Sampling from the same device origin preserves Skia's subpixel phase.
++        // Clipped edge coverage would otherwise be rounded twice.
++        if (clip.left() != 0 || clip.top() != 0 || !SkCanvasPriv::TopDevice(&canvas)->isClipWideOpen() || !device_rect.makeInset(1, 1).contains(SkRect::Make(clip)))
++            return false;
++        auto size = clip.size();
++        auto area = static_cast<i64>(size.width()) * size.height();
++        if (area > 2'100'000 || area <= static_cast<i64>(source->width()) * source->height())
++            return false;
++        auto target = canvas.imageInfo();
++        if (target.colorType() != kBGRA_8888_SkColorType && target.colorType() != kRGBA_8888_SkColorType)
++            return false;
++
++        auto id = command.canvas_id.value();
++        ScaledCanvas* entry = nullptr;
++        for (auto& candidate : scaled_canvases) {
++            if (candidate.source && candidate.canvas_id == id) {
++                entry = &candidate;
++                break;
++            }
++        }
++        if (!entry)
++            entry = &scaled_canvases[next_scaled_canvas++ % 2];
++
++        auto sampling_mode = static_cast<int>(command.scaling_mode);
++        if (entry->source != source || entry->transform != transform || entry->destination != destination
++            || entry->clip != clip || entry->sampling_mode != sampling_mode || entry->color_type != target.colorType()
++            || !SkColorSpace::Equals(entry->color_space.get(), target.colorSpace())) {
++            *entry = { id, source, transform, destination, clip, sampling_mode, target.colorType(), target.refColorSpace(), nullptr, false };
++            return false;
++        }
++
++        if (!entry->scaled) {
++            if (entry->checked_opacity)
++                return false;
++            entry->checked_opacity = true;
++            SkPixmap pixels;
++            if (!source->peekPixels(&pixels) || !pixels.computeIsOpaque())
++                return false;
++            auto info = SkImageInfo::Make(size, target.colorType(), kOpaque_SkAlphaType, target.refColorSpace());
++            auto raster = SkSurfaces::Raster(info);
++            if (!raster)
++                return false;
++            auto* tile = raster->getCanvas();
++            tile->translate(-clip.left(), -clip.top());
++            tile->concat(transform);
++            SkPaint paint;
++            paint.setAntiAlias(true);
++            tile->drawImageRect(source, SkRect::MakeIWH(source->width(), source->height()), destination, to_skia_sampling_options(command.scaling_mode), &paint, SkCanvas::kStrict_SrcRectConstraint);
++            entry->scaled = raster->makeImageSnapshot();
++            if (!entry->scaled)
++                return false;
++        }
++
++        canvas.save();
++        canvas.setMatrix(SkMatrix::I());
++        canvas.drawImage(entry->scaled, clip.left(), clip.top());
++        canvas.restore();
++        return true;
++    }
+ 
+     int base_save_count { 0 };
+     SkRect opaque_text_background { SkRect::MakeEmpty() };
+@@ -447,6 +538,8 @@
+     auto dst_rect = to_skia_rect(command.dst_rect);
+     SkRect src_rect = SkRect::MakeIWH(image->width(), image->height());
+     auto& canvas = surface().canvas();
++    if (!m_skia_backend_context && m_raster_state->draw_cached_canvas(canvas, image, command, dst_rect))
++        return;
+     SkPaint paint;
+     paint.setAntiAlias(true);
+     canvas.drawImageRect(image.get(), src_rect, dst_rect, to_skia_sampling_options(command.scaling_mode), &paint, SkCanvas::kStrict_SrcRectConstraint);

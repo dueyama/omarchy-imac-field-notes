@@ -1,0 +1,59 @@
+--- a/Services/Compositor/CompositorState.h
++++ b/Services/Compositor/CompositorState.h
+@@ -36,6 +36,8 @@
+ #include <LibMediaCodecs/VideoFramePool.h>
+ 
+ namespace Compositor {
++
++extern "C" bool ladybird_prepare_opaque_video(void*, u64, u64, Gfx::PaintingSurface const*, i32, i32);
+ 
+ class CompositorStateClient {
+ public:
+@@ -193,6 +195,8 @@
+     virtual Optional<OverlayLabel> shape_overlay_label(Web::CompositorContextId, Optional<StringView> font_family, float font_size_in_points, double device_pixel_ratio, StringView text) override;
+ 
+     // What the compositor keeps of a context to paint and present its frames.
++    friend bool ladybird_prepare_opaque_video(void*, u64, u64, Gfx::PaintingSurface const*, i32, i32);
++
+     struct PresentedContext {
+         AK_MAKE_NONCOPYABLE(PresentedContext);
+         AK_MAKE_NONMOVABLE(PresentedContext);
+--- a/Services/Compositor/CompositorState.cpp
++++ b/Services/Compositor/CompositorState.cpp
+@@ -29,6 +29,8 @@
+ #include <LibMediaCodecs/VideoSurface.h>
+ #include <core/SkCanvas.h>
+ #include <core/SkImage.h>
++#include <src/core/SkCanvasPriv.h>
++#include <src/core/SkDevice.h>
+ 
+ namespace Compositor {
+ 
+@@ -1678,6 +1680,27 @@
+ static MonotonicTime time_of(i64 nanoseconds)
+ {
+     return MonotonicTime {} + AK::Duration::from_nanoseconds(nanoseconds);
++}
++
++// Preflight the very same cached SkImage as DrawVideoFrame. Geometry alone cannot
++// establish that the current frame exists, converted successfully, and is opaque.
++extern "C" bool ladybird_prepare_opaque_video(void* host, u64 context_id, u64 handle, Gfx::PaintingSurface const* target, i32 width, i32 height)
++{
++    auto& state = state_of(host);
++    auto* context = state.presented_context_if_present(Web::CompositorContextId { context_id });
++    if (!context || state.m_skia_backend_context || !target)
++        return false;
++    auto& canvas = canvas_of(target);
++    if (!canvas.getTotalMatrix().isIdentity() || !SkCanvasPriv::TopDevice(&canvas)->isClipWideOpen()
++        || canvas.imageInfo().width() != width || canvas.imageInfo().height() != height)
++        return false;
++    auto sink = Media::VideoSinkHandle { handle };
++    auto frame = state.current_video_frame(context->web_content_client, sink);
++    if (!frame || frame->size().to_type<int>() != Gfx::IntSize(width, height))
++        return false;
++    Gfx::IntSize size;
++    auto image = context->raster_targets.raster_cache().image_for_video_sink(sink, *frame, state.m_skia_backend_context, size);
++    return image && image->isOpaque() && image->width() == width && image->height() == height && size == Gfx::IntSize(width, height);
+ }
+ 
+ RustFFI::FfiRasterHost CompositorState::raster_host(CompositorState& state)

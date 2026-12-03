@@ -1,0 +1,365 @@
+--- a/Libraries/LibWebView/PlatformFeatureDecisions.cpp
++++ b/Libraries/LibWebView/PlatformFeatureDecisions.cpp
+@@ -5,6 +5,10 @@
+  */
+ 
+ #include <LibWebView/PlatformFeatureDecisions.h>
++
++#if defined(AK_OS_LINUX) && defined(LADYBIRD_ENABLE_R600_GL)
++#    include <LibCore/Environment.h>
++#endif
+ 
+ namespace WebView {
+ 
+@@ -78,6 +82,11 @@
+ {
+     switch (feature) {
+     case Feature::GpuPainting:
++#if defined(AK_OS_LINUX) && defined(LADYBIRD_ENABLE_R600_GL)
++        // The r600 EGL path performs its own device check in the Compositor.
++        if (Core::Environment::get("LADYBIRD_R600_GL_PAINTING"sv) == "1"sv)
++            return {};
++#endif
+         // The probe only describes the GPU through Vulkan, so otherwise the Compositor finds out for itself whether it
+         // can paint on it.
+         if (!build.paints_through_vulkan)
+--- a/Services/Compositor/BackingStoreFactory.cpp
++++ b/Services/Compositor/BackingStoreFactory.cpp
+@@ -151,6 +151,8 @@
+ #if defined(USE_VULKAN_DMABUF_IMAGES) || defined(USE_DIRECTX)
+     if (!skia_backend_context)
+         return Error::from_string_literal("Shared GPU images need a GPU");
++    if (skia_backend_context->uses_opengl())
++        return Error::from_string_literal("OpenGL backing stores use shared bitmaps");
+     auto backing_store = create_shared_gpu_backing_store(size, *skia_backend_context);
+     if (backing_store.is_error()) {
+         static bool reported_failure = false;
+--- a/Services/Compositor/OpenGLContext.cpp
++++ b/Services/Compositor/OpenGLContext.cpp
+@@ -245,10 +245,12 @@
+ OwnPtr<OpenGLContext> OpenGLContext::create(RefPtr<Gfx::SkiaBackendContext> skia_backend_context, WebGLVersion webgl_version, [[maybe_unused]] DrawingBufferOptions drawing_buffer_options)
+ {
+ #ifdef ENABLE_WEBGL
++    // ANGLE sharing on Linux requires a Vulkan image. Keep the existing pixel transfer when Skia uses OpenGL.
++    auto can_share_with_skia = skia_backend_context && !skia_backend_context->uses_opengl();
+ #    ifdef ENABLE_WEBGL_CPU_PAINTING_SURFACE
+-    bool use_cpu_painting_surface = !skia_backend_context;
++    bool use_cpu_painting_surface = !can_share_with_skia;
+ #    else
+-    if (!skia_backend_context)
++    if (!can_share_with_skia)
+         return {};
+     bool use_cpu_painting_surface = false;
+ #    endif
+--- a/Services/Compositor/PaintingSurface.cpp
++++ b/Services/Compositor/PaintingSurface.cpp
+@@ -241,7 +241,7 @@
+     auto image_info = SkImageInfo::Make(bitmap.width(), bitmap.height(), color_type, alpha_type, skia_color_space_of_pixels(color_space));
+     SkPixmap const pixmap(image_info, bitmap.begin(), bitmap.pitch());
+ 
+-    auto surface_color_space = impl().surface->imageInfo().refColorSpace();
++    auto surface_color_space = sk_surface().imageInfo().refColorSpace();
+     if (SkColorSpace::Equals(surface_color_space.get(), image_info.colorSpace())) {
+         impl().surface->readPixels(pixmap, source_position.x(), source_position.y());
+         return;
+@@ -282,7 +282,7 @@
+     auto alpha_type = to_skia_alpha_type(bitmap.format(), bitmap.alpha_type());
+     auto image_info = SkImageInfo::Make(bitmap.width(), bitmap.height(), color_type, alpha_type, skia_color_space_of_pixels(color_space));
+     SkPixmap const pixmap(image_info, bitmap.begin(), bitmap.pitch());
+-    impl().surface->writePixels(pixmap, destination_position.x(), destination_position.y());
++    sk_surface().writePixels(pixmap, destination_position.x(), destination_position.y());
+ }
+ 
+ void PaintingSurface::copy_from_surface(PaintingSurface& source)
+@@ -294,11 +294,11 @@
+     //               of its own before drawing it here.
+     SkPixmap source_pixels;
+     if (source.size() == size() && source.impl().surface->peekPixels(&source_pixels)) {
+-        impl().surface->writePixels(source_pixels, 0, 0);
+-        return;
+-    }
+-
+-    auto image = source.impl().surface->makeImageSnapshot();
++        sk_surface().writePixels(source_pixels, 0, 0);
++        return;
++    }
++
++    auto image = source.sk_surface().makeImageSnapshot();
+     if (!image)
+         return;
+ 
+@@ -327,17 +327,21 @@
+ 
+ SkCanvas& PaintingSurface::canvas() const
+ {
+-    return *impl().surface->getCanvas();
++    return *sk_surface().getCanvas();
+ }
+ 
+ SkSurface& PaintingSurface::sk_surface() const
+ {
++#if defined(AK_OS_LINUX) && defined(LADYBIRD_ENABLE_R600_GL)
++    if (auto& context = impl().context; context)
++        (void)context->sk_context();
++#endif
+     return *impl().surface;
+ }
+ 
+ void PaintingSurface::notify_content_will_change()
+ {
+-    impl().surface->notifyContentWillChange(SkSurface::kDiscard_ContentChangeMode);
++    sk_surface().notifyContentWillChange(SkSurface::kDiscard_ContentChangeMode);
+ }
+ 
+ template<>
+--- a/Services/Compositor/SkiaBackendContext.cpp
++++ b/Services/Compositor/SkiaBackendContext.cpp
+@@ -20,6 +20,15 @@
+ #include <gpu/ganesh/GrContextOptions.h>
+ #include <gpu/ganesh/GrDirectContext.h>
+ 
++#if defined(AK_OS_LINUX) && defined(LADYBIRD_ENABLE_R600_GL)
++#    include <LibCore/Environment.h>
++#    include <EGL/egl.h>
++#    include <EGL/eglext.h>
++#    include <dlfcn.h>
++#    include <gpu/ganesh/gl/GrGLAssembleInterface.h>
++#    include <gpu/ganesh/gl/GrGLDirectContext.h>
++#endif
++
+ #ifdef USE_DIRECTX
+ #    include <AK/Windows.h>
+ #    include <gpu/ganesh/d3d/GrD3DBackendContext.h>
+@@ -202,6 +211,186 @@
+     return size.width() <= max_texture_size && size.height() <= max_texture_size;
+ }
+ 
++#if defined(AK_OS_LINUX) && defined(LADYBIRD_ENABLE_R600_GL)
++class R600EglContext {
++    AK_ALLOC_WITH_KMALLOC;
++    AK_MAKE_NONCOPYABLE(R600EglContext);
++    AK_MAKE_NONMOVABLE(R600EglContext);
++
++public:
++    explicit R600EglContext(void* library)
++        : m_library(library)
++    {
++    }
++
++    ~R600EglContext()
++    {
++        if (m_initialized) {
++            if (m_context != EGL_NO_CONTEXT) {
++                if (m_get_current_context() == m_context)
++                    m_make_current(m_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
++                m_destroy_context(m_display, m_context);
++            }
++            if (m_surface != EGL_NO_SURFACE)
++                m_destroy_surface(m_display, m_surface);
++            m_terminate(m_display);
++        }
++        dlclose(m_library);
++    }
++
++    bool initialize()
++    {
++        auto get_platform_display = load<decltype(&eglGetPlatformDisplay)>("eglGetPlatformDisplay");
++        auto initialize_display = load<decltype(&eglInitialize)>("eglInitialize");
++        auto choose_config = load<decltype(&eglChooseConfig)>("eglChooseConfig");
++        auto create_surface = load<decltype(&eglCreatePbufferSurface)>("eglCreatePbufferSurface");
++        auto create_context = load<decltype(&eglCreateContext)>("eglCreateContext");
++        m_get_proc_address = load<decltype(&eglGetProcAddress)>("eglGetProcAddress");
++        m_get_current_context = load<decltype(&eglGetCurrentContext)>("eglGetCurrentContext");
++        m_bind_api = load<decltype(&eglBindAPI)>("eglBindAPI");
++        m_make_current = load<decltype(&eglMakeCurrent)>("eglMakeCurrent");
++        m_destroy_surface = load<decltype(&eglDestroySurface)>("eglDestroySurface");
++        m_destroy_context = load<decltype(&eglDestroyContext)>("eglDestroyContext");
++        m_terminate = load<decltype(&eglTerminate)>("eglTerminate");
++        if (!get_platform_display || !initialize_display || !choose_config || !create_surface || !create_context
++            || !m_get_proc_address || !m_get_current_context || !m_bind_api || !m_make_current
++            || !m_destroy_surface || !m_destroy_context || !m_terminate)
++            return false;
++
++        m_display = get_platform_display(EGL_PLATFORM_SURFACELESS_MESA, EGL_DEFAULT_DISPLAY, nullptr);
++        if (m_display == EGL_NO_DISPLAY || !initialize_display(m_display, nullptr, nullptr))
++            return false;
++        m_initialized = true;
++
++        auto get_driver_name = reinterpret_cast<PFNEGLGETDISPLAYDRIVERNAMEPROC>(proc("eglGetDisplayDriverName"));
++        auto const* driver = get_driver_name ? get_driver_name(m_display) : nullptr;
++        // This backend is explicitly requested for Mesa's Radeon driver. Reject software EGL.
++        if (!driver || strcmp(driver, "r600") != 0 || !m_bind_api(EGL_OPENGL_API))
++            return false;
++
++        constexpr EGLint config_attributes[] = {
++            EGL_SURFACE_TYPE, EGL_PBUFFER_BIT,
++            EGL_RENDERABLE_TYPE, EGL_OPENGL_BIT,
++            EGL_RED_SIZE, 8,
++            EGL_GREEN_SIZE, 8,
++            EGL_BLUE_SIZE, 8,
++            EGL_NONE,
++        };
++        EGLConfig config {};
++        EGLint config_count {};
++        if (!choose_config(m_display, config_attributes, &config, 1, &config_count) || config_count != 1)
++            return false;
++
++        constexpr EGLint surface_attributes[] = { EGL_WIDTH, 1, EGL_HEIGHT, 1, EGL_NONE };
++        m_surface = create_surface(m_display, config, surface_attributes);
++        if (m_surface == EGL_NO_SURFACE)
++            return false;
++
++        constexpr EGLint context_attributes[] = {
++            EGL_CONTEXT_MAJOR_VERSION, 3,
++            EGL_CONTEXT_MINOR_VERSION, 3,
++            EGL_CONTEXT_OPENGL_PROFILE_MASK, EGL_CONTEXT_OPENGL_CORE_PROFILE_BIT,
++            EGL_NONE,
++        };
++        m_context = create_context(m_display, config, EGL_NO_CONTEXT, context_attributes);
++        return m_context != EGL_NO_CONTEXT && make_current();
++    }
++
++    bool make_current() const
++    {
++        return m_bind_api(EGL_OPENGL_API)
++            && (m_get_current_context() == m_context || m_make_current(m_display, m_surface, m_surface, m_context));
++    }
++
++    GrGLFuncPtr proc(char const* name) const
++    {
++        return reinterpret_cast<GrGLFuncPtr>(m_get_proc_address(name));
++    }
++
++private:
++    template<typename FunctionType>
++    FunctionType load(char const* name) const
++    {
++        return reinterpret_cast<FunctionType>(dlsym(m_library, name));
++    }
++
++    void* m_library;
++    EGLDisplay m_display { EGL_NO_DISPLAY };
++    EGLSurface m_surface { EGL_NO_SURFACE };
++    EGLContext m_context { EGL_NO_CONTEXT };
++    bool m_initialized { false };
++
++    decltype(&eglGetProcAddress) m_get_proc_address {};
++    decltype(&eglGetCurrentContext) m_get_current_context {};
++    decltype(&eglBindAPI) m_bind_api {};
++    decltype(&eglMakeCurrent) m_make_current {};
++    decltype(&eglDestroySurface) m_destroy_surface {};
++    decltype(&eglDestroyContext) m_destroy_context {};
++    decltype(&eglTerminate) m_terminate {};
++};
++
++class SkiaR600BackendContext final : public SkiaBackendContext {
++public:
++    SkiaR600BackendContext(NonnullOwnPtr<R600EglContext> egl, sk_sp<GrDirectContext> context)
++        : m_egl(move(egl))
++        , m_context(move(context))
++    {
++    }
++
++    ~SkiaR600BackendContext() override
++    {
++        if (!m_egl->make_current())
++            m_context->abandonContext();
++    }
++
++    GrDirectContext* sk_context() const override
++    {
++        // WebGL can make another EGL context current on this same compositor thread.
++        VERIFY(m_egl->make_current());
++        return m_context.get();
++    }
++
++    MetalContext& metal_context() override { VERIFY_NOT_REACHED(); }
++    VulkanContext const& vulkan_context() override { VERIFY_NOT_REACHED(); }
++
++private:
++    NonnullOwnPtr<R600EglContext> m_egl;
++    sk_sp<GrDirectContext> m_context;
++};
++
++static RefPtr<SkiaBackendContext> try_create_r600_backend()
++{
++    // The Compositor links ANGLE for WebGL. Look up Mesa's EGL entry points through the system loader.
++    auto* library = dlopen("libEGL.so.1", RTLD_NOW | RTLD_LOCAL);
++    if (!library)
++        return {};
++
++    auto egl = make<R600EglContext>(library);
++    if (!egl->initialize())
++        return {};
++
++    auto interface = GrGLMakeAssembledInterface(egl.ptr(), [](void* context, char const* name) {
++        return static_cast<R600EglContext const*>(context)->proc(name);
++    });
++    if (!interface)
++        return {};
++
++    auto context = GrDirectContexts::MakeGL(move(interface));
++    if (!context)
++        return {};
++
++    // The iMac RV730 has 256 MiB of VRAM shared with the display and video decoder.
++    context->setResourceCacheLimit(48 * MiB);
++    dbgln("Compositor: Skia OpenGL page painting enabled on Mesa r600");
++    return adopt_ref(*new SkiaR600BackendContext(move(egl), move(context)));
++}
++#endif
++
++bool SkiaBackendContext::uses_opengl() const
++{
++    return sk_context()->backend() == GrBackendApi::kOpenGL;
++}
++
+ void SkiaBackendContext::initialize_gpu_backend(Optional<GpuDeviceIdentity> const& preferred_device)
+ {
+     VERIFY(!main_thread_context());
+@@ -224,6 +413,13 @@
+     }
+     return create_direct3d_context(maybe_direct3d_context.release_value());
+ #elif defined(USE_VULKAN)
++#    if defined(AK_OS_LINUX) && defined(LADYBIRD_ENABLE_R600_GL)
++    if (Core::Environment::get("LADYBIRD_R600_GL_PAINTING"sv) == "1"sv) {
++        if (auto context = try_create_r600_backend())
++            return context;
++        dbgln("Compositor: Mesa r600 OpenGL initialization failed");
++    }
++#    endif
+     auto maybe_vulkan_context = Gfx::create_vulkan_context(preferred_device);
+     if (maybe_vulkan_context.is_error()) {
+         dbgln("Vulkan context creation failed: {}", maybe_vulkan_context.error());
+--- a/Services/Compositor/SkiaBackendContext.h
++++ b/Services/Compositor/SkiaBackendContext.h
+@@ -70,6 +70,7 @@
+     // Whether a texture of this size fits within the largest the GPU allows. On macOS, asking Metal for a larger
+     // texture over an IOSurface aborts the process, rather than failing.
+     bool can_hold_texture_of_size(IntSize) const;
++    bool uses_opengl() const;
+     virtual GrDirectContext* sk_context() const = 0;
+ 
+     virtual MetalContext& metal_context() = 0;
+--- a/Services/Compositor/VideoFrameSkiaVulkan.cpp
++++ b/Services/Compositor/VideoFrameSkiaVulkan.cpp
+@@ -57,7 +57,7 @@
+ sk_sp<SkImage> sk_image_from_video_surface(Media::VideoSurface const& surface, Media::CodingIndependentCodePoints cicp, Gfx::SkiaBackendContext& skia_backend_context)
+ {
+     auto* gr_context = skia_backend_context.sk_context();
+-    if (!gr_context)
++    if (!gr_context || gr_context->backend() != GrBackendApi::kVulkan)
+         return nullptr;
+     auto const& vulkan_context = skia_backend_context.vulkan_context();
+     if (!vulkan_context.can_sample_through_ycbcr_conversion)
+--- a/Services/Compositor/main.cpp
++++ b/Services/Compositor/main.cpp
+@@ -125,7 +125,7 @@
+     Optional<Gfx::GpuDeviceIdentity> gpu_device_identity;
+ #ifdef USE_VULKAN_DMABUF_IMAGES
+     // Hardware decoding only starts once the GPU it decodes on is named, which is only done when its frames can be imported.
+-    if (skia_backend_context && features.is_enabled(PlatformFeatures::Feature::YCbCrImport) && skia_backend_context->vulkan_context().can_sample_through_ycbcr_conversion)
++    if (skia_backend_context && !skia_backend_context->uses_opengl() && features.is_enabled(PlatformFeatures::Feature::YCbCrImport) && skia_backend_context->vulkan_context().can_sample_through_ycbcr_conversion)
+         gpu_device_identity = skia_backend_context->vulkan_context().device_identity;
+ #endif
+ 

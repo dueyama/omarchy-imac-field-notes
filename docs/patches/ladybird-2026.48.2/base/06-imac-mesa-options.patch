@@ -1,0 +1,28 @@
+--- a/Libraries/LibWebView/Process.cpp
++++ b/Libraries/LibWebView/Process.cpp
+@@ -163,6 +163,12 @@
+             is_allowed |= audio_names.contains_slow(entry.name);
+         if (type == ProcessType::Compositor || type == ProcessType::VideoDecoderServer)
+             is_allowed |= any_of(gpu_prefixes, [&](auto prefix) { return entry.name.starts_with(prefix); });
++        // The private RV730 test driver can use the same input layout and ordered writes as the WebKit comparison.
++        if (type == ProcessType::VideoDecoderServer) {
++            is_allowed |= ((entry.name == "R600_UVD_H264_COMPACT_INPUT"sv || entry.name == "R600_UVD_LOCAL_BITSTREAM"sv)
++                              && (entry.value == "1"sv || entry.value == "0"sv))
++                || (entry.name == "R600_DEBUG"sv && entry.value == "nodma,nowc"sv);
++        }
+         if (is_allowed)
+             environment.append(entry.full_entry);
+     }
+--- a/Tests/LibWebView/TestHelperProcessEnvironment.cpp
++++ b/Tests/LibWebView/TestHelperProcessEnvironment.cpp
+@@ -78,6 +78,10 @@
+     EXPECT(compositor_environment.contains_slow("VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/radeon_icd.json"sv));
+     EXPECT(!compositor_environment.contains_slow("PULSE_SERVER=unix:/run/user/1000/pulse/native"sv));
+ 
++    MUST(Core::Environment::set("R600_UVD_H264_COMPACT_INPUT"sv, "1"sv, Core::Environment::Overwrite::Yes));
++    EXPECT(WebView::Process::helper_process_environment(WebView::ProcessType::VideoDecoderServer).contains_slow("R600_UVD_H264_COMPACT_INPUT=1"sv));
++    EXPECT(!WebView::Process::helper_process_environment(WebView::ProcessType::WebContent).contains_slow("R600_UVD_H264_COMPACT_INPUT=1"sv));
++
+     // Only RequestServer verifies certificates.
+     auto request_server_environment = WebView::Process::helper_process_environment(WebView::ProcessType::RequestServer);
+     EXPECT(request_server_environment.contains_slow("SSL_CERT_FILE=/etc/ssl/cert.pem"sv));

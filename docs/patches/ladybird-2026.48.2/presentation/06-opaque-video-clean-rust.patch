@@ -1,0 +1,253 @@
+--- a/Services/Compositor/Rust/src/raster_host.rs
++++ b/Services/Compositor/Rust/src/raster_host.rs
+@@ -640,6 +640,31 @@
+ 
+     fn host(&self) -> *mut c_void {
+         self.0.host
++    }
++
++    pub fn has_opaque_viewport_video(
++        &self,
++        context: CompositorContextId,
++        sink: VideoSinkHandle,
++        target: &Rc<PaintingSurface>,
++        viewport: IntSize,
++    ) -> bool {
++        unsafe extern "C" {
++            fn ladybird_prepare_opaque_video(
++                host: *mut c_void,
++                context_id: u64,
++                sink_handle: u64,
++                target: *const c_void,
++                width: i32,
++                height: i32,
++            ) -> bool;
++        }
++        // SAFETY: The host and surface are borrowed for this synchronous call.
++        unsafe {
++            ladybird_prepare_opaque_video(
++                self.host(), context.0, sink.0, target.as_ffi().cast(), viewport.width, viewport.height,
++            )
++        }
+     }
+ 
+     pub fn create_surface(
+--- a/Services/Compositor/Rust/src/presenting/layers.rs
++++ b/Services/Compositor/Rust/src/presenting/layers.rs
+@@ -53,11 +53,23 @@
+ use std::collections::{HashMap, HashSet};
+ use std::rc::{Rc, Weak};
+ 
++fn media_covers_viewport(
++    placement: &libcompositing_rust::display_list::window_server_placement::WindowServerPlacement,
++    viewport: IntRect,
++) -> bool {
++    placement.rounded_clip.is_none()
++        && placement.path_clip.is_none()
++        && placement.content_to_viewport.is_identity_or_translation()
++        && placement.content_to_viewport.map_rect(placement.content_rect.to_float()) == viewport.to_float()
++        && placement.clip_rect == viewport.to_float()
++}
++
+ // A frame drawn with a plan may show tiles, of one color or not, of as many pixels as this many layers that each show
+ // every cell a rect of the viewport's size can touch, which a viewport smaller than a cell needs whole. The layers of a
+ // page show two or three viewports of tiles. A frame whose plan shows more is drawn as one layer, which shows no more
+ // than one such layer.
+ const MAXIMUM_LAYERS_OF_TILES_A_PLAN_SHOWS: u64 = 16;
++
+ // Each shown tile costs work whatever part of its cell it shows, so a frame drawn with a plan may show at most this many
+ // tiles per cell that one such layer can touch. The pages of the tests show at most about twenty.
+ const MAXIMUM_TILES_A_PLAN_SHOWS_PER_CELL_ONE_LAYER_SHOWS: u64 = 64;
+@@ -1065,7 +1077,8 @@
+         };
+         let window_server_may_show_media = self.why_window_server_shows_no_media_of_this_context(env).is_none();
+         let window_server_compositing = self.window_server_compositing(env);
+-        let window_server_placements_of_media = if window_server_may_show_media {
++        let check_cpu_video = !env.has_gpu && !live_content.video_sinks.is_empty();
++        let window_server_placements_of_media = if window_server_may_show_media || check_cpu_video {
+             stack.window_server_placements_of_media(storage, tree, world_of_frame, viewport_rect)
+         } else {
+             WindowServerPlacementsOfMedia::default()
+@@ -1772,6 +1785,83 @@
+         rects_painted_straight
+     }
+ 
++    // A ready, opaque video can replace every pixel of the backing store in one
++    // ordinary draw. Keep all layers above it, including controls and captions.
++    fn opaque_viewport_video_layer(
++        &self,
++        env: &PresentingEnvironment<'_>,
++        surface: &Rc<PaintingSurface>,
++        frame: &FrameToPaint<'_>,
++        damage: IntRect,
++        update: &LayerUpdate,
++        painted_straight: &[IntRect],
++    ) -> Option<LayerIndex> {
++        use libcompositing_rust::display_list::builder::{HEADER_SIZE, read_command};
++        use libcompositing_rust::display_list::commands::{DisplayListCommandType, DrawVideoFrame};
++        use libcompositing_rust::display_list::summary::LiveContent as Media;
++        use libcompositing_rust::visual_context::EffectNodeData;
++        if env.has_gpu
++            || damage != self.raster_rect()
++            || self.raster_transform() != FloatMatrix4x4::identity()
++            || !painted_straight.is_empty()
++            || update.shown_by_window_server()
++            || !update.read_reaches_of_composited_effects_in_frame.is_empty()
++        {
++            return None;
++        }
++        let tree = frame.frame_inputs.visual_context_tree.as_arc();
++        let storage = frame.display_list.storage();
++        let offsets = frame.frame_inputs.presented_scroll_state_snapshot.device_offsets();
++        let world = WorldTransforms::new(tree, offsets, Some(FloatMatrix4x4::identity()));
++        for composition in update.layers.compositing_of_layers.iter().rev() {
++            let layer = composition.layer_in(&update.layers.stack);
++            let (LayerIdentity::Media { content: Media::VideoFrame(handle), .. }, LayerContent::Media { record_span }) =
++                (&layer.identity, &layer.content)
++            else {
++                continue;
++            };
++            if self.layer_overlay.hides_layer(&composition.identity)
++                || !composition.rounded_composite_clips.is_empty()
++                || composition.composite_clip.is_some_and(|clip| !clip.contains_rect(damage))
++                || update.layers.stack.composited_bands_around_layer_innermost_first(composition.layer_index).next().is_some()
++            {
++                continue;
++            }
++            let Some(Ok(place)) = update.layers.window_server_placements_of_media.of_layer(composition.layer_index) else {
++                continue;
++            };
++            if !media_covers_viewport(place, damage) || tree.may_sort_planes_by_depth() {
++                continue;
++            }
++            let pos = record_span.begin;
++            let (header, payload) = storage.record_at(pos);
++            if header.command_type != DisplayListCommandType::DrawVideoFrame
++                || read_command::<DrawVideoFrame>(payload).video_sink_handle != *handle
++                || record_span.end.chunk_index != pos.chunk_index
++                || record_span.end.offset - pos.offset != HEADER_SIZE as u32 + header.payload_size
++            {
++                continue;
++            }
++            let chunk = storage.chunk(pos.chunk_index);
++            let run = &chunk.runs()[chunk.index_of_first_run_ending_after(pos.offset)];
++            if !world.draw_matrix(run.context.spatial).is_2d_affine() {
++                continue;
++            }
++            let mut effect = run.context.effect;
++            while !effect.is_none() {
++                let node = &tree.effect_nodes[effect.0 as usize];
++                if !matches!(&node.data, EffectNodeData::Effects(data) if data.opacity == 1.0 && !data.needs_layer()) {
++                    break;
++                }
++                effect = node.parent;
++            }
++            if effect.is_none() && env.raster.has_opaque_viewport_video(env.context_id, *handle, surface, size_of(damage)) {
++                return Some(composition.layer_index);
++            }
++        }
++        None
++    }
++
+     #[allow(clippy::too_many_arguments)]
+     fn composite_frame_from_layers(
+         &self,
+@@ -1784,9 +1874,10 @@
+         paints_ui_overlays: bool,
+     ) {
+         let raster = env.raster;
++        let first_opaque = self.opaque_viewport_video_layer(env, surface, frame, damage_rect, layer_update, rects_painted_straight);
+         let save_count = raster.save(surface);
+         raster.clip_rect(surface, damage_rect);
+-        if let Some(base_layer_compositing) = layer_update
++        if first_opaque.is_none() && let Some(base_layer_compositing) = layer_update
+             .layers
+             .compositing_of_layers
+             .first()
+@@ -1813,6 +1904,7 @@
+             &layer_update.layers,
+             &layer_update.composited_filter_read_reach_by_layer,
+             LayersToComposite::HeldByFrame,
++            first_opaque,
+         );
+         if !layer_update.shown_by_window_server() {
+             let selection_painting_straight = ReplaySelection {
+@@ -1867,6 +1959,7 @@
+             painted,
+             &[],
+             LayersToComposite::ShownByWindowServer,
++            None,
+         );
+     }
+ 
+@@ -1880,6 +1973,7 @@
+         painted_layers: &PaintedLayers,
+         composited_filter_read_reach_by_layer: &[i32],
+         layers_to_composite: LayersToComposite,
++        first_opaque: Option<LayerIndex>,
+     ) {
+         let composites_layers_the_window_server_shows = layers_to_composite == LayersToComposite::ShownByWindowServer;
+         let (stack, compositing_of_layers) = (&painted_layers.stack, &painted_layers.compositing_of_layers);
+@@ -1899,6 +1993,7 @@
+                 .skip(1)
+                 .filter(|compositing| compositing.shown_by_window_server == composites_layers_the_window_server_shows)
+                 .filter(|compositing| !self.layer_overlay.hides_layer(&compositing.identity))
++                .filter(|compositing| first_opaque.is_none_or(|start| compositing.layer_index.0 >= start.0))
+             {
+                 let layer_index = compositing.layer_index;
+                 let layer = compositing.layer_in(stack);
+@@ -2377,3 +2472,35 @@
+         assert_eq!(cells_one_layer_shows_at_most(IntRect::new(0, 0, 1025, 513)), 6);
+     }
+ }
++
++
++#[cfg(test)]
++mod opaque_viewport_tests {
++    use super::*;
++    use libcompositing_rust::display_list::window_server_placement::{RoundedClip, WindowServerPlacement};
++    use libgfx_rust::{AffineTransform, ScalingMode};
++
++    #[test]
++    fn video_must_cover_every_pixel_without_geometry_effects() {
++        let viewport = IntRect::new(0, 0, 1920, 1080);
++        let full = WindowServerPlacement {
++            content_rect: viewport,
++            content_to_viewport: AffineTransform::identity(),
++            clip_rect: viewport.to_float(),
++            rounded_clip: None,
++            path_clip: None,
++            scaling_mode: ScalingMode::Bilinear,
++        };
++        assert!(media_covers_viewport(&full, viewport));
++        let letterboxed = IntRect::new(0, 100, 1920, 880);
++        assert!(!media_covers_viewport(&WindowServerPlacement { content_rect: letterboxed, ..full.clone() }, viewport));
++        assert!(!media_covers_viewport(&WindowServerPlacement { clip_rect: letterboxed.to_float(), ..full.clone() }, viewport));
++        let rounded = RoundedClip { rect: viewport.to_float(), radius: 4., rounded_corners: Default::default() };
++        assert!(!media_covers_viewport(&WindowServerPlacement { rounded_clip: Some(rounded), ..full.clone() }, viewport));
++        let shifted = AffineTransform::new(1., 0., 0., 1., 0.25, 0.);
++        assert!(!media_covers_viewport(&WindowServerPlacement { content_to_viewport: shifted, ..full.clone() }, viewport));
++        let scale = AffineTransform::new(2., 0., 0., 2., 0., 0.);
++        let scaled = WindowServerPlacement { content_rect: IntRect::new(0, 0, 960, 540), content_to_viewport: scale, ..full };
++        assert!(!media_covers_viewport(&scaled, viewport));
++    }
++}
+--- a/Services/Compositor/Rust/src/test_stubs.rs
++++ b/Services/Compositor/Rust/src/test_stubs.rs
+@@ -15,3 +15,16 @@
+ extern "C" fn ladybird_gfx_process_next_structural_epoch() -> u64 {
+     NEXT.fetch_add(1, Ordering::Relaxed)
+ }
++
++// Unit tests have no Skia compositor or decoded surfaces.
++#[unsafe(no_mangle)]
++extern "C" fn ladybird_prepare_opaque_video(
++    _host: *mut std::ffi::c_void,
++    _context: u64,
++    _sink: u64,
++    _surface: *const std::ffi::c_void,
++    _width: i32,
++    _height: i32,
++) -> bool {
++    false
++}

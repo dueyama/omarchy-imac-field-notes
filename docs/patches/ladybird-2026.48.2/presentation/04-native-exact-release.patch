@@ -1,0 +1,36 @@
+--- a/Services/Compositor/DisplayListPlayerSkia.cpp
++++ b/Services/Compositor/DisplayListPlayerSkia.cpp
+@@ -35,6 +35,8 @@
+ #include <gpu/ganesh/SkImageGanesh.h>
+ #include <gpu/ganesh/SkSurfaceGanesh.h>
+ #include <pathops/SkPathOps.h>
++#include <cstdlib>
++#include <cmath>
+ #include <src/core/SkCanvasPriv.h>
+ #include <src/core/SkDevice.h>
+ 
+@@ -561,6 +563,24 @@
+     auto dst_rect = to_skia_rect(command.dst_rect);
+     SkRect src_rect = SkRect::MakeIWH(min(visible_size.width(), image->width()), min(visible_size.height(), image->height()));
+     auto& canvas = surface().canvas();
++#ifdef AK_OS_LINUX
++    static bool const exact_video_image = [] {
++        auto* option = getenv("LADYBIRD_VIDEO_PIXEL_EXACT");
++        return option && option[0] == '1' && option[1] == '\0';
++    }();
++    if (exact_video_image && !m_skia_backend_context && image->isOpaque() && canvas.getTotalMatrix().isTranslate()
++        && src_rect == SkRect::MakeIWH(image->width(), image->height()) && dst_rect.width() == src_rect.width() && dst_rect.height() == src_rect.height()) {
++        auto matrix = canvas.getTotalMatrix();
++        auto device_rect = matrix.mapRect(dst_rect);
++        if (canvas.getLocalToDevice() == SkM44::Translate(matrix.getTranslateX(), matrix.getTranslateY(), 0)
++            && device_rect.left() == floorf(device_rect.left()) && device_rect.top() == floorf(device_rect.top())) {
++            // Each opaque source pixel covers exactly one device pixel. Skia still applies color space and clipping.
++            canvas.drawImage(image.get(), dst_rect.left(), dst_rect.top());
++            return;
++        }
++    }
++#endif
++
+     SkPaint paint;
+     paint.setAntiAlias(true);
+     canvas.drawImageRect(image.get(), src_rect, dst_rect, to_skia_sampling_options(command.scaling_mode), &paint, SkCanvas::kStrict_SrcRectConstraint);

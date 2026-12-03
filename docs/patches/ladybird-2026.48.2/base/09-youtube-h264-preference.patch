@@ -1,0 +1,238 @@
+diff --git a/Base/res/ladybird/WebCompat.json b/Base/res/ladybird/WebCompat.json
+--- a/Base/res/ladybird/WebCompat.json
++++ b/Base/res/ladybird/WebCompat.json
+@@ -26,5 +26,8 @@
+         "user_agent": [
+             "hide_Chromium"
+         ]
++    },
++    {
++        "prefer_hardware_h264_at": "https://www.youtube.com"
+     }
+ ]
+diff --git a/Libraries/LibWeb/HTML/HTMLMediaElement.cpp b/Libraries/LibWeb/HTML/HTMLMediaElement.cpp
+--- a/Libraries/LibWeb/HTML/HTMLMediaElement.cpp
++++ b/Libraries/LibWeb/HTML/HTMLMediaElement.cpp
+@@ -43,6 +43,7 @@
+ #include <LibWeb/HTML/EventLoop/EventLoop.h>
+ #include <LibWeb/HTML/HTMLAudioElement.h>
+ #include <LibWeb/HTML/HTMLMediaElement.h>
++#include <LibWeb/Loader/VideoCodecCompatibility.h>
+ #include <LibWeb/HTML/HTMLSourceElement.h>
+ #include <LibWeb/HTML/HTMLTrackElement.h>
+ #include <LibWeb/HTML/HTMLVideoElement.h>
+@@ -655,7 +656,7 @@
+ 
+     auto mime_type = MimeSniff::MimeType::parse(type);
+ 
+-    if (!mime_type.has_value())
++    if (!mime_type.has_value() || decline_video_type_for_site(document().relevant_settings_object(), *mime_type))
+         return Bindings::CanPlayTypeResult::Empty;
+ 
+     auto media_client = MediaClient::Client::acquire();
+diff --git a/Libraries/LibWeb/Loader/LoaderConfig.cpp b/Libraries/LibWeb/Loader/LoaderConfig.cpp
+--- a/Libraries/LibWeb/Loader/LoaderConfig.cpp
++++ b/Libraries/LibWeb/Loader/LoaderConfig.cpp
+@@ -7,7 +7,9 @@
+ #include <AK/MutexProtected.h>
+ #include <AK/NeverDestroyed.h>
+ #include <AK/RefPtr.h>
++#include <LibWeb/HTML/Scripting/Environments.h>
+ #include <LibWeb/Loader/LoaderConfig.h>
++#include <LibWeb/Loader/VideoCodecCompatibility.h>
+ #include <LibWebCommon/Loader/UserAgent.h>
+ 
+ namespace Web {
+@@ -43,6 +45,13 @@
+     });
+ }
+ 
++bool decline_video_type_for_site(HTML::EnvironmentSettingsObject const& settings, MimeSniff::MimeType const& mime)
++{
++    if (!settings.top_level_origin.has_value() || !is_vp8_vp9_or_av1_video(mime))
++        return false;
++    return current_loader_config()->config.site_compatibility->data.prefers_hardware_h264(*settings.top_level_origin, settings.origin());
++}
++
+ void set_site_compatibility_data(SiteCompatibilityData data)
+ {
+     update_loader_config([&](auto& config) {
+diff --git a/Libraries/LibWeb/Loader/VideoCodecCompatibility.h b/Libraries/LibWeb/Loader/VideoCodecCompatibility.h
+new file mode 100644
+--- /dev/null
++++ b/Libraries/LibWeb/Loader/VideoCodecCompatibility.h
+@@ -0,0 +1,41 @@
++/*
++ * SPDX-License-Identifier: BSD-2-Clause
++ */
++
++#pragma once
++
++#include <LibMediaCodecs/CodecParameters.h>
++#include <LibWebCommon/MimeSniff/MimeType.h>
++
++namespace Web::HTML {
++struct EnvironmentSettingsObject;
++}
++
++namespace Web {
++
++inline bool is_vp8_vp9_or_av1_video(MimeSniff::MimeType const& mime)
++{
++    if (mime.type() != "video"sv)
++        return false;
++    auto codecs = mime.parameters().get("codecs"sv);
++    if (!codecs.has_value())
++        return false;
++    for (auto name : codecs->bytes_as_string_view().split_view(',')) {
++        auto codec = Media::parse_codec_parameters_string(name.trim_whitespace());
++        if (!codec.has_value())
++            continue;
++        switch (codec->codec_id()) {
++        case Media::CodecID::VP8:
++        case Media::CodecID::VP9:
++        case Media::CodecID::AV1:
++            return true;
++        default:
++            break;
++        }
++    }
++    return false;
++}
++
++bool decline_video_type_for_site(HTML::EnvironmentSettingsObject const&, MimeSniff::MimeType const&);
++
++}
+diff --git a/Libraries/LibWeb/MediaCapabilitiesAPI/MediaCapabilities.cpp b/Libraries/LibWeb/MediaCapabilitiesAPI/MediaCapabilities.cpp
+--- a/Libraries/LibWeb/MediaCapabilitiesAPI/MediaCapabilities.cpp
++++ b/Libraries/LibWeb/MediaCapabilitiesAPI/MediaCapabilities.cpp
+@@ -11,7 +11,9 @@
+ #include <LibMediaClient/Client.h>
+ #include <LibMediaCodecs/CodecParameters.h>
+ #include <LibWeb/HTML/EventLoop/Task.h>
++#include <LibWeb/HTML/Scripting/Environments.h>
+ #include <LibWeb/HTML/Scripting/TemporaryExecutionContext.h>
++#include <LibWeb/Loader/VideoCodecCompatibility.h>
+ #include <LibWeb/HTML/Window.h>
+ #include <LibWeb/MediaCapabilitiesAPI/MediaCapabilities.h>
+ #include <LibWeb/MediaSourceExtensions/MediaSource.h>
+@@ -227,6 +229,14 @@
+             WebIDL::resolve_promise(*promise, result);
+         }));
+     };
++    if (configuration.video.has_value()) {
++        auto mime = MimeSniff::MimeType::parse(configuration.video->content_type);
++        auto& settings = HTML::principal_realm_settings_object(WebIDL::promise_realm(*promise));
++        if (mime.has_value() && decline_video_type_for_site(settings, *mime)) {
++            resolve_with_capabilities({});
++            return;
++        }
++    }
+     request_media_decoding_capabilities(configuration)
+         ->when_resolved([resolve_with_capabilities](Optional<Media::DecoderCapabilities>& capabilities) {
+             resolve_with_capabilities(capabilities);
+diff --git a/Libraries/LibWeb/MediaSourceExtensions/MediaSource.cpp b/Libraries/LibWeb/MediaSourceExtensions/MediaSource.cpp
+--- a/Libraries/LibWeb/MediaSourceExtensions/MediaSource.cpp
++++ b/Libraries/LibWeb/MediaSourceExtensions/MediaSource.cpp
+@@ -18,6 +18,7 @@
+ #include <LibWeb/HTML/VideoTrackList.h>
+ #include <LibWeb/HTML/WindowOrWorkerGlobalScope.h>
+ #include <LibWeb/HighResolutionTime/TimeOrigin.h>
++#include <LibWeb/Loader/VideoCodecCompatibility.h>
+ #include <LibWeb/MediaSourceExtensions/EventNames.h>
+ #include <LibWeb/MediaSourceExtensions/MediaSource.h>
+ #include <LibWeb/MediaSourceExtensions/SourceBuffer.h>
+@@ -611,7 +612,7 @@
+     // 4. If type contains a codec that the MediaSource does not support, then return false.
+     // 5. If the MediaSource does not support the specified combination of media type, media subtype, and codecs then
+     //    return false.
+-    if (!mime_type_is_supported_in_a_byte_stream(*mime_type))
++    if (decline_video_type_for_site(HTML::current_settings_object(), *mime_type) || !mime_type_is_supported_in_a_byte_stream(*mime_type))
+         return false;
+ 
+     auto media_client = MediaClient::Client::acquire();
+diff --git a/Libraries/LibWebCommon/Loader/SiteCompatibility.cpp b/Libraries/LibWebCommon/Loader/SiteCompatibility.cpp
+--- a/Libraries/LibWebCommon/Loader/SiteCompatibility.cpp
++++ b/Libraries/LibWebCommon/Loader/SiteCompatibility.cpp
+@@ -200,6 +200,11 @@
+     return false;
+ }
+ 
++bool SiteCompatibilityData::prefers_hardware_h264(URL::Origin const& top_level_origin, URL::Origin const& origin) const
++{
++    return !m_hardware_h264_origins.is_empty() && top_level_origin.is_same_origin(origin) && m_hardware_h264_origins.contains_slow(origin);
++}
++
+ ErrorOr<SiteCompatibilityData> SiteCompatibilityData::from_json(JsonValue const& value)
+ {
+     if (!value.is_array())
+@@ -207,8 +212,21 @@
+ 
+     SiteCompatibilityData data;
+     auto const& rules = value.as_array();
+-    for (size_t i = 0; i < rules.size(); ++i)
+-        data.add_rule(TRY(SiteCompatibilityRule::from_json(rules.at(i))));
++    for (size_t i = 0; i < rules.size(); ++i) {
++        auto const& rule = rules.at(i);
++        if (rule.is_object() && rule.as_object().has("prefer_hardware_h264_at"sv)) {
++            auto const& object = rule.as_object();
++            auto serialized = object.get_string("prefer_hardware_h264_at"sv);
++            if (object.size() != 1 || !serialized.has_value())
++                return Error::from_string_literal("Expected one exact HTTPS origin for hardware H.264");
++            auto url = URL::Parser::basic_parse(*serialized);
++            if (!url.has_value() || url->scheme() != "https"sv || url->origin().serialize() != *serialized)
++                return Error::from_string_literal("Hardware H.264 origin must be a serialized HTTPS origin");
++            TRY(data.m_hardware_h264_origins.try_append(url->origin()));
++            continue;
++        }
++        data.add_rule(TRY(SiteCompatibilityRule::from_json(rule)));
++    }
+     return data;
+ }
+ 
+diff --git a/Libraries/LibWebCommon/Loader/SiteCompatibility.h b/Libraries/LibWebCommon/Loader/SiteCompatibility.h
+--- a/Libraries/LibWebCommon/Loader/SiteCompatibility.h
++++ b/Libraries/LibWebCommon/Loader/SiteCompatibility.h
+@@ -48,6 +48,7 @@
+ 
+     void add_rule(SiteCompatibilityRule rule) { m_rules.append(move(rule)); }
+ 
++    bool prefers_hardware_h264(URL::Origin const& top_level_origin, URL::Origin const& origin) const;
+     Vector<SiteCompatibilityRule> const& rules() const { return m_rules; }
+     // A rule applies to a document or worker when it matches either its top-level site or its own site.
+     String user_agent_for(URL::Origin const& top_level_origin, URL::Origin const& origin, StringView default_user_agent) const;
+@@ -55,6 +56,7 @@
+ 
+ private:
+     Vector<SiteCompatibilityRule> m_rules;
++    Vector<URL::Origin> m_hardware_h264_origins;
+ };
+ 
+ }
+diff --git a/Tests/LibWebCommon/TestSiteCompatibility.cpp b/Tests/LibWebCommon/TestSiteCompatibility.cpp
+--- a/Tests/LibWebCommon/TestSiteCompatibility.cpp
++++ b/Tests/LibWebCommon/TestSiteCompatibility.cpp
+@@ -179,3 +179,23 @@
+     )"sv)));
+     EXPECT(old_format.is_error());
+ }
++
++TEST_CASE(hardware_h264_requires_exact_top_and_document_origin)
++{
++    auto data = MUST(Web::SiteCompatibilityData::from_json(MUST(JsonValue::from_string(R"([{"prefer_hardware_h264_at":"https://www.youtube.com"}])"sv))));
++    auto yt = origin("https://www.youtube.com/watch?v=x"sv);
++    EXPECT(data.prefers_hardware_h264(yt, yt));
++    EXPECT(data.prefers_hardware_h264(origin("https://www.youtube.com:443"sv), yt));
++    for (auto unrelated : { "http://www.youtube.com"sv, "https://youtube.com"sv, "https://m.youtube.com"sv, "https://www.youtube.com:8443"sv, "https://www.youtube.com.example.org"sv, "https://example.org"sv }) {
++        auto other = origin(unrelated);
++        EXPECT(!data.prefers_hardware_h264(other, yt));
++        EXPECT(!data.prefers_hardware_h264(yt, other));
++        EXPECT(!data.prefers_hardware_h264(other, other));
++    }
++    EXPECT(!data.prefers_hardware_h264(yt, URL::Origin::create_opaque()));
++    EXPECT(!Web::SiteCompatibilityData {}.prefers_hardware_h264(yt, yt));
++    for (auto invalid : { R"([{"prefer_hardware_h264_at":42}])"sv, R"([{"prefer_hardware_h264_at":"https://www.youtube.com/watch"}])"sv,
++             R"([{"prefer_hardware_h264_at":"https://user@www.youtube.com"}])"sv, R"([{"prefer_hardware_h264_at":"http://www.youtube.com"}])"sv }) {
++        EXPECT(Web::SiteCompatibilityData::from_json(MUST(JsonValue::from_string(invalid))).is_error());
++    }
++}

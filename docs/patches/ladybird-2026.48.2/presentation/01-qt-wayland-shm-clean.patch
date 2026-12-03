@@ -1,0 +1,241 @@
+--- a/UI/Qt/WaylandPageSurface.cpp
++++ b/UI/Qt/WaylandPageSurface.cpp
+@@ -31,6 +31,27 @@
+ #pragma GCC diagnostic pop
+ 
+ namespace Ladybird {
++
++bool WaylandPageSurface::shm_page_enabled()
++{
++    static bool const enabled = Q_BYTE_ORDER == Q_LITTLE_ENDIAN && qgetenv("LADYBIRD_WAYLAND_SHM_PAGE") == "1";
++    return enabled;
++}
++
++// The page is opaque, and these are the only little-endian layouts compatible with XRGB8888.
++static bool shm_layout_is_valid(Gfx::Bitmap const& bitmap)
++{
++    if (bitmap.format() != Gfx::BitmapFormat::BGRA8888 && bitmap.format() != Gfx::BitmapFormat::BGRx8888)
++        return false;
++    if (bitmap.width() <= 0 || bitmap.height() <= 0 || bitmap.width() > (INT32_MAX >> 8) || bitmap.height() > (INT32_MAX >> 8))
++        return false;
++    if (bitmap.pitch() != static_cast<u64>(bitmap.width()) * 4)
++        return false;
++    auto length = static_cast<u64>(bitmap.pitch()) * bitmap.height();
++    auto const& storage = bitmap.anonymous_buffer();
++    return length <= INT32_MAX && storage.is_valid() && storage.fd() >= 0 && length <= storage.size()
++        && bitmap.scanline_u8(0) == storage.data<u8>();
++}
+ 
+ // NB: The page is opaque. Telling the compositor so lets it skip what is behind the page, or scan the frame out.
+ static u32 opaque_drm_format(u32 drm_format)
+@@ -65,7 +86,7 @@
+             if (proxy)
+                 WaylandRegistry::move_to_qt_queue(proxy);
+         }
+-        if (!globals.subcompositor || !globals.viewporter || !globals.dmabuf || !globals.shm)
++        if (!globals.subcompositor || !globals.viewporter || (!globals.dmabuf && !shm_page_enabled()) || !globals.shm)
+             return {};
+         return globals;
+     }();
+@@ -208,24 +229,35 @@
+ 
+ WaylandPageSurface::Buffer* WaylandPageSurface::buffer_for(Frame const& frame)
+ {
+-    if (frame.dmabuf.objects.is_empty() || frame.dmabuf.planes.is_empty())
+-        return nullptr;
+-    for (auto const& plane : frame.dmabuf.planes) {
+-        if (plane.object_index >= frame.dmabuf.objects.size())
++    auto const* dmabuf = frame.dmabuf;
++    auto bitmap = frame.shared_image_buffer.bitmap_if_present();
++    int fd;
++    QSize shm_size;
++    if (dmabuf) {
++        if (!m_globals.dmabuf || dmabuf->objects.is_empty() || dmabuf->planes.is_empty())
+             return nullptr;
+-    }
+-
+-    // NB: A backing store can be freed and another one allocated at the same address, so the dma-buf itself is what
+-    //     identifies the buffer.
++        for (auto const& plane : dmabuf->planes) {
++            if (plane.object_index >= dmabuf->objects.size())
++                return nullptr;
++        }
++        fd = dmabuf->objects[0].fd();
++    } else {
++        if (!shm_page_enabled() || !bitmap || !shm_layout_is_valid(*bitmap))
++            return nullptr;
++        shm_size = { bitmap->width(), bitmap->height() };
++        fd = bitmap->anonymous_buffer().fd();
++    }
++
++    // A backing store can be freed and another one allocated at the same address.
+     struct stat object_stat {};
+-    if (fstat(frame.dmabuf.objects[0].fd(), &object_stat) < 0)
++    if (fstat(fd, &object_stat) < 0 || (!dmabuf && !S_ISREG(object_stat.st_mode)))
+         return nullptr;
+ 
+     for (size_t i = 0; i < m_buffers.size(); ++i) {
+         auto& buffer = *m_buffers[i];
+         if (buffer.shared_image_buffer != &frame.shared_image_buffer)
+             continue;
+-        if (buffer.device == object_stat.st_dev && buffer.inode == object_stat.st_ino) {
++        if (buffer.device == object_stat.st_dev && buffer.inode == object_stat.st_ino && buffer.shm_size == shm_size) {
+             // NB: A view keeps showing a frame after its backing stores are gone, and it no longer has an ID for it
+             //     then. The compositor's release of the buffer is still the release of the backing store it held.
+             if (frame.bitmap_id >= 0 || !buffer.is_held_by_compositor) {
+@@ -245,21 +277,43 @@
+     buffer->inode = object_stat.st_ino;
+     buffer->page_id = frame.page_id;
+     buffer->bitmap_id = frame.bitmap_id;
+-    buffer->drm_format = opaque_drm_format(frame.dmabuf.drm_format);
+-    buffer->modifier = frame.dmabuf.modifier;
++    if (!dmabuf) {
++        // The pool's storage must stay at least this large until the real wl_buffer.release.
++        if (bitmap->anonymous_buffer().validate_backing_size().is_error())
++            return nullptr;
++        int length = static_cast<int>(bitmap->pitch() * bitmap->height());
++        auto* pool = wl_shm_create_pool(m_globals.shm, fd, length);
++        if (!pool)
++            return nullptr;
++        buffer->buffer = wl_shm_pool_create_buffer(pool, 0, bitmap->width(), bitmap->height(), static_cast<int>(bitmap->pitch()), WL_SHM_FORMAT_XRGB8888);
++        wl_shm_pool_destroy(pool);
++        if (!buffer->buffer)
++            return nullptr;
++        static wl_buffer_listener const listener { .release = buffer_released };
++        if (wl_buffer_add_listener(buffer->buffer, &listener, buffer.ptr()) < 0) {
++            wl_buffer_destroy(buffer->buffer);
++            return nullptr;
++        }
++        buffer->shm_size = shm_size;
++        buffer->state = BufferState::Ready;
++        m_buffers.append(move(buffer));
++        return m_buffers.last().ptr();
++    }
++    buffer->drm_format = opaque_drm_format(dmabuf->drm_format);
++    buffer->modifier = dmabuf->modifier;
+ 
+     buffer->params = zwp_linux_dmabuf_v1_create_params(m_globals.dmabuf);
+-    for (size_t plane_index = 0; plane_index < frame.dmabuf.planes.size(); ++plane_index) {
+-        auto const& plane = frame.dmabuf.planes[plane_index];
+-        zwp_linux_buffer_params_v1_add(buffer->params, frame.dmabuf.objects[plane.object_index].fd(), plane_index, plane.offset, plane.pitch,
+-            static_cast<u32>(frame.dmabuf.modifier >> 32), static_cast<u32>(frame.dmabuf.modifier & 0xffffffff));
++    for (size_t plane_index = 0; plane_index < dmabuf->planes.size(); ++plane_index) {
++        auto const& plane = dmabuf->planes[plane_index];
++        zwp_linux_buffer_params_v1_add(buffer->params, dmabuf->objects[plane.object_index].fd(), plane_index, plane.offset, plane.pitch,
++            static_cast<u32>(dmabuf->modifier >> 32), static_cast<u32>(dmabuf->modifier & 0xffffffff));
+     }
+     static zwp_linux_buffer_params_v1_listener const params_listener {
+         .created = buffer_created,
+         .failed = buffer_failed,
+     };
+     zwp_linux_buffer_params_v1_add_listener(buffer->params, &params_listener, buffer.ptr());
+-    zwp_linux_buffer_params_v1_create(buffer->params, frame.dmabuf.size.width(), frame.dmabuf.size.height(), buffer->drm_format, 0);
++    zwp_linux_buffer_params_v1_create(buffer->params, dmabuf->size.width(), dmabuf->size.height(), buffer->drm_format, 0);
+ 
+     m_buffers.append(move(buffer));
+     return m_buffers.last().ptr();
+@@ -404,7 +458,11 @@
+ WaylandPageSurface::PresentResult WaylandPageSurface::present(QWindow& parent, Frame const& frame)
+ {
+     // NB: The source has to lie within the buffer, or the compositor disconnects us.
+-    auto source = frame.source.intersected(QRect { 0, 0, frame.dmabuf.size.width(), frame.dmabuf.size.height() });
++    auto bitmap = frame.shared_image_buffer.bitmap_if_present();
++    if (!frame.dmabuf && !bitmap)
++        return PresentResult::Failed;
++    auto size = frame.dmabuf ? frame.dmabuf->size : bitmap->size();
++    auto source = frame.source.intersected(QRect { 0, 0, size.width(), size.height() });
+     if (source.isEmpty() || frame.destination.isEmpty()) {
+         hide();
+         return PresentResult::Presented;
+--- a/UI/Qt/WaylandPageSurface.h
++++ b/UI/Qt/WaylandPageSurface.h
+@@ -45,11 +45,12 @@
+     AK_ALLOC_WITH_KMALLOC;
+ 
+     static OwnPtr<WaylandPageSurface> create();
++    static bool shm_page_enabled();
+     virtual ~WaylandPageSurface() override;
+ 
+     struct Frame {
+         Gfx::SharedImageBuffer const& shared_image_buffer;
+-        Gfx::LinuxDmaBufHandle const& dmabuf;
++        Gfx::LinuxDmaBufHandle const* dmabuf;
+         // The page whose backing store the frame is in. Each page numbers its backing stores from the same start.
+         u64 page_id { 0 };
+         i32 bitmap_id { -1 };
+@@ -137,6 +138,7 @@
+         i32 bitmap_id { -1 };
+         u32 drm_format { 0 };
+         u64 modifier { 0 };
++        QSize shm_size;
+         BufferState state { BufferState::Creating };
+         zwp_linux_buffer_params_v1* params { nullptr };
+         wl_buffer* buffer { nullptr };
+--- a/UI/Qt/WebContentView.cpp
++++ b/UI/Qt/WebContentView.cpp
+@@ -2631,6 +2631,9 @@
+ #ifdef LADYBIRD_HAS_WAYLAND_GPU_QUERY
+     if (event->type() == QEvent::Move)
+         place_native_view_again();
++    if ((event->type() == QEvent::ActivationChange || event->type() == QEvent::WindowStateChange)
++        && m_page_surface && WaylandPageSurface::shm_page_enabled())
++        update_page_surface(PageSurfaceContent::Unchanged);
+ #endif
+ 
+     if (event->type() == QEvent::PaletteChange || event->type() == QEvent::ApplicationPaletteChange || event->type() == QEvent::ThemeChange) {
+--- a/UI/Qt/WebContentViewLinux.cpp
++++ b/UI/Qt/WebContentViewLinux.cpp
+@@ -1377,7 +1377,8 @@
+     auto paintable = current_paintable();
+     auto const* dmabuf = paintable.has_value() ? paintable->shared_image_buffer->linux_dmabuf_handle() : nullptr;
+     auto* parent = window()->windowHandle();
+-    if (!page_surface_can_show_frames() || !dmabuf || !parent || paintable->bitmap_size.is_empty() || m_viewport_size.is_empty()) {
++    bool const may_show_shm = paintable.has_value() && WaylandPageSurface::shm_page_enabled() && window()->isFullScreen() && window()->isActiveWindow();
++    if (!page_surface_can_show_frames() || (!dmabuf && !may_show_shm) || !parent || paintable->bitmap_size.is_empty() || m_viewport_size.is_empty()) {
+         hide_page_surface();
+         update();
+         return;
+@@ -1416,7 +1417,7 @@
+     auto view_position = position_in_surface_of(*parent, QPoint { 0, 0 });
+     WaylandPageSurface::Frame frame {
+         .shared_image_buffer = *paintable->shared_image_buffer,
+-        .dmabuf = *dmabuf,
++        .dmabuf = dmabuf,
+         .page_id = paintable->page_id,
+         .bitmap_id = paintable->bitmap_id,
+         .source = source,
+@@ -1436,6 +1437,11 @@
+     m_page_surface->forget_buffers_except(backing_stores().shared_image_buffers());
+     auto result = m_page_surface->present(*parent, frame);
+     if (result == WaylandPageSurface::PresentResult::Failed) {
++        if (!dmabuf) {
++            hide_page_surface();
++            update();
++            return;
++        }
+         m_page_surface_failed = true;
+         hide_page_surface();
+         update();
+@@ -1527,9 +1533,19 @@
+     auto paintable = current_paintable();
+     auto const* dmabuf = paintable.has_value() ? paintable->shared_image_buffer->linux_dmabuf_handle() : nullptr;
+     struct stat object_stat {};
+-    bool has_identity = dmabuf && !dmabuf->objects.is_empty() && fstat(dmabuf->objects.first().fd(), &object_stat) == 0;
+-    if (dmabuf && !has_identity)
+-        return;
++    bool has_identity = false;
++    if (dmabuf) {
++        if (dmabuf->objects.is_empty() || fstat(dmabuf->objects.first().fd(), &object_stat) < 0)
++            return;
++        has_identity = true;
++    } else if (paintable.has_value() && WaylandPageSurface::shm_page_enabled()) {
++        auto bitmap = paintable->shared_image_buffer->bitmap_if_present();
++        if (bitmap && bitmap->anonymous_buffer().is_valid()) {
++            if (fstat(bitmap->anonymous_buffer().fd(), &object_stat) < 0)
++                return;
++            has_identity = true;
++        }
++    }
+     for (size_t i = m_retired_backing_stores.size(); i-- > 0;) {
+         auto const& store = m_retired_backing_stores[i];
+         if (has_identity && store.device == static_cast<u64>(object_stat.st_dev) && store.inode == static_cast<u64>(object_stat.st_ino))

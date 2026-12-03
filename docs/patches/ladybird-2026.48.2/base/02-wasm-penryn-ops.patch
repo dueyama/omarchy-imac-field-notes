@@ -1,0 +1,160 @@
+--- a/Libraries/LibWasm/Interpreter/interpreter.flap
++++ b/Libraries/LibWasm/Interpreter/interpreter.flap
+@@ -2564,7 +2564,7 @@
+ 
+ handler I32Popcnt() @opcode(0x69) {
+     let operand = unary32();
+-    let value = popcnt32(operand);
++    let value = wasm_popcnt32(operand);
+     result32(value);
+ }
+ 
+@@ -2698,7 +2698,7 @@
+ 
+ handler I64Popcnt() @opcode(0x7b) {
+     let operand = unary_operand();
+-    let value = popcnt64(operand);
++    let value = wasm_popcnt64(operand);
+     result(value);
+ }
+ 
+@@ -5132,7 +5132,7 @@
+ handler I64x2Abs() @opcode(0xfd, 0xc0) {
+     let [_, offset] = prefixed_immediates();
+     let a = top_vector();
+-    let sign = v128_gt_s_i64(zero_vector(), a);
++    let sign = wasm_gt_s_i64(zero_vector(), a);
+     let value = v128_sub_i64(v128_xor(a, sign), sign);
+     vector_result(value, offset);
+ }
+@@ -5319,7 +5319,7 @@
+     let fill_count = v128_from_u64x2(complement, 0);
+     let a = top_vector();
+     # Shift logically, and fill the vacated bits from the sign.
+-    let sign = v128_gt_s_i64(zero_vector(), a);
++    let sign = wasm_gt_s_i64(zero_vector(), a);
+     let shifted = v128_shr_u_i64(a, count);
+     let fill = v128_shl_i64(sign, fill_count);
+     let value = v128_or(shifted, fill);
+@@ -5874,28 +5874,28 @@
+ handler I64x2LtS() @opcode(0xfd, 0xd8) {
+     let [_, offset] = prefixed_immediates();
+     let [a, b] = binary_vectors();
+-    let value = v128_gt_s_i64(b, a);
++    let value = wasm_gt_s_i64(b, a);
+     vector_result(value, offset);
+ }
+ 
+ handler I64x2GtS() @opcode(0xfd, 0xd9) {
+     let [_, offset] = prefixed_immediates();
+     let [a, b] = binary_vectors();
+-    let value = v128_gt_s_i64(a, b);
++    let value = wasm_gt_s_i64(a, b);
+     vector_result(value, offset);
+ }
+ 
+ handler I64x2LeS() @opcode(0xfd, 0xda) {
+     let [_, offset] = prefixed_immediates();
+     let [a, b] = binary_vectors();
+-    let value = not_vector(v128_gt_s_i64(a, b));
++    let value = not_vector(wasm_gt_s_i64(a, b));
+     vector_result(value, offset);
+ }
+ 
+ handler I64x2GeS() @opcode(0xfd, 0xdb) {
+     let [_, offset] = prefixed_immediates();
+     let [a, b] = binary_vectors();
+-    let value = not_vector(v128_gt_s_i64(b, a));
++    let value = not_vector(wasm_gt_s_i64(b, a));
+     vector_result(value, offset);
+ }
+ 
+--- a/Libraries/LibWasm/Engine/build.rs
++++ b/Libraries/LibWasm/Engine/build.rs
+@@ -70,6 +70,15 @@
+     let has_bmi1 = architecture == flapc::Architecture::X86_64 && has_target_feature("bmi1");
+ 
+     let source = fs::read_to_string(&interpreter_source).expect("read interpreter.flap");
++    // Flap emits these three intrinsics directly, regardless of the C or Rust target CPU.
++    let ops = if architecture == flapc::Architecture::X86_64
++        && !(has_target_feature("sse4.2") && has_target_feature("popcnt"))
++    {
++        include_str!("../Interpreter/baseline-ops.flap")
++    } else {
++        include_str!("../Interpreter/native-ops.flap")
++    };
++    let source = format!("{source}\n{ops}");
+     let source_name = interpreter_source.display().to_string();
+     let compiler = flapc::Compiler::new(flapc::CompileOptions {
+         target: flapc::Target {
+--- a/Libraries/LibWasm/Engine/src/runtime/interpreter.rs
++++ b/Libraries/LibWasm/Engine/src/runtime/interpreter.rs
+@@ -71,7 +71,7 @@
+     dispatch_table_entry(crate::abi::OPCODE_MEMORY_FAULT)
+ }
+ 
+-/// The CPU features the interpreter's code uses: SSSE3, SSE4.1, SSE4.2 and POPCNT, and LZCNT and BMI1 where the build
++/// The CPU features the interpreter's code uses: SSSE3 and SSE4.1, with SSE4.2, POPCNT, LZCNT and BMI1 where the build
+ /// targets them (see build.rs), on x86-64, and NEON, LSE and RDM on AArch64. A CPU without them would not fault but compute wrong results (lzcnt
+ /// runs as bsr on older CPUs), so the engine refuses to start instead.
+ pub fn check_cpu_features() {
+@@ -108,7 +108,10 @@
+ 
+ #[cfg(target_arch = "x86_64")]
+ fn missing_interpreter_cpu_features() -> Vec<&'static str> {
+-    let mut missing = missing_cpu_features!("ssse3", "sse4.1", "sse4.2", "popcnt");
++    let mut missing = missing_cpu_features!("ssse3", "sse4.1");
++    if cfg!(all(target_feature = "sse4.2", target_feature = "popcnt")) {
++        missing.extend(missing_cpu_features!("sse4.2", "popcnt"));
++    }
+     if cfg!(target_feature = "lzcnt") {
+         missing.extend(missing_cpu_features!("lzcnt"));
+     }
+--- /dev/null
++++ b/Libraries/LibWasm/Interpreter/native-ops.flap
+@@ -0,0 +1,13 @@
++# SPDX-License-Identifier: BSD-2-Clause
++
++inline fn wasm_popcnt32(value: u32) -> u32 {
++    popcnt32(value)
++}
++
++inline fn wasm_popcnt64(value: u64) -> u64 {
++    popcnt64(value)
++}
++
++inline fn wasm_gt_s_i64(a: v128, b: v128) -> v128 {
++    v128_gt_s_i64(a, b)
++}
+--- /dev/null
++++ b/Libraries/LibWasm/Interpreter/baseline-ops.flap
+@@ -0,0 +1,29 @@
++# SPDX-License-Identifier: BSD-2-Clause
++
++# Count set bits in pairs, nibbles and bytes, then sum the eight byte counts.
++inline fn wasm_popcnt64(value: u64) -> u64 {
++    let pairs = value - ((value >> 1) & 0x5555555555555555);
++    let nibbles = (pairs & 0x3333333333333333) + ((pairs >> 2) & 0x3333333333333333);
++    let bytes = (nibbles + (nibbles >> 4)) & 0x0f0f0f0f0f0f0f0f;
++    (bytes * 0x0101010101010101) >> 56
++}
++
++inline fn wasm_popcnt32(value: u32) -> u32 {
++    let wide: u64 = alias(value);
++    u32(wasm_popcnt64(wide & 0xffffffff))
++}
++
++# Each true comparison produces a full 64-bit lane mask.
++inline fn wasm_gt_s_i64_lane(a: u64, b: u64) -> u64 {
++    let mut mask: u64 = 0;
++    if signed64(a) > signed64(b) {
++        mask = 0xffffffffffffffff;
++    }
++    mask
++}
++
++inline fn wasm_gt_s_i64(a: v128, b: v128) -> v128 {
++    let low = wasm_gt_s_i64_lane(v128_low_u64(a), v128_low_u64(b));
++    let high = wasm_gt_s_i64_lane(v128_high_u64(a), v128_high_u64(b));
++    v128_from_u64x2(low, high)
++}

@@ -1,0 +1,20 @@
+--- a/Libraries/LibMediaCodecs/FFmpeg/FFmpegVideoDecoder.cpp
++++ b/Libraries/LibMediaCodecs/FFmpeg/FFmpegVideoDecoder.cpp
+@@ -155,6 +155,17 @@
+     auto color_metadata = container_color_metadata;
+     color_metadata.adopt_specified_values(m_pending_frame->high_dynamic_range_metadata);
+     color_metadata.cicp = coding_independent_code_points_of(m_functions, *m_codec_context, container_color_metadata.cicp);
++    if (m_hardware_frame_access) {
++        // A later SPS may already have changed the codec context while an older picture was reordered.
++        // This backend verifies the frame ABI against the loaded system FFmpeg at initialization.
++        auto range = VideoFullRangeFlag::Unspecified;
++        if (m_frame->color_range == AVCOL_RANGE_MPEG)
++            range = VideoFullRangeFlag::Studio;
++        else if (m_frame->color_range == AVCOL_RANGE_JPEG)
++            range = VideoFullRangeFlag::Full;
++        color_metadata.cicp.adopt_specified_values({ static_cast<ColorPrimaries>(m_frame->color_primaries),
++            static_cast<TransferCharacteristics>(m_frame->color_trc), static_cast<MatrixCoefficients>(m_frame->colorspace), range });
++    }
+ 
+     auto pixel_format = static_cast<AVPixelFormat>(m_frame->format);
+     auto bit_depth = [&]() -> Optional<u8> {
