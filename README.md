@@ -1,10 +1,20 @@
 # Omarchy on a 2009 iMac
 
-Field notes and patches for Omarchy on a Late 2009 iMac (iMac10,1), including a Chromium Wayland rendering fix.
+Field notes and patches for Omarchy on a Late 2009 iMac (iMac10,1), covering the Radeon driver, Hyprland, and browser graphics and video playback.
 
 The stock installer showed four copies of the boot splash. R2 brought the built-in panel up at 1920×1080. We made room on the 1 TB internal disk by shrinking the High Sierra HFS+ volume, kept the original EFI and Recovery partitions, and installed Omarchy from the built-in SD slot. High Sierra booted after the first installation attempt. Its boot after the final installation is still unverified.
 
 Read the field notes in [English](https://dueyama.github.io/omarchy-imac-field-notes/) or [日本語](https://dueyama.github.io/omarchy-imac-field-notes/ja.html).
+
+## Patch index
+
+| Purpose | Patch or bundle | Where it was used |
+| --- | --- | --- |
+| Fix the tiled image on the built-in iMac display | [Radeon panel clock and encoder patch](https://github.com/choyer/omarchy-vintage-intel-imac-fix/blob/0d5a406a312eb91c640c6137ef4e90813baa8778/patches/panel-encoder-combined.patch) | Normal iMac boot, including the [RC3 upgrade](https://dueyama.github.io/omarchy-imac-field-notes/#rc3-imac-upgrade). The patch comes from choyer’s repository. |
+| Keep private H.264 input and selected decoder buffers in RV730 VRAM | [Linux Radeon H.264 patch](docs/patches/rc2-rv730-webkit/linux/02-rv730-h264-input.patch) | One-boot WebKitGTK trials on the RC2 `7.3.6-5-omarchy` kernel. Apply the panel patch first for this test configuration. |
+| Fix Hyprland window borders | [Hyprland border shader patch](https://github.com/choyer/omarchy-vintage-intel-imac-fix/blob/0d5a406a312eb91c640c6137ef4e90813baa8778/hyprland/border-alpha.patch) | The iMac-specific Hyprland build, including RC3. The patch comes from choyer’s repository. |
+| Reproduce the RC2 WebKitGTK fullscreen playback tests | [Mesa, GStreamer, WebKitGTK and Linux patch bundle](docs/patches/rc2-rv730-webkit/README.md) | The bundle lists the source versions, patch order, checksums, and runtime settings for the measured trials. |
+| Present Chromium’s Wayland output through shared memory | [Chromium patches and build settings](#chromium-wayland-readback) | Chromium `155.0.8059.84` with the readback feature enabled. |
 
 ## Chromium Wayland Readback
 
