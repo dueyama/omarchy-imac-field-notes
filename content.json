@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年12月2日（水）更新",
+    "date": "実機記録 · 2026年12月3日（木）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -385,6 +385,15 @@
           "この約2分の再生に使った主な変更は3か所にある。Radeonのカーネルドライバーで、H.264の圧縮入力と復号に使う参照画像をこのiMacのVRAMに置いた。MesaではUVDに渡す圧縮入力バッファーの初期サイズを小さくした。WebKitGTKでは復号後のNV12映像をそのままGPUの色変換に渡し、BT.709の輝度レンジも修正した。朝の試験は109.9秒で平均18.5 fps。この構成は再起動後にも116.22秒で24.01 fpsを記録した。各パッチ単独の効果と、長時間連続再生での安定性はまだ測っていない。",
           "3回の全画面区間全体で、ブラウザーが報告したコマ落ちは順に1・0・4枚だった。提示fpsはブラウザーのフレーム通知から求めた平均で、内蔵パネルの全フレームを光学測定した値ではない。今回の結果から、すべてのハングの根本原因や、長編動画を最後まで再生したときの安定性までは分からない。"
         ]
+      ],
+      [
+        "rc2-webkit-1080p-usual-kernel",
+        "通常のRC2カーネルでYouTubeの1080pを約128秒再生",
+        [
+          "iMacの常用アカウントのアプリ一覧に「WebKit Preview (GPU)」を追加した。Omarchy 4.6 RC2の通常起動で、修正版WebKitGTK 2.54.3とMesaのr600 VA-APIドライバーを使い、前日と同じYouTube動画「Caminandes 3: Llamigos」を無音で再生した。前日の全画面試験で使ったRadeonの試験用カーネルモジュールは読み込んでいなかった。<a href=\"https://www.youtube.com/watch?v=SkVqJ1SGeL0\">試験動画</a> · <a href=\"#rc2-webkit-frame-pacing\">前日の画面照合とパッチ</a>",
+          "Radeon UVDで1920×1080のH.264を復号し、128.04秒の計測区間で映像の再生位置が127.97秒進んだ。ブラウザーのフレームカウンターは3,071枚増え、毎秒23.98枚。区間中の追加コマ落ちは0枚で、計測前に1枚あった。GPUリセットやハングはカーネルログに記録されず、iMacは再起動しなかった。",
+          "Hyprland上のウィンドウは1920×1080の全画面になった。ページが報告した表示領域は1100×688のままで、内蔵画面のキャプチャも取得できなかった。今回の試行で確認できたのは通常のRC2カーネルで約2分間の1080p GPU再生が続いたこと。映像が内蔵画面全体を覆っていたか、画質が前日の照合結果と同等かは未確認。"
+        ]
       ]
     ],
     "footer": "非公式の実機記録。試した結果を追記していく。",
@@ -478,6 +487,13 @@
         ]
       ],
       [
+        "2026-12-03",
+        "12月3日 · ブラウザーのGPU描画と動画再生",
+        [
+          "rc2-webkit-1080p-usual-kernel"
+        ]
+      ],
+      [
         "record",
         "パッチ・資料・追記履歴",
         [
@@ -498,7 +514,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED WED, DEC 2, 2026",
+    "date": "HARDWARE REPORT · UPDATED THU, DEC 3, 2026",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -875,6 +891,15 @@
           "Three changes went into these two-minute runs. The Radeon kernel driver kept H.264 compressed input and reference pictures in this iMac’s video memory. Mesa started the UVD compressed-input buffer at a smaller size. WebKitGTK passed the decoded NV12 video to the GPU for color conversion and corrected the BT.709 sample range. The morning run averaged 18.5 fps over 109.9 seconds. After rebooting, the combined changes delivered 24.01 fps over 116.22 seconds. We have yet to measure the contribution of each patch individually or stability over a longer viewing session.",
           "Across the full runs the browser reported one, zero and four dropped frames respectively. Presented fps comes from browser frame notifications. We did not measure each refresh at the physical panel. The tests leave the root cause of all the hangs and stability over a feature-length video open."
         ]
+      ],
+      [
+        "rc2-webkit-1080p-usual-kernel",
+        "About 128 seconds of 1080p YouTube playback on the usual RC2 kernel",
+        [
+          "I added WebKit Preview (GPU) to the application menu for everyday use. On the usual Omarchy 4.6 RC2 boot, the patched WebKitGTK 2.54.3 and Mesa r600 VA-API driver played the same YouTube film as the previous day, with audio muted. The Radeon kernel module from the earlier fullscreen trials was absent from this boot. <a href=\"https://www.youtube.com/watch?v=SkVqJ1SGeL0\">Test film: Caminandes 3: Llamigos</a> · <a href=\"#rc2-webkit-frame-pacing\">Earlier screen comparisons and patches</a>",
+          "Radeon UVD decoded the 1920×1080 H.264 stream. Playback advanced by 127.97 seconds during the 128.04-second measurement window. The browser counted 3,071 more frames, or 23.98 per second, with zero additional drops. One drop occurred before the measurement window. The kernel journal recorded no GPU reset or hang, and the iMac stayed on the same boot.",
+          "Hyprland reported a 1920×1080 fullscreen window. The page still reported a 1100×688 viewport, and the screen capture returned no image. This run verifies about two minutes of hardware-decoded 1080p playback on the usual RC2 kernel. Coverage of the built-in panel and image quality against the previous day’s reference remain unverified."
+        ]
       ]
     ],
     "footer": "Unofficial field notes. More test results will be added as they are verified.",
@@ -965,6 +990,13 @@
           "rc2-imac-boot",
           "rc2-youtube-retest",
           "rc2-webkit-frame-pacing"
+        ]
+      ],
+      [
+        "2026-12-03",
+        "December 3 · GPU rendering and video playback in the browser",
+        [
+          "rc2-webkit-1080p-usual-kernel"
         ]
       ],
       [
