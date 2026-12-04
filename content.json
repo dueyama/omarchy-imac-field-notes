@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年12月4日（金）更新",
+    "date": "実機記録 · 2026年12月5日（土）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -33,7 +33,8 @@
       "4.6 RC2に上書き更新し、内蔵1080p画面でHyprlandにログイン。Radeonで描画し、Footのウィンドウを移動",
       "RC2のiMacで、Radeon UVDを使ってYouTubeを1080p全画面・無音で109.9秒連続再生",
       "同じ動画の1080p全画面を3回、116～122秒再生。平均23.67～24.01 fpsで、GPUリセットの記録は3回とも0",
-      "RC3の通常起動で、Ladybirdの1080p全画面YouTubeを約10分17秒。定常時のコマ落ちとGPUリセットは0"
+      "RC3の通常起動で、Ladybirdの1080p全画面YouTubeを約10分17秒。定常時のコマ落ちとGPUリセットは0",
+      "通常起動に反映したLadybird 2026.49.0で、YouTube 1080pを流しながら縦横160回リサイズし、全画面も約96秒再生"
     ],
     "pending": [
       "最終インストール後のHigh Sierra起動",
@@ -534,7 +535,8 @@
           "12月1日、4 GiBのVMでRC1をRC2に更新し、手動ログインとFootのウィンドウ移動まで確認した。",
           "12月2日、実機にRC2の89パッケージを適用し、Radeonファームウェアのリンクを扱えるよう起動前の検査を修正。再起動後、内蔵1080p画面でHyprlandにログインし、Footを開いて移動・終了できた。",
           "12月3日、iMacのRC3上書き更新、Limineを維持する手順、内蔵1080p表示とH.264 GPU復号の確認を追記。",
-          "12月4日、LadybirdのGPU描画、1080p全画面の長時間試験、4 GBのメモリと内蔵HDDに合わせた調整を追記。 Omarchyの理念と寺務アプリTempleDB、R6Sルーターでの取り組みも関連付けた。"
+          "12月4日、LadybirdのGPU描画、1080p全画面の長時間試験、4 GBのメモリと内蔵HDDに合わせた調整を追記。 Omarchyの理念と寺務アプリTempleDB、R6Sルーターでの取り組みも関連付けた。",
+          "12月5日、Ladybird 2026.49.0の通常ウィンドウのリサイズ、再起動後の1080p全画面、USB入力機器の認識を追記。"
         ]
       ],
       [
@@ -544,6 +546,23 @@
           "iMacの常用アカウントのアプリ一覧に「WebKit Preview (GPU)」を追加した。Omarchy 4.6 RC2の通常起動で、修正版WebKitGTK 2.54.3とMesaのr600 VA-APIドライバーを使い、前日と同じYouTube動画「Caminandes 3: Llamigos」を無音で再生した。前日の全画面試験で使ったRadeonの試験用カーネルモジュールは読み込んでいなかった。<a href=\"https://www.youtube.com/watch?v=SkVqJ1SGeL0\">試験動画</a> · <a href=\"#rc2-webkit-frame-pacing\">前日の画面照合とパッチ</a>",
           "Radeon UVDで1920×1080のH.264を復号し、128.04秒の計測区間で映像の再生位置が127.97秒進んだ。ブラウザーのフレームカウンターは3,071枚増え、毎秒23.98枚。区間中の追加コマ落ちは0枚で、計測前に1枚あった。GPUリセットやハングはカーネルログに記録されず、iMacは再起動しなかった。",
           "Hyprland上のウィンドウは1920×1080の全画面になった。ページが報告した表示領域は1100×688のままで、内蔵画面のキャプチャも取得できなかった。今回の試行で確認できたのは通常のRC2カーネルで約2分間の1080p GPU再生が続いたこと。映像が内蔵画面全体を覆っていたか、画質が前日の照合結果と同等かは未確認。"
+        ]
+      ],
+      [
+        "rc3-usb-input-wake",
+        "USBキーボードの認識遅れ",
+        [
+          "12月4日のある起動では、USBマウスを約16秒で認識したが、Apple Keyboardと内蔵ハブの最初の登録は約97分後だった。その間、キーボード側のUSBルートハブは自動サスペンド状態にあった。このiMacでUSBの自動サスペンドを無効にし、次の起動でキーボードとマウスが入力機器に登録されたことを確認した。省電力が元の認識遅れを引き起こしたか、遅れが今後も再発しないかは未確認。"
+        ]
+      ],
+      [
+        "rc3-ladybird-window-resize",
+        "Ladybird 2026.49.0で、通常ウィンドウの再生を安定させる",
+        [
+          "使っていて、YouTubeを流しながらウィンドウの大きさを変えると、動画の周囲までちらつくことがあった。Ladybirdを2026.49.0に更新し、Radeonで復号した映像をOpenGLへ渡す処理と、GPUで描画したページをWaylandへ渡す処理を移植した。試験では以前の文字が画質メニューに残ることや、リサイズ後に本体が止まることがあり、ウォッチドッグによる再起動から復旧した。Radeonのコピーをページ境界で分割する変更でも停止が再現した。停止の根本原因は未特定。",
+          "普段の起動には、タイルを経由せず表示リストをGPUの描画面へ描くLadybirdと、復号済み画像を保持する大きなバッファーを退避しにくくするRadeonの修正を採用した。同じLadybirdでサイズ復元後の80秒を比較すると、約76 MiBのGPUコピー要求が311件から12件へ減った。これはコピー要求を数えた結果で、転送の完了件数は計測していない。既存の手動解錠と復旧エントリーを維持し、通常起動後も修正版が読み込まれることを確認した。",
+          "アプリ一覧と同じ起動経路で、無音のYouTubeを実機で試した。通常起動に反映して再起動した後、1080p・30 fpsの動画でウィンドウを縦横に160回リサイズした。リサイズ中のコマ落ちは17/440枚、元のサイズに戻した後の約92秒は7/2,770枚。採取したリサイズ中の画面に黒抜けや交互に明滅する画素は見られなかった。一回起動の比較で使った別の1080p・24 fpsの動画では、リサイズ中の340枚と復元後約92秒の2,213枚のどちらも落ち0だった。",
+          "再起動後の1080p全画面も約96秒連続で再生した。Radeonからの映像取り込みは約29.97 fps、取り込み失敗0件、GPUリセットの記録0件。再生と画面採取には専用の一時プロファイルを使った。公開済みの<a href=\"patches/ladybird-2026.48.2/README.md\">Ladybirdパッチ集</a>は、前の2026.48.2用の記録。"
         ]
       ]
     ],
@@ -660,6 +679,14 @@
         ]
       ],
       [
+        "2026-12-05",
+        "12月5日 · 動画を再生しながらウィンドウをリサイズする",
+        [
+          "rc3-usb-input-wake",
+          "rc3-ladybird-window-resize"
+        ]
+      ],
+      [
         "record",
         "パッチ・資料・追記履歴",
         [
@@ -680,7 +707,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED FRI, DEC 4, 2026",
+    "date": "HARDWARE REPORT · UPDATED SAT, DEC 5, 2026",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -705,7 +732,8 @@
       "After an in-place upgrade to 4.6 RC2, the iMac opened Hyprland on its built-in 1080p display, rendered with Radeon, and moved a Foot window",
       "109.9 seconds of muted 1080p fullscreen YouTube playback with Radeon UVD on RC2",
       "Three fullscreen 1080p YouTube runs lasted 116–122 seconds at 23.67–24.01 fps, with zero GPU resets logged across the three runs",
-      "On a normal RC3 boot, Ladybird played fullscreen 1080p YouTube for about 10 minutes 17 seconds with zero steady-playback drops or GPU resets"
+      "On a normal RC3 boot, Ladybird played fullscreen 1080p YouTube for about 10 minutes 17 seconds with zero steady-playback drops or GPU resets",
+      "On the normal boot, Ladybird 2026.49.0 played 1080p YouTube through 160 horizontal and vertical window resizes and ran fullscreen for about 96 seconds"
     ],
     "pending": [
       "High Sierra boot after final install",
@@ -1206,7 +1234,8 @@
           "Dec 1. The 4 GiB VM upgraded from RC1 to RC2. Password login and moving a Foot window both worked.",
           "Dec 2. Applied 89 RC2 updates to the iMac and fixed the pre-reboot check for a Radeon firmware link. After reboot we signed in to Hyprland on the built-in 1080p display and opened, moved and closed a Foot window.",
           "Dec 3. Recorded the in-place RC3 upgrade, Limine recovery, and post-reboot checks of the built-in 1080p display and H.264 GPU decoding.",
-          "Dec 4. Recorded Ladybird GPU page drawing, long fullscreen 1080p tests, and tuning for 4 GB of RAM and the built-in hard drive. Related the Omarchy doctrine to the work on TempleDB and the R6S router."
+          "Dec 4. Recorded Ladybird GPU page drawing, long fullscreen 1080p tests, and tuning for 4 GB of RAM and the built-in hard drive. Related the Omarchy doctrine to the work on TempleDB and the R6S router.",
+          "Dec 5. Recorded Ladybird 2026.49.0 window resizing, fullscreen 1080p playback after reboot, and USB input detection."
         ]
       ],
       [
@@ -1216,6 +1245,23 @@
           "I added WebKit Preview (GPU) to the application menu for everyday use. On the usual Omarchy 4.6 RC2 boot, the patched WebKitGTK 2.54.3 and Mesa r600 VA-API driver played the same YouTube film as the previous day, with audio muted. The Radeon kernel module from the earlier fullscreen trials was absent from this boot. <a href=\"https://www.youtube.com/watch?v=SkVqJ1SGeL0\">Test film: Caminandes 3: Llamigos</a> · <a href=\"#rc2-webkit-frame-pacing\">Earlier screen comparisons and patches</a>",
           "Radeon UVD decoded the 1920×1080 H.264 stream. Playback advanced by 127.97 seconds during the 128.04-second measurement window. The browser counted 3,071 more frames, or 23.98 per second, with zero additional drops. One drop occurred before the measurement window. The kernel journal recorded no GPU reset or hang, and the iMac stayed on the same boot.",
           "Hyprland reported a 1920×1080 fullscreen window. The page still reported a 1100×688 viewport, and the screen capture returned no image. This run verifies about two minutes of hardware-decoded 1080p playback on the usual RC2 kernel. Coverage of the built-in panel and image quality against the previous day’s reference remain unverified."
+        ]
+      ],
+      [
+        "rc3-usb-input-wake",
+        "Delayed USB keyboard detection",
+        [
+          "On one December 4 boot, the USB mouse appeared after about 16 seconds. The Apple Keyboard and its built-in hub first registered about 97 minutes later. The keyboard’s USB root hub had been autosuspended during that interval. I disabled USB autosuspend on this iMac and verified that the keyboard and mouse registered as input devices on the next boot. Whether power saving caused the original delay or the delay will recur remains open."
+        ]
+      ],
+      [
+        "rc3-ladybird-window-resize",
+        "Stabilizing windowed playback in Ladybird 2026.49.0",
+        [
+          "When I resized Ladybird while YouTube was playing, the page around the video sometimes flickered too. I moved to Ladybird 2026.49.0 and ported the path that imports Radeon-decoded video into OpenGL and hands GPU-rendered pages to Wayland. Some trials left old text in the quality menu or froze the iMac after a resize. The watchdog rebooted the machine and restored access. Splitting Radeon copies on GPU page boundaries still reproduced a freeze. The root cause of those freezes is open.",
+          "For everyday use I kept two changes. Ladybird replays the display list into a GPU surface without using cached tiles, and Radeon gives the large decoded-picture buffer a higher priority for staying in video memory. Comparing the same Ladybird build for 80 seconds after restoring the window size, requests for roughly 76 MiB GPU copies fell from 311 to 12. The trace measured copy requests, with completion counts unavailable. I retained the existing manual unlock and recovery entries and verified that the patched driver loaded on the normal boot.",
+          "On this iMac I tested muted YouTube through the same launch path as the application menu. After switching the normal boot and restarting, I resized the window in both directions 160 times during a 1080p, 30 fps video. The browser reported 17 drops out of 440 frames during resizing and 7 out of 2,770 over about 92 seconds after restoring the window size. The screen captures taken during resizing showed no black gaps or alternating flicker. In a one-time diagnostic boot, a second 1080p video at 24 fps had zero drops across 340 frames during resizing and 2,213 frames over about 92 seconds afterward.",
+          "After restarting, I also played 1080p YouTube fullscreen for about 96 seconds. Radeon video imports ran at about 29.97 fps, with zero failed imports and no GPU reset logged. Playback and screen capture used a dedicated temporary browser profile. The published <a href=\"patches/ladybird-2026.48.2/README.md\">Ladybird patch series</a> documents the earlier 2026.48.2 build."
         ]
       ]
     ],
@@ -1329,6 +1375,14 @@
           "rc3-imac-memory",
           "rc3-imac-everyday-web",
           "rc3-imac-agent-ready"
+        ]
+      ],
+      [
+        "2026-12-05",
+        "December 5 · Resizing the window during playback",
+        [
+          "rc3-usb-input-wake",
+          "rc3-ladybird-window-resize"
         ]
       ],
       [
