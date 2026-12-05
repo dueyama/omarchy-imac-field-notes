@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年12月5日（土）更新",
+    "date": "実機記録 · 2026年12月6日（日）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -536,7 +536,9 @@
           "12月2日、実機にRC2の89パッケージを適用し、Radeonファームウェアのリンクを扱えるよう起動前の検査を修正。再起動後、内蔵1080p画面でHyprlandにログインし、Footを開いて移動・終了できた。",
           "12月3日、iMacのRC3上書き更新、Limineを維持する手順、内蔵1080p表示とH.264 GPU復号の確認を追記。",
           "12月4日、LadybirdのGPU描画、1080p全画面の長時間試験、4 GBのメモリと内蔵HDDに合わせた調整を追記。 Omarchyの理念と寺務アプリTempleDB、R6Sルーターでの取り組みも関連付けた。",
-          "12月5日、Ladybird 2026.49.0の通常ウィンドウのリサイズ、再起動後の1080p全画面、USB入力機器の認識を追記。"
+          "12月5日、Ladybird 2026.49.0の通常ウィンドウのリサイズ、再起動後の1080p全画面、USB入力機器の認識を追記。",
+          "12月5日、Omarchy 4.6正式版への更新と、旧RadeonのGPU使用率をResourcesで調べた結果を追記。",
+          "12月6日、Ladybirdのページ上部の描画修正と、再起動後のリサイズ、5分間の1080p再生、別起動での全画面再生を追記。"
         ]
       ],
       [
@@ -563,6 +565,33 @@
           "普段の起動には、タイルを経由せず表示リストをGPUの描画面へ描くLadybirdと、復号済み画像を保持する大きなバッファーを退避しにくくするRadeonの修正を採用した。同じLadybirdでサイズ復元後の80秒を比較すると、約76 MiBのGPUコピー要求が311件から12件へ減った。これはコピー要求を数えた結果で、転送の完了件数は計測していない。既存の手動解錠と復旧エントリーを維持し、通常起動後も修正版が読み込まれることを確認した。",
           "アプリ一覧と同じ起動経路で、無音のYouTubeを実機で試した。通常起動に反映して再起動した後、1080p・30 fpsの動画でウィンドウを縦横に160回リサイズした。リサイズ中のコマ落ちは17/440枚、元のサイズに戻した後の約92秒は7/2,770枚。採取したリサイズ中の画面に黒抜けや交互に明滅する画素は見られなかった。一回起動の比較で使った別の1080p・24 fpsの動画では、リサイズ中の340枚と復元後約92秒の2,213枚のどちらも落ち0だった。",
           "再起動後の1080p全画面も約96秒連続で再生した。Radeonからの映像取り込みは約29.97 fps、取り込み失敗0件、GPUリセットの記録0件。再生と画面採取には専用の一時プロファイルを使った。公開済みの<a href=\"patches/ladybird-2026.48.2/README.md\">Ladybirdパッチ集</a>は、前の2026.48.2用の記録。"
+        ]
+      ],
+      [
+        "omarchy-46-stable",
+        "Omarchy 4.6正式版で起動する",
+        [
+          "Omarchy 4.6 RC3から正式版の4.6.0へ更新した。カーネルが7.3.6-11に変わったため、iMac専用のRadeonモジュールも正式版用に再ビルドし、同じパッケージ更新で適用した。LimineにはRC3の復旧用スナップショットを残した。",
+          "再起動後、内蔵画面を1920×1080で表示でき、Radeon UVDが有効になっていた。LadybirdでYouTubeの1080p全画面を無音で95.5秒流し、GPUへの取り込みは29.84枚/秒、取り込み失敗とGPUリセットは0件。画面中央の画素が数秒変わらない区間があった。黒背景や静止した図がある動画で、画素の記録だけでは描画が止まったか判定できなかった。再試行はYouTubeのページ表示まで進まず、滑らかさの再現は確認できていない。"
+        ]
+      ],
+      [
+        "resources-rv730-usage",
+        "Resourcesで旧Radeonの使用率を読む",
+        [
+          "GNOMEのシステムモニターResources 51.0でGPU使用率が取れなかった。AMD向けの実装はLinuxの <code>gpu_busy_percent</code> を読むが、このiMacでRV730を制御する旧 <code>radeon</code> ドライバーはその値を公開していない。",
+          "RadeonTopはDRM経由で描画エンジンの稼働状態を読める。iMacの普段のアカウントから管理者権限なしで測ると、アイドル時は0%、無音のOpenGLデモ中は15.0～19.2%だった。同じ読み方をResourcesのソースに追加した。修正で使う関数を単体で測ると、同じデモで12.5～25.0%を記録した。いずれも描画エンジンの稼働率で、UVDによる動画復号の使用率は別に測る必要がある。",
+          "修正版ResourcesをiMacで開くと、GPUページのグラフにアイドル時0%、同じOpenGLデモの実行中はおよそ8～25%が表示され、デモを閉じると0%に戻った。普段のアプリ一覧のResourcesから修正版が開くようにした。"
+        ]
+      ],
+      [
+        "ladybird-radeon-resize-followup",
+        "YouTube再生中のページ上部をRadeonで直接描く",
+        [
+          "12月5日の普段使いで、YouTube再生中にウィンドウを少しずつリサイズするとロゴや検索欄がちらつき、画面が固まったことがあった。別の画面停止で回収できたカーネルログにはRadeonの描画リング停止とバッファー退避の失敗が残った。最初にリングを止めた要求は特定できていない。",
+          "画面とページの状態を照合すると、ロゴがページ上に存在している間にも、画面の画素が欠けることがあった。描画タイルの一時面を省く修正では別起動で欠けが再発したため、ページ上端だけ描画命令から直接Radeonで描くようにした。ページ描画とH.264のUVD復号を使い続けた。",
+          "再起動後、ResourcesとFootを開いたまま、YouTubeの実配信1080pを無音で再生して、窓幅を1000〜1400ピクセルの間で32段階変更した。ヘッダーの459標本でロゴ欠け0。操作中は3,051枚中44枚落ち、元の窓に戻してからの300.9秒は9,017枚を約29.97 fpsで提示し、落ち0・GPUリセット0だった。試験一式のメモリ使用量は最大1,294 MiB、システムの利用可能メモリは最低2,045 MiBだった。",
+          "同じ版を別起動した1080p全画面は95.6秒続き、Radeonへの取り込みは約29.96枚/秒、取り込み失敗0・GPUリセット0だった。実機の試験用アカウントで再生を確認し、普段使いのLadybirdのアプリ項目も同じ版へ更新した。普段使いのアカウントでは起動先を照合した段階。操作中にはコマ落ちが残り、長期利用での再発の有無は未確認。"
         ]
       ]
     ],
@@ -680,10 +709,19 @@
       ],
       [
         "2026-12-05",
-        "12月5日 · 動画を再生しながらウィンドウをリサイズする",
+        "12月5日 · LadybirdのリサイズとOmarchy 4.6正式版",
         [
           "rc3-usb-input-wake",
-          "rc3-ladybird-window-resize"
+          "rc3-ladybird-window-resize",
+          "omarchy-46-stable",
+          "resources-rv730-usage"
+        ]
+      ],
+      [
+        "2026-12-06",
+        "12月6日 · Ladybirdのリサイズ時に欠けるUIを直す",
+        [
+          "ladybird-radeon-resize-followup"
         ]
       ],
       [
@@ -707,7 +745,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED SAT, DEC 5, 2026",
+    "date": "HARDWARE REPORT · UPDATED SUN, DEC 6, 2026",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -1235,7 +1273,9 @@
           "Dec 2. Applied 89 RC2 updates to the iMac and fixed the pre-reboot check for a Radeon firmware link. After reboot we signed in to Hyprland on the built-in 1080p display and opened, moved and closed a Foot window.",
           "Dec 3. Recorded the in-place RC3 upgrade, Limine recovery, and post-reboot checks of the built-in 1080p display and H.264 GPU decoding.",
           "Dec 4. Recorded Ladybird GPU page drawing, long fullscreen 1080p tests, and tuning for 4 GB of RAM and the built-in hard drive. Related the Omarchy doctrine to the work on TempleDB and the R6S router.",
-          "Dec 5. Recorded Ladybird 2026.49.0 window resizing, fullscreen 1080p playback after reboot, and USB input detection."
+          "Dec 5. Recorded Ladybird 2026.49.0 window resizing, fullscreen 1080p playback after reboot, and USB input detection.",
+          "December 5, added the Omarchy 4.6 release upgrade and the investigation into legacy Radeon utilization in Resources.",
+          "December 6. Recorded the Ladybird header drawing fix and the post-reboot resize, five-minute 1080p playback and separate fullscreen checks."
         ]
       ],
       [
@@ -1262,6 +1302,33 @@
           "For everyday use I kept two changes. Ladybird replays the display list into a GPU surface without using cached tiles, and Radeon gives the large decoded-picture buffer a higher priority for staying in video memory. Comparing the same Ladybird build for 80 seconds after restoring the window size, requests for roughly 76 MiB GPU copies fell from 311 to 12. The trace measured copy requests, with completion counts unavailable. I retained the existing manual unlock and recovery entries and verified that the patched driver loaded on the normal boot.",
           "On this iMac I tested muted YouTube through the same launch path as the application menu. After switching the normal boot and restarting, I resized the window in both directions 160 times during a 1080p, 30 fps video. The browser reported 17 drops out of 440 frames during resizing and 7 out of 2,770 over about 92 seconds after restoring the window size. The screen captures taken during resizing showed no black gaps or alternating flicker. In a one-time diagnostic boot, a second 1080p video at 24 fps had zero drops across 340 frames during resizing and 2,213 frames over about 92 seconds afterward.",
           "After restarting, I also played 1080p YouTube fullscreen for about 96 seconds. Radeon video imports ran at about 29.97 fps, with zero failed imports and no GPU reset logged. Playback and screen capture used a dedicated temporary browser profile. The published <a href=\"patches/ladybird-2026.48.2/README.md\">Ladybird patch series</a> documents the earlier 2026.48.2 build."
+        ]
+      ],
+      [
+        "omarchy-46-stable",
+        "Booting the Omarchy 4.6 release",
+        [
+          "I upgraded the iMac from Omarchy 4.6 RC3 to the 4.6.0 release. The kernel moved to 7.3.6-11, so I rebuilt the iMac-specific Radeon module for that kernel and installed it in the same transaction. Limine kept a recovery snapshot of RC3.",
+          "After a normal reboot the built-in panel came up at 1920×1080 with Radeon UVD enabled. Ladybird played muted fullscreen YouTube at 1080p for 95.5 seconds. Radeon imported frames at 29.84 per second, with zero import failures or GPU resets. A sampled region stayed unchanged for several seconds. The video contains black backgrounds and static diagrams, so the samples alone could not establish a display stall. The repeat attempt stalled before the YouTube page loaded, leaving smooth playback unconfirmed across runs."
+        ]
+      ],
+      [
+        "resources-rv730-usage",
+        "Reading legacy Radeon utilization in Resources",
+        [
+          "The GNOME system monitor Resources 51.0 could not obtain GPU utilization. Its AMD implementation reads Linux’s <code>gpu_busy_percent</code> attribute, which the legacy <code>radeon</code> driver does not expose for the RV730 in this iMac.",
+          "RadeonTop can sample the graphics engine over DRM. From my regular account, without elevated privileges, it reported 0% when idle and 15.0–19.2% during a silent OpenGL demo. I added the same DRM read to the Resources source. A standalone check of the new function measured 12.5–25.0% during the same demo. Both readings measure the graphics engine. UVD video decoder utilization requires a separate counter.",
+          "I opened the rebuilt Resources on the iMac. Its GPU chart showed 0% at idle and about 8–25% during the OpenGL demo, then returned to 0% when the demo closed. I set the regular Resources menu entry to launch the rebuilt version."
+        ]
+      ],
+      [
+        "ladybird-radeon-resize-followup",
+        "Drawing the top of the YouTube page directly on Radeon",
+        [
+          "During ordinary use on December 5, small changes to the Ladybird window size made the YouTube logo and search box flicker, and the screen sometimes froze. A kernel log recovered after another display freeze recorded a stalled Radeon graphics ring and a buffer eviction failure. The request that first stalled the ring is still unknown.",
+          "Comparing the page state with the screen showed that logo pixels could disappear while the logo was still present in the page. Removing an intermediate surface used by the tiles still allowed the defect to recur after relaunch. I changed Ladybird to draw the top strip directly from the drawing commands on Radeon. GPU page rendering and UVD decoding of H.264 both stayed enabled.",
+          "After rebooting, I played a real 1080p YouTube stream muted with Resources and Foot open, changing the window width in 32 steps between 1,000 and 1,400 pixels. The logo was present in all 459 sampled header frames. The browser dropped 44 of 3,051 frames during resizing. After restoring the window, it presented 9,017 frames in 300.9 seconds at about 29.97 fps, with zero drops and no GPU reset. The test group peaked at 1,294 MiB, and available system memory stayed at or above 2,045 MiB.",
+          "A separate launch of the same build played 1080p YouTube fullscreen for 95.6 seconds. Radeon imported about 29.96 frames per second, with zero import failures or GPU resets. Playback was tested on the iMac under the dedicated test account. I pointed the everyday Ladybird application entry to the same build and verified its target. Some frames still drop during resizing, and stability over longer everyday use remains unverified."
         ]
       ]
     ],
@@ -1379,10 +1446,19 @@
       ],
       [
         "2026-12-05",
-        "December 5 · Resizing the window during playback",
+        "December 5 · Ladybird window resizing and the Omarchy 4.6 release",
         [
           "rc3-usb-input-wake",
-          "rc3-ladybird-window-resize"
+          "rc3-ladybird-window-resize",
+          "omarchy-46-stable",
+          "resources-rv730-usage"
+        ]
+      ],
+      [
+        "2026-12-06",
+        "December 6 · Fixing missing Ladybird UI during window resizing",
+        [
+          "ladybird-radeon-resize-followup"
         ]
       ],
       [
