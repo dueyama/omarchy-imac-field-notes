@@ -19,7 +19,7 @@
 <div class="toc-group"><a class="toc-heading" href="#2026-12-03">12月3日 · ブラウザーのGPU描画とRC3への更新</a><ul><li><a href="#rc2-ladybird-penryn">Core 2 Duo向けにLadybirdをビルドし、RadeonでH.264を復号する</a></li><li><a href="#rc2-webkit-1080p-usual-kernel">通常のRC2カーネルでYouTubeの1080pを約128秒再生</a></li><li><a href="#rc3-imac-upgrade">Limineを使い続けてRC2からRC3に更新する</a></li></ul></div>
 <div class="toc-group"><a class="toc-heading" href="#2026-12-04">12月4日 · 2009年のiMacを普段使い向けに調整する</a><ul><li><a href="#omarchy-hey">HEY Omarchy!（へいお待ち！🍣）</a></li><li><a href="#rc3-imac-specs">試験したiMacの構成</a></li><li><a href="#rc3-imac-gpu-page">朝 · 復号から画面までRadeonでつなぐ</a></li><li><a href="#rc3-imac-fullscreen">午前 · 全画面に切り替えるときのGPU内コピーを調べる</a></li><li><a href="#rc3-imac-memory">午後 · 4 GBのRAMとビデオメモリを別々に見る</a></li><li><a href="#rc3-imac-everyday-web">夕方 · HDDの待ち時間をクリックの前に移す</a></li><li><a href="#rc3-imac-agent-ready">AIと一緒に、使う道具を育てる</a></li></ul></div>
 <div class="toc-group"><a class="toc-heading" href="#2026-12-05">12月5日 · LadybirdのリサイズとOmarchy 4.6正式版</a><ul><li><a href="#rc3-usb-input-wake">USBキーボードの認識遅れ</a></li><li><a href="#rc3-ladybird-window-resize">Ladybird 2026.49.0で、通常ウィンドウの再生を安定させる</a></li><li><a href="#omarchy-46-stable">Omarchy 4.6正式版で起動する</a></li><li><a href="#resources-rv730-usage">Resourcesで旧Radeonの使用率を読む</a></li></ul></div>
-<div class="toc-group"><a class="toc-heading" href="#2026-12-06">12月6日 · Ladybirdのリサイズ時に欠けるUIを直す</a><ul><li><a href="#ladybird-radeon-resize-followup">YouTube再生中のページ上部をRadeonで直接描く</a></li></ul></div>
+<div class="toc-group"><a class="toc-heading" href="#2026-12-06">12月6日 · Ladybirdのリサイズ時に欠けるUIを直す</a><ul><li><a href="#ladybird-radeon-resize-followup">YouTube再生中のページ上部をRadeonで直接描く</a></li><li><a href="#ladybird-direct-gpu-redraw">リサイズ後の黒い画面を追う</a></li></ul></div>
 <div class="toc-group"><a class="toc-heading" href="#record">パッチ・資料・追記履歴</a><ul><li><a href="#provenance">修正の出自と、今回作った部分</a></li><li><a href="#patches">パッチとビルド設定</a></li><li><a href="#references">参考資料</a></li><li><a href="#journal">追記履歴</a></li></ul></div></nav><div class="article"><article><section class="chapter" id="2026-11-23"><h2>11月23日 · 導入と初回起動</h2>
 <section id="display"><h3>Radeonと内蔵画面</h3>
 <p>標準の起動画面が4分割で重複して見える問題に対し、Omarchy 4.5.0をベースに改修版R2を作成した。対象機種かつ1080pの内蔵パネルに絞り、起動時のパネル設定を補正。クロックを108 MHzから138.5 MHzに変更し、RGB888/FPDIを有効化した。GPUのROMには書き込んでいない。</p>
@@ -351,6 +351,10 @@
 <p>画面とページの状態を照合すると、ロゴがページ上に存在している間にも、画面の画素が欠けることがあった。描画タイルの一時面を省く修正では別起動で欠けが再発したため、ページ上端だけ描画命令から直接Radeonで描くようにした。ページ描画とH.264のUVD復号を使い続けた。</p>
 <p>再起動後、ResourcesとFootを開いたまま、YouTubeの実配信1080pを無音で再生して、窓幅を1000〜1400ピクセルの間で32段階変更した。ヘッダーの459標本でロゴ欠け0。操作中は3,051枚中44枚落ち、元の窓に戻してからの300.9秒は9,017枚を約29.97 fpsで提示し、落ち0・GPUリセット0だった。試験一式のメモリ使用量は最大1,294 MiB、システムの利用可能メモリは最低2,045 MiBだった。</p>
 <p>同じ版を別起動した1080p全画面は95.6秒続き、Radeonへの取り込みは約29.96枚/秒、取り込み失敗0・GPUリセット0だった。実機の試験用アカウントで再生を確認し、普段使いのLadybirdのアプリ項目も同じ版へ更新した。普段使いのアカウントでは起動先を照合した段階。操作中にはコマ落ちが残り、長期利用での再発の有無は未確認。</p>
+</section>
+<section id="ladybird-direct-gpu-redraw"><h3>リサイズ後の黒い画面を追う</h3>
+<p>その後の普段使いでは、YouTubeでロゴだけでなくページ全体がちらついた。実機で窓を止めた状態でも、ロゴ、検索欄、動画、右の一覧の配置が一致する2回の計測の間に、画面がほぼ真っ黒になって約0.12秒で元の表示へ戻った。別の複合負荷試験ではRadeonの描画リング停止とGPUリセットを記録し、再起動後に画面の一部を回収した。ちらつきとGPU停止の原因が同じかは分かっていない。</p>
+<p>Ladybird 2026.49.0でページ全体をGPUへ直接描く設定を、iMacで使うアプリの起動項目に反映した。ResourcesとFootを開いたままYouTubeの実配信1080p30を無音で流し、50×25ピクセルの小幅リサイズを16回行った。操作中は1,543枚中29枚落ちた。窓を元に戻した後は92.553秒で2,775枚、追加のコマ落ち0、GPU停止0。採取したヘッダーと動画の領域で黒画面の反復は出なかった。本人も普段の画面がかなり良くなったと報告した。</p>
 </section>
 </section>
 <section class="chapter" id="record"><h2>パッチ・資料・追記履歴</h2>

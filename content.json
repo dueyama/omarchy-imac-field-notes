@@ -593,6 +593,14 @@
           "再起動後、ResourcesとFootを開いたまま、YouTubeの実配信1080pを無音で再生して、窓幅を1000〜1400ピクセルの間で32段階変更した。ヘッダーの459標本でロゴ欠け0。操作中は3,051枚中44枚落ち、元の窓に戻してからの300.9秒は9,017枚を約29.97 fpsで提示し、落ち0・GPUリセット0だった。試験一式のメモリ使用量は最大1,294 MiB、システムの利用可能メモリは最低2,045 MiBだった。",
           "同じ版を別起動した1080p全画面は95.6秒続き、Radeonへの取り込みは約29.96枚/秒、取り込み失敗0・GPUリセット0だった。実機の試験用アカウントで再生を確認し、普段使いのLadybirdのアプリ項目も同じ版へ更新した。普段使いのアカウントでは起動先を照合した段階。操作中にはコマ落ちが残り、長期利用での再発の有無は未確認。"
         ]
+      ],
+      [
+        "ladybird-direct-gpu-redraw",
+        "リサイズ後の黒い画面を追う",
+        [
+          "その後の普段使いでは、YouTubeでロゴだけでなくページ全体がちらついた。実機で窓を止めた状態でも、ロゴ、検索欄、動画、右の一覧の配置が一致する2回の計測の間に、画面がほぼ真っ黒になって約0.12秒で元の表示へ戻った。別の複合負荷試験ではRadeonの描画リング停止とGPUリセットを記録し、再起動後に画面の一部を回収した。ちらつきとGPU停止の原因が同じかは分かっていない。",
+          "Ladybird 2026.49.0でページ全体をGPUへ直接描く設定を、iMacで使うアプリの起動項目に反映した。ResourcesとFootを開いたままYouTubeの実配信1080p30を無音で流し、50×25ピクセルの小幅リサイズを16回行った。操作中は1,543枚中29枚落ちた。窓を元に戻した後は92.553秒で2,775枚、追加のコマ落ち0、GPU停止0。採取したヘッダーと動画の領域で黒画面の反復は出なかった。本人も普段の画面がかなり良くなったと報告した。"
+        ]
       ]
     ],
     "footer": "非公式の実機記録。試した結果を追記していく。",
@@ -721,7 +729,8 @@
         "2026-12-06",
         "12月6日 · Ladybirdのリサイズ時に欠けるUIを直す",
         [
-          "ladybird-radeon-resize-followup"
+          "ladybird-radeon-resize-followup",
+          "ladybird-direct-gpu-redraw"
         ]
       ],
       [
@@ -1330,6 +1339,14 @@
           "After rebooting, I played a real 1080p YouTube stream muted with Resources and Foot open, changing the window width in 32 steps between 1,000 and 1,400 pixels. The logo was present in all 459 sampled header frames. The browser dropped 44 of 3,051 frames during resizing. After restoring the window, it presented 9,017 frames in 300.9 seconds at about 29.97 fps, with zero drops and no GPU reset. The test group peaked at 1,294 MiB, and available system memory stayed at or above 2,045 MiB.",
           "A separate launch of the same build played 1080p YouTube fullscreen for 95.6 seconds. Radeon imported about 29.96 frames per second, with zero import failures or GPU resets. Playback was tested on the iMac under the dedicated test account. I pointed the everyday Ladybird application entry to the same build and verified its target. Some frames still drop during resizing, and stability over longer everyday use remains unverified."
         ]
+      ],
+      [
+        "ladybird-direct-gpu-redraw",
+        "Tracing black frames after resizing",
+        [
+          "During later everyday use, the whole YouTube page flickered. With the window stationary, the screen went almost black and returned to its previous image within about 0.12 seconds. The logo, search box, video and sidebar had matching layout measurements on either side of that change. A separate test with other apps open recorded a stalled Radeon graphics ring and a GPU reset. Part of the screen capture was recovered after rebooting. The flicker and the GPU stall may have different causes.",
+          "I enabled direct GPU drawing for the whole page in the iMac’s Ladybird 2026.49.0 launcher. With Resources and Foot open, a muted 1080p30 YouTube stream went through 16 window resizing steps of 50 by 25 pixels. The browser dropped 29 of 1,543 frames during resizing. After returning the window to its original size, it played for 92.553 seconds and reported 2,775 frames with no further drops or GPU stalls. The sampled header and video regions showed no alternating black frames. In everyday use, I also found that the display looked considerably better."
+        ]
       ]
     ],
     "footer": "Unofficial field notes. More test results will be added as they are verified.",
@@ -1458,7 +1475,8 @@
         "2026-12-06",
         "December 6 · Fixing missing Ladybird UI during window resizing",
         [
-          "ladybird-radeon-resize-followup"
+          "ladybird-radeon-resize-followup",
+          "ladybird-direct-gpu-redraw"
         ]
       ],
       [
