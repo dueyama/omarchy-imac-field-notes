@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年12月6日（日）更新",
+    "date": "実機記録 · 2026年12月7日（月）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -34,7 +34,8 @@
       "RC2のiMacで、Radeon UVDを使ってYouTubeを1080p全画面・無音で109.9秒連続再生",
       "同じ動画の1080p全画面を3回、116～122秒再生。平均23.67～24.01 fpsで、GPUリセットの記録は3回とも0",
       "RC3の通常起動で、Ladybirdの1080p全画面YouTubeを約10分17秒。定常時のコマ落ちとGPUリセットは0",
-      "通常起動に反映したLadybird 2026.49.0で、YouTube 1080pを流しながら縦横160回リサイズし、全画面も約96秒再生"
+      "通常起動に反映したLadybird 2026.49.0で、YouTube 1080pを流しながら縦横160回リサイズし、全画面も約96秒再生",
+      "4.6.0用の改修インストーラーで入れ直し、内蔵画面の正常表示、自動解除後のSSH再接続、ResourcesのGPU使用率を確認"
     ],
     "pending": [
       "最終インストール後のHigh Sierra起動",
@@ -43,7 +44,8 @@
       "iMac 専用パッケージを使った今後の Omarchy 更新",
       "Radeon での長時間動画再生と、Chromium の部分読み戻しを使った内蔵画面の目視",
       "点灯時の YouTube で、全画面と部分読み戻しの負荷を同条件で比較",
-      "RC3の全画面切替時の引っかかり、ハングの根本原因と各パッチ単独の効果"
+      "RC3の全画面切替時の引っかかり、ハングの根本原因と各パッチ単独の効果",
+      "12月7日のクリーンインストール後のLadybird動画再生性能と、手動解除項目からの起動"
     ],
     "sections": [
       [
@@ -538,7 +540,8 @@
           "12月4日、LadybirdのGPU描画、1080p全画面の長時間試験、4 GBのメモリと内蔵HDDに合わせた調整を追記。 Omarchyの理念と寺務アプリTempleDB、R6Sルーターでの取り組みも関連付けた。",
           "12月5日、Ladybird 2026.49.0の通常ウィンドウのリサイズ、再起動後の1080p全画面、USB入力機器の認識を追記。",
           "12月5日、Omarchy 4.6正式版への更新と、旧RadeonのGPU使用率をResourcesで調べた結果を追記。",
-          "12月6日、Ladybirdのページ上部の描画修正と、再起動後のリサイズ、5分間の1080p再生、別起動での全画面再生を追記。"
+          "12月6日、Ladybirdのページ上部の描画修正と、再起動後のリサイズ、5分間の1080p再生、別起動での全画面再生を追記。",
+          "12月7日、iMac用4.6.0のクリーンインストール、設定の復元、遠隔から再起動できる実験環境づくりを追記。"
         ]
       ],
       [
@@ -600,6 +603,32 @@
         [
           "その後の普段使いでは、YouTubeでロゴだけでなくページ全体がちらついた。実機で窓を止めた状態でも、ロゴ、検索欄、動画、右の一覧の配置が一致する2回の計測の間に、画面がほぼ真っ黒になって約0.12秒で元の表示へ戻った。別の複合負荷試験ではRadeonの描画リング停止とGPUリセットを記録し、再起動後に画面の一部を回収した。ちらつきとGPU停止の原因が同じかは分かっていない。",
           "Ladybird 2026.49.0でページ全体をGPUへ直接描く設定を、iMacで使うアプリの起動項目に反映した。ResourcesとFootを開いたままYouTubeの実配信1080p30を無音で流し、50×25ピクセルの小幅リサイズを16回行った。操作中は1,543枚中29枚落ちた。窓を元に戻した後は92.553秒で2,775枚、追加のコマ落ち0、GPU停止0。採取したヘッダーと動画の領域で黒画面の反復は出なかった。本人も普段の画面がかなり良くなったと報告した。"
+        ]
+      ],
+      [
+        "omarchy-460-imac-clean-installer",
+        "SDで直った4分割表示が、内蔵ディスクで戻った",
+        [
+          "RC1、RC2、RC3と更新しながら、2009年のiMacで画面とブラウザーを一つずつ直してきた。4.6.0正式版では、入れ直しても最初から内蔵画面を使え、これまでの修正を再現できるようにしたかった。内蔵ディスクのHigh Sierra領域を残し、Omarchyの領域だけをクリーンインストールすることにした。",
+          "改造した最初のSDは起動途中で止まり、キーボードも反応しなかった。Codexと起動イメージを調べると、Radeonを追加した際に、USBやSDを扱うモジュールの依存関係が読み込み一覧から落ちていた。依存関係を作り直すとSDでは1画面で起動し、キーボードとマウスも動いた。ところが、そこからインストールして内蔵ディスクで再起動すると、同じ画面が2×2に並ぶ症状が戻った。SD用の起動イメージに入れたRadeonの補正が、内蔵側の起動イメージには入っていなかった。",
+          "そこで4.6.0用インストーラーの改修第3版では、SDとインストール先の両方に画面の補正を入れた。署名を確認したRadeonとHyprlandのパッケージを入れ、内蔵ディスク用のLimine起動イメージに修正版ドライバーが入ったことまで確認してから、インストール完了を表示する。Core 2 Duo向けにビルドしたLadybirdとRadeonの動画復号に必要なライブラリーも同梱した。4GBのVMで暗号化インストール、Apple側の3区画の保持、内蔵ディスク相当からの初回起動、既定のショートカットでLadybirdが開くことを確認。そのあと実機でも、内蔵ディスクから正常な1画面で起動した。High Sierra領域は残してあり、その起動は今回まだ試していない。"
+        ]
+      ],
+      [
+        "omarchy-460-imac-post-install",
+        "入れ直した実機に設定を戻す",
+        [
+          "Wi-Fiをつないで2024年のMacからSSHで入れるようにし、普段のログインシェルをzshにした。Gemini Neonが前の環境で調べた設定を見直し、内蔵HDDの先読みを256 KiBに、CPUを性能優先に設定した。4GBのメモリを圧迫しないよう、<code>/tmp</code> は再起動後にディスク上のBtrfsへ置いた。USBの自動サスペンドも止め、Hyprlandのアニメーション・ぼかし・影を切った。再起動後にHDDとCPUの設定を読み戻し、一般ユーザーで <code>/tmp</code> に書き込めることを確認した。今回の設定変更による速度差はまだ計測していない。",
+          "Codex appをアプリ一覧に追加し、配布パッケージの署名とインストールされた版を照合した。Antigravity CLIは、Core 2 DuoにないCPU命令を補うためQEMU経由に戻し、普段の <code>agy</code> コマンドで1.5.24が起動することを確認した。ResourcesはRadeon HD 4670の描画エンジンを読める修正版を入れ、短い無音のOpenGL負荷でGPU使用率が0%から4.17%に上がり、終了後0%に戻るのを確認した。LadybirdのYouTube再生性能は、入れ直した環境で改めて測る。"
+        ]
+      ],
+      [
+        "omarchy-460-imac-remote-experiments",
+        "AIと試行錯誤を続けられる実験環境",
+        [
+          "このiMacでやりたいのは、古い機種でどこまで快適に動かせるかを、AIと試行錯誤しながら確かめることだ。今回はSDで画面が直っても、インストール先で同じ修正が効くとは限らなかった。実機で見えた症状を手がかりにCodexが起動ファイルを調べ、修正を組んでVMで試し、最後は僕が内蔵画面を見る。この往復を繰り返せるように、設定を再現できるインストーラーと作業記録を残した。",
+          "実験のたびに僕がiMacの前に行かなくて済むよう、2024年のMacからCodexがログを取り、設定変更や再起動をできるようにした。LUKS暗号化は維持し、試験機の通常起動で自動解除できるようにした。鍵をEFIに置く方式なので、ディスクの持ち出しに対する保護は弱まる。既存のパスフレーズで解除できる手動起動項目も残した。実際に遠隔から再起動し、パスフレーズ入力なしで立ち上がってSSHが戻ることまで確認した。OSの応答が止まった場合に備えて、30秒のハードウェアウォッチドッグも有効にした。手動解除項目での起動と、意図的にハングさせる試験はまだ行っていない。",
+          "これで、たとえばLadybirdのGPU描画を変えたら、再起動後に同じ条件で動画やウィンドウの表示を試し、取れたログを見ながら次の修正に進める。自分の手元に、古い実機を自由にいじって学べる環境を作っているのはそのためだ。"
         ]
       ]
     ],
@@ -734,6 +763,15 @@
         ]
       ],
       [
+        "2026-12-07",
+        "12月7日 · 2009年のiMac用にOmarchy 4.6.0をクリーンインストール",
+        [
+          "omarchy-460-imac-clean-installer",
+          "omarchy-460-imac-post-install",
+          "omarchy-460-imac-remote-experiments"
+        ]
+      ],
+      [
         "record",
         "パッチ・資料・追記履歴",
         [
@@ -754,7 +792,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED SUN, DEC 6, 2026",
+    "date": "HARDWARE REPORT · UPDATED MON, DEC 7, 2026",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -780,7 +818,8 @@
       "109.9 seconds of muted 1080p fullscreen YouTube playback with Radeon UVD on RC2",
       "Three fullscreen 1080p YouTube runs lasted 116–122 seconds at 23.67–24.01 fps, with zero GPU resets logged across the three runs",
       "On a normal RC3 boot, Ladybird played fullscreen 1080p YouTube for about 10 minutes 17 seconds with zero steady-playback drops or GPU resets",
-      "On the normal boot, Ladybird 2026.49.0 played 1080p YouTube through 160 horizontal and vertical window resizes and ran fullscreen for about 96 seconds"
+      "On the normal boot, Ladybird 2026.49.0 played 1080p YouTube through 160 horizontal and vertical window resizes and ran fullscreen for about 96 seconds",
+      "Clean-installed 4.6.0 with the iMac installer, verified the built-in display, SSH after automatic disk unlock, and GPU utilization in Resources"
     ],
     "pending": [
       "High Sierra boot after final install",
@@ -789,7 +828,8 @@
       "Future Omarchy upgrades with the iMac-specific packages",
       "Sustained Radeon playback and visual inspection of the built-in panel with partial readback",
       "A matched comparison of full and partial readback on YouTube with the panel on",
-      "RC3 fullscreen transition stalls, the root cause of freezes and the contribution of individual patches"
+      "RC3 fullscreen transition stalls, the root cause of freezes and the contribution of individual patches",
+      "Ladybird video playback performance after the December 7 clean installation, and a boot via the manual unlock entry"
     ],
     "sections": [
       [
@@ -1284,7 +1324,8 @@
           "Dec 4. Recorded Ladybird GPU page drawing, long fullscreen 1080p tests, and tuning for 4 GB of RAM and the built-in hard drive. Related the Omarchy doctrine to the work on TempleDB and the R6S router.",
           "Dec 5. Recorded Ladybird 2026.49.0 window resizing, fullscreen 1080p playback after reboot, and USB input detection.",
           "December 5, added the Omarchy 4.6 release upgrade and the investigation into legacy Radeon utilization in Resources.",
-          "December 6. Recorded the Ladybird header drawing fix and the post-reboot resize, five-minute 1080p playback and separate fullscreen checks."
+          "December 6. Recorded the Ladybird header drawing fix and the post-reboot resize, five-minute 1080p playback and separate fullscreen checks.",
+          "December 7. Recorded the iMac-specific 4.6.0 clean installation, restored settings and the setup for experiments with remote reboots."
         ]
       ],
       [
@@ -1346,6 +1387,32 @@
         [
           "During later everyday use, the whole YouTube page flickered. With the window stationary, the screen went almost black and returned to its previous image within about 0.12 seconds. The logo, search box, video and sidebar had matching layout measurements on either side of that change. A separate test with other apps open recorded a stalled Radeon graphics ring and a GPU reset. Part of the screen capture was recovered after rebooting. The flicker and the GPU stall may have different causes.",
           "I enabled direct GPU drawing for the whole page in the iMac’s Ladybird 2026.49.0 launcher. With Resources and Foot open, a muted 1080p30 YouTube stream went through 16 window resizing steps of 50 by 25 pixels. The browser dropped 29 of 1,543 frames during resizing. After returning the window to its original size, it played for 92.553 seconds and reported 2,775 frames with no further drops or GPU stalls. The sampled header and video regions showed no alternating black frames. In everyday use, I also found that the display looked considerably better."
+        ]
+      ],
+      [
+        "omarchy-460-imac-clean-installer",
+        "The SD card fixed the tiled display, but the first internal boot brought it back",
+        [
+          "Through RC1, RC2 and RC3, I had been fixing the display and browser on this 2009 iMac one change at a time. For the final Omarchy 4.6.0 release, I wanted an installer that would reproduce those fixes and bring up the built-in panel on the first boot. I kept the High Sierra partitions and clean-installed Omarchy in its own space on the internal disk.",
+          "My first modified SD card stopped partway through boot and the keyboard did not respond. Codex and I inspected the boot image and found that adding Radeon had left USB and SD module dependencies out of the module index. Rebuilding that index brought up one clean image from the SD card, with working keyboard and mouse. Then the first boot from the internal disk brought back the four tiled copies of the screen. The SD boot image had the panel fix. The image on the installed system still needed it.",
+          "The third revision of the 4.6.0 installer puts the fix in both places. It installs signature-checked Radeon and Hyprland packages and verifies the patched driver inside the internal disk’s Limine boot image before declaring the installation complete. It also bundles a Core 2 Duo build of Ladybird and the Radeon video decoding libraries it needs. In a 4 GB virtual machine, I checked the encrypted install, the preservation of three Apple partitions, the first boot from the virtual internal disk, and the default shortcut opening Ladybird. The physical iMac then booted from its own disk with one normal image on the built-in panel. The High Sierra partitions are still there. I have yet to boot High Sierra after this reinstall."
+        ]
+      ],
+      [
+        "omarchy-460-imac-post-install",
+        "Restoring the settings on the physical iMac",
+        [
+          "I joined Wi-Fi, set up SSH from my 2024 Mac and made zsh the default login shell. Using Gemini Neon’s notes from the previous installation, we set the hard drive’s read-ahead to 256 KiB and selected the performance CPU governor. On this 4 GB machine, <code>/tmp</code> moved to Btrfs on the hard drive at the next reboot. We disabled USB autosuspend and turned off Hyprland animations, blur and shadows. After rebooting, I checked that the disk and CPU settings persisted and that my regular account could write to <code>/tmp</code>. I have yet to measure the change in speed.",
+          "I added the Codex app to the app menu and checked the package signature and installed version. I restored the QEMU launcher for Antigravity CLI to provide the CPU instructions the Core 2 Duo lacks. The usual <code>agy</code> command returned version 1.5.24. I also restored the Resources build that reads the Radeon HD 4670 graphics engine. Under a short, silent OpenGL load, it went from 0% to 4.17% and back to 0% when the load ended. Ladybird’s YouTube performance still needs a fresh measurement on this installation."
+        ]
+      ],
+      [
+        "omarchy-460-imac-remote-experiments",
+        "An experimental setup I can keep working on with AI",
+        [
+          "I want to find out how usable hardware this old can become through repeated experiments with AI. Getting the SD card to show a clean desktop was only one step. When the same symptom returned on the installed system, Codex inspected the boot files, built another candidate and tested it in a VM. I could look at the actual panel and report what happened. The installer and work log give us a way to repeat that process from a known setup.",
+          "I set up remote administration from my 2024 Mac so Codex can collect logs, apply changes and reboot the iMac while I am away from it. I kept LUKS and set up automatic disk unlock for normal boots on this test machine. The unlock key lives in the EFI boot image, so the disk has less protection against physical removal. I kept a separate boot entry that can use the original passphrase. We issued a remote reboot and confirmed that the system came back over SSH without anyone entering the passphrase. We also enabled a 30-second hardware watchdog for an unresponsive OS. We have yet to boot through the manual unlock entry or deliberately hang the system.",
+          "Now I can change Ladybird’s GPU drawing path, reboot, and repeat the same video and window tests. Codex can use the resulting logs to decide what to try next. That is why I am setting up a machine I am free to experiment on."
         ]
       ]
     ],
@@ -1477,6 +1544,15 @@
         [
           "ladybird-radeon-resize-followup",
           "ladybird-direct-gpu-redraw"
+        ]
+      ],
+      [
+        "2026-12-07",
+        "December 7 · A clean Omarchy 4.6.0 installation for the 2009 iMac",
+        [
+          "omarchy-460-imac-clean-installer",
+          "omarchy-460-imac-post-install",
+          "omarchy-460-imac-remote-experiments"
         ]
       ],
       [
