@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年12月7日（月）更新",
+    "date": "実機記録 · 2026年12月8日（火）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -35,7 +35,8 @@
       "同じ動画の1080p全画面を3回、116～122秒再生。平均23.67～24.01 fpsで、GPUリセットの記録は3回とも0",
       "RC3の通常起動で、Ladybirdの1080p全画面YouTubeを約10分17秒。定常時のコマ落ちとGPUリセットは0",
       "通常起動に反映したLadybird 2026.49.0で、YouTube 1080pを流しながら縦横160回リサイズし、全画面も約96秒再生",
-      "4.6.0用の改修インストーラーで入れ直し、内蔵画面の正常表示、自動解除後のSSH再接続、ResourcesのGPU使用率を確認"
+      "4.6.0用の改修インストーラーで入れ直し、内蔵画面の正常表示、自動解除後のSSH再接続、ResourcesのGPU使用率を確認",
+      "2009年のiMacで、Radeon UVDを使ってYouTubeの1080pを30分再生しながら、別窓で閲覧とファイル作業"
     ],
     "pending": [
       "最終インストール後のHigh Sierra起動",
@@ -45,7 +46,7 @@
       "Radeon での長時間動画再生と、Chromium の部分読み戻しを使った内蔵画面の目視",
       "点灯時の YouTube で、全画面と部分読み戻しの負荷を同条件で比較",
       "RC3の全画面切替時の引っかかり、ハングの根本原因と各パッチ単独の効果",
-      "12月7日のクリーンインストール後のLadybird動画再生性能と、手動解除項目からの起動"
+      "手動解除項目と復旧スナップショットからの起動、長時間の内蔵パネル目視"
     ],
     "sections": [
       [
@@ -630,6 +631,31 @@
           "実験のたびに僕がiMacの前に行かなくて済むよう、2024年のMacからCodexがログを取り、設定変更や再起動をできるようにした。LUKS暗号化は維持し、試験機の通常起動で自動解除できるようにした。鍵をEFIに置く方式なので、ディスクの持ち出しに対する保護は弱まる。既存のパスフレーズで解除できる手動起動項目も残した。実際に遠隔から再起動し、パスフレーズ入力なしで立ち上がってSSHが戻ることまで確認した。OSの応答が止まった場合に備えて、30秒のハードウェアウォッチドッグも有効にした。手動解除項目での起動と、意図的にハングさせる試験はまだ行っていない。",
           "これで、たとえばLadybirdのGPU描画を変えたら、再起動後に同じ条件で動画やウィンドウの表示を試し、取れたログを見ながら次の修正に進める。自分の手元に、古い実機を自由にいじって学べる環境を作っているのはそのためだ。"
         ]
+      ],
+      [
+        "ladybird-1080p-multitasking",
+        "1080pを30分流しながら、別の窓で作業する",
+        [
+          "前の検証では、動画の色が崩れる試行と、以前の画面が残る試行があった。そこで、LadybirdでRadeonによるページ描画とUVDによるH.264復号を使いながら、復号後の色変換をGPU上の別の描画先に分けた。通常のアプリ起動にこの版を反映し、別の窓を開いたまま試した。<a href=\"#patches\">公開済みパッチの索引</a>には、版ごとに対象を記載している。",
+          "最初の長時間試験は、計測側が閲覧窓を動画窓と取り違え、約9分で打ち切った。対象の窓を識別するように修正し、<a href=\"https://www.youtube.com/watch?v=5pQISCQTmDM\">同じYouTube動画</a>を1080p・無音・通常窓で30分2.86秒再生した。別のLadybird窓でサイトを開いてスクロールし、Resources・Foot・Folioを使いながらファイル作業とリサイズも行った。",
+          "観測した43,269フレームのうちコマ落ちは7枚（約0.016%）、提示は平均23.99 fps。Radeon UVDの稼働は373回中371回の標本で確認した。GPU停止・リセット、画質の低下、再生時刻の長い停滞は記録されなかった。システム全体のCPU使用率は平均51.4%で、別のページを開く最中に一時100%に達した。VRAMの観測ピークは233.59 MiB、利用可能メモリーの最小値は1,188.3 MiB。動画が進み続けても、ページ操作にはこの機種のCPU負荷が現れる。"
+        ]
+      ],
+      [
+        "omarchy-460-maintenance-retest",
+        "8件の更新後に、起動と再生をもう一度確かめる",
+        [
+          "復旧用スナップショットを作り、表示に関わるAquamarineを含む8件を更新した。2009年のIntel iMacはLimineの通常項目で再起動し、内蔵パネルを1920×1080の1画面として認識した。手動解除項目とスナップショットはメニューと起動ファイルを照合した段階で、そこからの起動はまだ試していない。",
+          "更新後にYouTubeの1080pを通常窓で無音再生し、小幅なリサイズ10回を含む97.36秒を測定した。約30 fpsでコマ落ちとGPUリセットは0。Radeonでの復号、GPUページ描画、GPU色変換を確認した。採取画像では一部のUIに短い画素の往復候補が残り、この試行で内蔵パネルの目視は行っていない。"
+        ]
+      ],
+      [
+        "ladybird-gpu-default-and-about",
+        "既定のリンクからGPU対応版を開く",
+        [
+          "Omarchyの既定ブラウザー選択で公式Ladybirdが別に導入された。公式版が同梱するFFmpegライブラリーと、iMac向けの版が使うライブラリーは別々に残っていた。ユーザーの既定の起動先をGPU対応版に合わせ、通常のHTTPSリンクでこの版のウィンドウにページが表示されることを確認した。",
+          "端末で実行ファイルを調べずに見分けられるよう、<code>about:version</code> に「2009 iMac向け GPU対応版」とRadeonの対応機能を加えた。実機で描画を確認し、利用者からも表示を確認したとの報告があった。"
+        ]
       ]
     ],
     "footer": "非公式の実機記録。試した結果を追記していく。",
@@ -772,6 +798,15 @@
         ]
       ],
       [
+        "2026-12-08",
+        "12月8日 · Ladybirdで動画を流しながら普段の作業を試す",
+        [
+          "ladybird-1080p-multitasking",
+          "omarchy-460-maintenance-retest",
+          "ladybird-gpu-default-and-about"
+        ]
+      ],
+      [
         "record",
         "パッチ・資料・追記履歴",
         [
@@ -792,7 +827,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED MON, DEC 7, 2026",
+    "date": "HARDWARE REPORT · UPDATED TUE, DEC 8, 2026",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -819,7 +854,8 @@
       "Three fullscreen 1080p YouTube runs lasted 116–122 seconds at 23.67–24.01 fps, with zero GPU resets logged across the three runs",
       "On a normal RC3 boot, Ladybird played fullscreen 1080p YouTube for about 10 minutes 17 seconds with zero steady-playback drops or GPU resets",
       "On the normal boot, Ladybird 2026.49.0 played 1080p YouTube through 160 horizontal and vertical window resizes and ran fullscreen for about 96 seconds",
-      "Clean-installed 4.6.0 with the iMac installer, verified the built-in display, SSH after automatic disk unlock, and GPU utilization in Resources"
+      "Clean-installed 4.6.0 with the iMac installer, verified the built-in display, SSH after automatic disk unlock, and GPU utilization in Resources",
+      "On the 2009 iMac, Radeon UVD decoded 30 minutes of 1080p YouTube while I browsed in another window and worked with files"
     ],
     "pending": [
       "High Sierra boot after final install",
@@ -829,7 +865,7 @@
       "Sustained Radeon playback and visual inspection of the built-in panel with partial readback",
       "A matched comparison of full and partial readback on YouTube with the panel on",
       "RC3 fullscreen transition stalls, the root cause of freezes and the contribution of individual patches",
-      "Ladybird video playback performance after the December 7 clean installation, and a boot via the manual unlock entry"
+      "Booting through the manual unlock and recovery snapshot entries, and prolonged visual inspection of the built-in panel"
     ],
     "sections": [
       [
@@ -1414,6 +1450,31 @@
           "I set up remote administration from my 2024 Mac so Codex can collect logs, apply changes and reboot the iMac while I am away from it. I kept LUKS and set up automatic disk unlock for normal boots on this test machine. The unlock key lives in the EFI boot image, so the disk has less protection against physical removal. I kept a separate boot entry that can use the original passphrase. We issued a remote reboot and confirmed that the system came back over SSH without anyone entering the passphrase. We also enabled a 30-second hardware watchdog for an unresponsive OS. We have yet to boot through the manual unlock entry or deliberately hang the system.",
           "Now I can change Ladybird’s GPU drawing path, reboot, and repeat the same video and window tests. Codex can use the resulting logs to decide what to try next. That is why I am setting up a machine I am free to experiment on."
         ]
+      ],
+      [
+        "ladybird-1080p-multitasking",
+        "Thirty minutes of 1080p with other windows open",
+        [
+          "Earlier runs showed corrupted video colors and old frames that lingered on screen. In Ladybird, I kept Radeon page rendering and UVD H.264 decoding and gave the decoded video its own GPU rendering target for color conversion. I put that build behind the normal launcher and tested it with other windows open. The <a href=\"#patches\">published patch index</a> identifies the versions each patch set covers.",
+          "The first long run ended after about nine minutes because the test script mistook a browsing window for the video window. After fixing the window selection, I ran the <a href=\"https://www.youtube.com/watch?v=5pQISCQTmDM\">same YouTube video</a> for 30 minutes and 2.86 seconds at 1080p, muted, in a window. In another Ladybird window I opened and scrolled websites. I also used Resources, Foot and Folio, worked with files and resized the windows.",
+          "Ladybird dropped 7 of 43,269 frames, about 0.016%, and presented an average of 23.99 fps. Radeon UVD was active in 371 of 373 samples. The run logged no GPU stalls, resets, resolution drops or prolonged playback pauses. Overall CPU use averaged 51.4% and briefly reached 100% while opening another page. Peak sampled VRAM was 233.59 MiB, and available system memory stayed above 1,188 MiB. Video kept playing, and working in another page could still drive the CPU to full load."
+        ]
+      ],
+      [
+        "omarchy-460-maintenance-retest",
+        "Checking startup and playback again after eight updates",
+        [
+          "I created a recovery snapshot and updated eight packages, including Aquamarine, which handles display output for Hyprland. The 2009 Intel iMac restarted through Limine’s normal entry and recognized the built-in panel as one 1920 × 1080 display. I checked the menu entries and boot files for manual unlock and snapshot recovery. Booting through those entries is still untested.",
+          "After the update, muted 1080p YouTube ran in a window for 97.36 measured seconds at about 30 fps, including ten small resizes. There were no dropped frames or GPU resets. The logs confirmed Radeon decoding, GPU page rendering and GPU video color conversion. Samples from a few UI regions still showed brief reversions to earlier pixel values. Visual inspection of the built-in panel remains pending."
+        ]
+      ],
+      [
+        "ladybird-gpu-default-and-about",
+        "Opening links in the GPU-enabled build by default",
+        [
+          "Omarchy’s default browser menu installed the official Ladybird package alongside the iMac build. Each kept its own bundled FFmpeg libraries. I pointed the user’s default launcher at the GPU-enabled build and verified that a regular HTTPS link displayed a page in its window.",
+          "I added a “2009 iMac向け GPU対応版” label and a brief description of the Radeon features to <code>about:version</code>, so the two builds can be identified without looking up their executables. The label rendered on the iMac and the user confirmed seeing it."
+        ]
       ]
     ],
     "footer": "Unofficial field notes. More test results will be added as they are verified.",
@@ -1553,6 +1614,15 @@
           "omarchy-460-imac-clean-installer",
           "omarchy-460-imac-post-install",
           "omarchy-460-imac-remote-experiments"
+        ]
+      ],
+      [
+        "2026-12-08",
+        "December 8 · Watching YouTube while working in Ladybird",
+        [
+          "ladybird-1080p-multitasking",
+          "omarchy-460-maintenance-retest",
+          "ladybird-gpu-default-and-about"
         ]
       ],
       [
