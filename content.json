@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年12月8日（火）更新",
+    "date": "実機記録 · 2026年12月9日（水）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -542,7 +542,8 @@
           "12月5日、Ladybird 2026.49.0の通常ウィンドウのリサイズ、再起動後の1080p全画面、USB入力機器の認識を追記。",
           "12月5日、Omarchy 4.6正式版への更新と、旧RadeonのGPU使用率をResourcesで調べた結果を追記。",
           "12月6日、Ladybirdのページ上部の描画修正と、再起動後のリサイズ、5分間の1080p再生、別起動での全画面再生を追記。",
-          "12月7日、iMac用4.6.0のクリーンインストール、設定の復元、遠隔から再起動できる実験環境づくりを追記。"
+          "12月7日、iMac用4.6.0のクリーンインストール、設定の復元、遠隔から再起動できる実験環境づくりを追記。",
+          "12月9日、GPU対応Ladybird 2026.50.0への更新、Googleログインの引き継ぎ、画質切り替えでのRadeon停止とGTT設定での再試験を追記。"
         ]
       ],
       [
@@ -655,6 +656,22 @@
         [
           "Omarchyの既定ブラウザー選択で公式Ladybirdが別に導入された。公式版が同梱するFFmpegライブラリーと、iMac向けの版が使うライブラリーは別々に残っていた。ユーザーの既定の起動先をGPU対応版に合わせ、通常のHTTPSリンクでこの版のウィンドウにページが表示されることを確認した。",
           "端末で実行ファイルを調べずに見分けられるよう、<code>about:version</code> に「2009 iMac向け GPU対応版」とRadeonの対応機能を加えた。実機で描画を確認し、利用者からも表示を確認したとの報告があった。"
+        ]
+      ],
+      [
+        "ladybird-2026-50-upgrade",
+        "プロファイルを保存して2026.50.0へ更新",
+        [
+          "Radeon対応の変更をLadybird 2026.50.0へ移植し、現在のプロファイルをiMac内にバックアップした。作業中に停電があったと利用者から報告を受け、電源投入後にiMacへ再接続して、旧版とバックアップが残っていることを確認した。新版は実機での再試験に合格してから、普段のアプリメニューに反映した。",
+          "更新後、同じプロファイルでGoogleアカウントの設定画面が開き、再ログインを求められなかった。"
+        ]
+      ],
+      [
+        "ladybird-2026-50-quality-switch",
+        "720pから1080pに切り替えたときのRadeon停止",
+        [
+          "新版で最初から1080pを再生した試験は96.64秒でコマ落ち0だった。ところが<a href=\"https://www.youtube.com/watch?v=ul5E_hOV2ao\">同じYouTube動画</a>を720pから1080pへ切り替えると、動画デコーダーが10秒応答しない回があり、再試験ではRadeonの描画リング0の停止をカーネルログで確認した。旧版で同じ切り替えを行うと、切り替え後の94.46秒はコマ落ち0で再生できた。",
+          "再起動後、圧縮動画をUVDに渡す入力バッファーをシステムメモリ側のGTTに置く設定で再試験した。無音のH.264 1080pを96.46秒と94.53秒再生し、各回で小幅なウィンドウのリサイズを10回行った。Radeon UVDによる動画復号とSkia OpenGLによるページ描画を確認した。ブラウザー報告のコマ落ちは2,890枚中13枚と2,833枚中0枚で、観測したGPUリセットは両方とも0。この設定を通常の起動項目に採用した。停止の根本原因と、新版での長時間再生は未確認。"
         ]
       ]
     ],
@@ -807,6 +824,14 @@
         ]
       ],
       [
+        "2026-12-09",
+        "12月9日 · GPU対応Ladybird 2026.50.0と画質切り替え",
+        [
+          "ladybird-2026-50-upgrade",
+          "ladybird-2026-50-quality-switch"
+        ]
+      ],
+      [
         "record",
         "パッチ・資料・追記履歴",
         [
@@ -827,7 +852,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED TUE, DEC 8, 2026",
+    "date": "HARDWARE REPORT · UPDATED WED, DEC 9, 2026",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -1361,7 +1386,8 @@
           "Dec 5. Recorded Ladybird 2026.49.0 window resizing, fullscreen 1080p playback after reboot, and USB input detection.",
           "December 5, added the Omarchy 4.6 release upgrade and the investigation into legacy Radeon utilization in Resources.",
           "December 6. Recorded the Ladybird header drawing fix and the post-reboot resize, five-minute 1080p playback and separate fullscreen checks.",
-          "December 7. Recorded the iMac-specific 4.6.0 clean installation, restored settings and the setup for experiments with remote reboots."
+          "December 7. Recorded the iMac-specific 4.6.0 clean installation, restored settings and the setup for experiments with remote reboots.",
+          "December 9. Recorded the GPU-enabled Ladybird 2026.50.0 update, Google sign-in continuity, the Radeon quality-switch hang, and the GTT retests."
         ]
       ],
       [
@@ -1474,6 +1500,22 @@
         [
           "Omarchy’s default browser menu installed the official Ladybird package alongside the iMac build. Each kept its own bundled FFmpeg libraries. I pointed the user’s default launcher at the GPU-enabled build and verified that a regular HTTPS link displayed a page in its window.",
           "I added a “2009 iMac向け GPU対応版” label and a brief description of the Radeon features to <code>about:version</code>, so the two builds can be identified without looking up their executables. The label rendered on the iMac and the user confirmed seeing it."
+        ]
+      ],
+      [
+        "ladybird-2026-50-upgrade",
+        "Keeping the browser profile through the 2026.50.0 update",
+        [
+          "I ported the Radeon changes to Ladybird 2026.50.0 and backed up the existing browser profile on the iMac. The user reported a power outage during the work. After the iMac powered up again, I reconnected and verified that the previous build and the backup were intact. I switched the regular app menu to the new build after its hardware retest passed.",
+          "The updated browser opened Google Account settings with the same profile and without asking me to sign in again."
+        ]
+      ],
+      [
+        "ladybird-2026-50-quality-switch",
+        "A Radeon hang when switching from 720p to 1080p",
+        [
+          "The new build played for 96.64 seconds with zero dropped frames when it started at 1080p. Switching <a href=\"https://www.youtube.com/watch?v=ul5E_hOV2ao\">the same YouTube video</a> from 720p to 1080p left the decoder unresponsive for ten seconds in one run. A repeat logged a stall on Radeon graphics ring 0. The previous build played for 94.46 seconds with zero dropped frames after the same switch.",
+          "After rebooting the iMac, I retested with the UVD input bitstream buffer placed in GTT, which maps system memory for the GPU. The two muted H.264 runs played at 1080p for 96.46 and 94.53 seconds, with ten small window resizes in each. The logs confirmed Radeon UVD decoding and Skia OpenGL page rendering. The browser reported 13 dropped frames out of 2,890 and zero out of 2,833. Neither run logged a GPU reset. I adopted this setting in the regular launcher. The cause of the ring stall and long-duration playback on this build remain unverified."
         ]
       ]
     ],
@@ -1623,6 +1665,14 @@
           "ladybird-1080p-multitasking",
           "omarchy-460-maintenance-retest",
           "ladybird-gpu-default-and-about"
+        ]
+      ],
+      [
+        "2026-12-09",
+        "December 9 · Ladybird 2026.50.0 with Radeon acceleration",
+        [
+          "ladybird-2026-50-upgrade",
+          "ladybird-2026-50-quality-switch"
         ]
       ],
       [
