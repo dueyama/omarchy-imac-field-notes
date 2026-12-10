@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年12月9日（水）更新",
+    "date": "実機記録 · 2026年12月10日（木）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -543,7 +543,8 @@
           "12月5日、Omarchy 4.6正式版への更新と、旧RadeonのGPU使用率をResourcesで調べた結果を追記。",
           "12月6日、Ladybirdのページ上部の描画修正と、再起動後のリサイズ、5分間の1080p再生、別起動での全画面再生を追記。",
           "12月7日、iMac用4.6.0のクリーンインストール、設定の復元、遠隔から再起動できる実験環境づくりを追記。",
-          "12月9日、GPU対応Ladybird 2026.50.0への更新、Googleログインの引き継ぎ、画質切り替えでのRadeon停止とGTT設定での再試験を追記。"
+          "12月9日、GPU対応Ladybird 2026.50.0への更新、Googleログインの引き継ぎ、画質切り替えでのRadeon停止とGTT設定での再試験を追記。",
+          "12月10日、デスクトップの通常更新でiMacの専用パッケージを保留する設定と、Omarchy 4.6.1の確認結果を追記。"
         ]
       ],
       [
@@ -664,6 +665,23 @@
         [
           "Radeon対応の変更をLadybird 2026.50.0へ移植し、現在のプロファイルをiMac内にバックアップした。作業中に停電があったと利用者から報告を受け、電源投入後にiMacへ再接続して、旧版とバックアップが残っていることを確認した。新版は実機での再試験に合格してから、普段のアプリメニューに反映した。",
           "更新後、同じプロファイルでGoogleアカウントの設定画面が開き、再ログインを求められなかった。"
+        ]
+      ],
+      [
+        "imac-desktop-update-policy",
+        "普段の更新でiMac向けの修正を維持する",
+        [
+          "デスクトップの通常更新で、実機の修正版Radeonが要求するカーネルとヘッダー、起動関連、Hyprland、Omarchy本体と設定などを保留するようにした。MesaやQtなど、GPU版が使う共有パッケージに変更が入る場合は、パッケージの適用前に更新処理を止める。",
+          "候補15件を確認し、一時データベースで通常更新と同じ依存関係の解決処理を通した。公式Ladybird、Chrome、Folioなど8件が更新対象になり、Omarchy 4.6.1や新しいカーネルなど7件は保留。隔離環境では、保護対象の模擬Mesaを含む更新が適用前に中止され、無関係な模擬パッケージは単独で入った。実機へのパッケージ適用と再起動は行っていない。",
+          "公式Ladybirdは別の場所にインストールされる。アプリ一覧の起動設定を実機で読み戻し、引き続きiMac向けのGPU対応版2026.50.0と既存のブラウザープロファイルを使うことを確認した。"
+        ]
+      ],
+      [
+        "omarchy-461-review",
+        "Omarchy 4.6.1の変更を確認",
+        [
+          "iMacが使うリポジトリに4.6.1が配信された。<a href=\"https://github.com/omacom/omarchy/compare/v4.6.0...v4.6.1\">公式タグ間の差分</a>では、更新時のsudo再認証、Btrfsの設定移行、UEFIの起動順、ネットワーク接続時の時刻同期などが変わった。",
+          "<a href=\"https://github.com/omacom/omarchy/pull/21834\">Chromium系のGPUクラッシュ対策</a>の対象はGFX6〜8世代。iMacのRadeon HD 4670（RV730）は対象外。Omarchy 4.6.1と新しいカーネルは実機では保留したまま。"
         ]
       ],
       [
@@ -832,6 +850,14 @@
         ]
       ],
       [
+        "2026-12-10",
+        "12月10日 · 通常更新でiMac向けの修正を維持する",
+        [
+          "imac-desktop-update-policy",
+          "omarchy-461-review"
+        ]
+      ],
+      [
         "record",
         "パッチ・資料・追記履歴",
         [
@@ -852,7 +878,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED WED, DEC 9, 2026",
+    "date": "HARDWARE REPORT · UPDATED THU, DEC 10, 2026",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -1387,7 +1413,8 @@
           "December 5, added the Omarchy 4.6 release upgrade and the investigation into legacy Radeon utilization in Resources.",
           "December 6. Recorded the Ladybird header drawing fix and the post-reboot resize, five-minute 1080p playback and separate fullscreen checks.",
           "December 7. Recorded the iMac-specific 4.6.0 clean installation, restored settings and the setup for experiments with remote reboots.",
-          "December 9. Recorded the GPU-enabled Ladybird 2026.50.0 update, Google sign-in continuity, the Radeon quality-switch hang, and the GTT retests."
+          "December 9. Recorded the GPU-enabled Ladybird 2026.50.0 update, Google sign-in continuity, the Radeon quality-switch hang, and the GTT retests.",
+          "December 10. Recorded the package holds for regular desktop updates and reviewed the changes in Omarchy 4.6.1."
         ]
       ],
       [
@@ -1516,6 +1543,23 @@
         [
           "The new build played for 96.64 seconds with zero dropped frames when it started at 1080p. Switching <a href=\"https://www.youtube.com/watch?v=ul5E_hOV2ao\">the same YouTube video</a> from 720p to 1080p left the decoder unresponsive for ten seconds in one run. A repeat logged a stall on Radeon graphics ring 0. The previous build played for 94.46 seconds with zero dropped frames after the same switch.",
           "After rebooting the iMac, I retested with the UVD input bitstream buffer placed in GTT, which maps system memory for the GPU. The two muted H.264 runs played at 1080p for 96.46 and 94.53 seconds, with ten small window resizes in each. The logs confirmed Radeon UVD decoding and Skia OpenGL page rendering. The browser reported 13 dropped frames out of 2,890 and zero out of 2,833. Neither run logged a GPU reset. I adopted this setting in the regular launcher. The cause of the ring stall and long-duration playback on this build remain unverified."
+        ]
+      ],
+      [
+        "imac-desktop-update-policy",
+        "Keeping the iMac fixes through regular desktop updates",
+        [
+          "I configured the regular desktop updater to hold the kernel and headers required by the patched Radeon module, boot packages, Hyprland, and the Omarchy packages that provide the desktop and its settings. A package hook stops the transaction before installation if a shared dependency used by the GPU build, such as Mesa or Qt, would change.",
+          "I checked 15 candidates and resolved dependencies with the same backend as the desktop updater, using a temporary database. Eight packages, including the distribution’s Ladybird build, Chrome, and Folio, were eligible. Seven, including Omarchy 4.6.1 and the newer kernel, were held. In an isolated root, a transaction containing a mock Mesa package stopped before installation, and an unrelated test package installed on its own. I did not apply the candidate updates or reboot the iMac.",
+          "The distribution’s Ladybird package lives in a separate directory. I checked the app menu’s launcher on the iMac and confirmed that it still points to the GPU-enabled 2026.50.0 build with the existing browser profile."
+        ]
+      ],
+      [
+        "omarchy-461-review",
+        "What changed in Omarchy 4.6.1",
+        [
+          "Version 4.6.1 reached the repository used by the iMac. The <a href=\"https://github.com/omacom/omarchy/compare/v4.6.0...v4.6.1\">upstream comparison</a> includes renewed sudo authentication during updates, fixes to Btrfs configuration migration and UEFI boot ordering, and a clock resync when a network connection comes up.",
+          "The <a href=\"https://github.com/omacom/omarchy/pull/21834\">Chromium-family GPU crash fix</a> targets GFX6–8 GPUs. The iMac’s Radeon HD 4670 (RV730) falls outside that range. Omarchy 4.6.1 and the newer kernel remain on hold on this iMac."
         ]
       ]
     ],
@@ -1673,6 +1717,14 @@
         [
           "ladybird-2026-50-upgrade",
           "ladybird-2026-50-quality-switch"
+        ]
+      ],
+      [
+        "2026-12-10",
+        "December 10 · Keeping the iMac fixes through regular updates",
+        [
+          "imac-desktop-update-policy",
+          "omarchy-461-review"
         ]
       ],
       [
