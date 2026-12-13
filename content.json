@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年12月12日（土）更新",
+    "date": "実機記録 · 2026年12月13日（日）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -547,7 +547,8 @@
           "12月7日、iMac用4.6.0のクリーンインストール、設定の復元、遠隔から再起動できる実験環境づくりを追記。",
           "12月9日、GPU対応Ladybird 2026.50.0への更新、Googleログインの引き継ぎ、画質切り替えでのRadeon停止とGTT設定での再試験を追記。",
           "12月10日、デスクトップの通常更新でiMacの専用パッケージを保留する設定と、Omarchy 4.6.1の確認結果を追記。",
-          "12月12日、Ladybirdで前の画面が戻る現象と修正、別途起きたRadeonの停止、アプリ一覧のVRAM比較、ResourcesとCodexの更新を追記。"
+          "12月12日、Ladybirdで前の画面が戻る現象と修正、別途起きたRadeonの停止、アプリ一覧のVRAM比較、ResourcesとCodexの更新を追記。",
+          "12月13日、12日夜のアプリ一覧の省メモリー化と、タブ移動時のGPU停止、対策後の35往復を追記。"
         ]
       ],
       [
@@ -733,6 +734,17 @@
           "ResourcesではRadeonの描画と動画復号を同じ時間帯に計測し、データの到着を待つ間もメニューを操作できるようにした。測定できない値は「N/A」と表示する。収集時間の中央値は303ミリ秒から163ミリ秒に短縮。ローカルのH.264動画の復号中に、UVDの使用率とVRAMのグラフが動き、終了後に元の値に戻るところまで確認した。先の画面停止は、この修正版を起動する前に起きている。",
           "Codexデスクトップも26.1209.32027に更新した。アプリ一覧の起動先と版を照合した。起動後のログイン状態は確認していない。"
         ]
+      ],
+      [
+        "ladybird-tab-recovery",
+        "一覧を開かなくても、タブを移るとGPUが止まった",
+        [
+          "夜はアプリ一覧の7列を1ピクセルずつ狭め、幅を901から894ピクセルにした。アイコンと文字の大きさや色数はそのまま。デスクトップの描画に使わない深度・ステンシル用の領域も省いた。変更前後に約136秒ずつ一度比べると、ビデオメモリーの空きの最小値は7.62から10.96 MiBに増えた。",
+          "再起動後、別の作業スペースで集計とファイル更新を続けながら、YouTubeの1080p動画を無音で30分43秒再生した。Radeonの動画復号回路（UVD）は72回の確認すべてで動いていた。ブラウザーの計数では24.00 fps。開始前の5枚からコマ落ちは増えず、一覧を9回開閉しても止まらなかった。ただし8回目に空きは14.44 MiBまで減り、常時20 MiBという目標には届かなかった。",
+          "ところが次の試験では、アプリ一覧を開かず、ビルドもしていないのに、試作版の別タブから動画へ戻った直後に固まった。通常起動の13往復では再現しなかったが、インストール済みの描画・動画処理を使った別の試験でも止まった。今度は動画から別ページへ移る操作の約0.45秒後。復号が休止する前に、ページを描くGPUの処理が進まなくなっていた。再起動で復旧した。",
+          "そこでLadybird 2026.50.0で、ページの描画先を描画ライブラリーのSkiaにGPU上で確保させた。H.264の復号を自動休止するまでの時間も5秒から15秒に延ばした。短いタブ移動で約76 MiBの領域を作り直さずに済む代わりに、その分だけ長くメモリーを使う。",
+          "4アプリを同時に開き、YouTubeと別ページを試験版で20往復、アプリ一覧の起動先に反映後に15往復した。全35回で1080pのGPU復号と映像の動きを確認した。GPU停止・リセットはなく、追加のコマ落ちは計1枚。戻る操作から最初の動画フレームの報告までは中央値0.99秒、最長1.74秒だった。途中で720pに下がった別の試行は除外した。GPU内部で止まる原因と、二つの変更のどちらがどれだけ効いたかはまだ分からない。"
+        ]
       ]
     ],
     "footer": "非公式の実機記録。試した結果を追記していく。",
@@ -906,7 +918,8 @@
           "ladybird-page-flicker",
           "radeon-stall-with-app-grid",
           "app-grid-vram",
-          "resources-rv730-sampling"
+          "resources-rv730-sampling",
+          "ladybird-tab-recovery"
         ]
       ],
       [
@@ -930,7 +943,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED SAT, DEC 12, 2026",
+    "date": "HARDWARE REPORT · UPDATED SUN, DEC 13, 2026",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -1469,7 +1482,8 @@
           "December 7. Recorded the iMac-specific 4.6.0 clean installation, restored settings and the setup for experiments with remote reboots.",
           "December 9. Recorded the GPU-enabled Ladybird 2026.50.0 update, Google sign-in continuity, the Radeon quality-switch hang, and the GTT retests.",
           "December 10. Recorded the package holds for regular desktop updates and reviewed the changes in Omarchy 4.6.1.",
-          "December 12. Documented the Ladybird redraw fix, a subsequent Radeon hang, app grid memory tests, and updates to Resources and Codex."
+          "December 12. Documented the Ladybird redraw fix, a subsequent Radeon hang, app grid memory tests, and updates to Resources and Codex.",
+          "December 13. Added the December 12 evening grid changes, GPU stalls during tab switches and 35 round trips after the changes."
         ]
       ],
       [
@@ -1655,6 +1669,17 @@
           "Resources now samples Radeon graphics and video decoding over the same interval and lets the menu respond while it waits for data. Missing values appear as “N/A”. Median collection time fell from 303 ms to 163 ms. With a local H.264 clip, we watched the decoder and VRAM graphs rise during decoding and return to baseline afterwards. The earlier desktop freeze happened before we ran this revised build.",
           "We also updated the Codex desktop app to 26.1209.32027 and verified the version and the target of the app launcher. We did not open it to check sign-in."
         ]
+      ],
+      [
+        "ladybird-tab-recovery",
+        "The GPU also stalled with the app grid closed",
+        [
+          "That evening we trimmed one pixel from each of the seven grid columns, bringing the width from 901 to 894 pixels. We kept the icon size, text size and color depth, and dropped unused depth and stencil buffers in the desktop shell. In one comparison lasting about 136 seconds per configuration, the minimum free video memory rose from 7.62 to 10.96 MiB.",
+          "After a reboot we played muted 1080p YouTube video for 30 minutes and 43 seconds while processing data and updating files in another workspace. The Radeon video decoder (UVD) was active at all 72 checks. The browser reported 24.00 fps and the dropped frame count stayed at the five recorded before measurement. The grid opened and closed nine times without a stall. Free video memory dipped to 14.44 MiB on the eighth opening, short of our goal of keeping 20 MiB free throughout.",
+          "In the next test the experimental browser froze just after we switched back to the video. The app grid was closed and no build was running. Thirteen round trips using the normal launcher went fine, but another run using the installed graphics and media executables also stalled. This time the GPU stopped processing page drawing commands about 0.45 seconds after we switched away from the video, before the decoder went idle. A reboot restored the desktop.",
+          "We changed Ladybird 2026.50.0 to let Skia allocate the page surface on the GPU. We also extended the H.264 idle timeout from five to fifteen seconds. That avoids reallocating about 76 MiB during short visits to another tab, at the cost of holding memory longer.",
+          "With four apps open, we switched between YouTube and another page 20 times on a test copy and 15 more times through the installed launcher. On all 35 returns we verified hardware decoding at 1080p and checked that the picture moved. The GPU never stalled or reset. The browser counted one additional dropped frame. The first video frame report after switching back took a median of 0.99 seconds and a maximum of 1.74 seconds. We excluded a separate run that slipped to 720p. The underlying GPU fault and the individual contribution of each change are still open questions."
+        ]
       ]
     ],
     "footer": "Unofficial field notes. More test results will be added as they are verified.",
@@ -1828,7 +1853,8 @@
           "ladybird-page-flicker",
           "radeon-stall-with-app-grid",
           "app-grid-vram",
-          "resources-rv730-sampling"
+          "resources-rv730-sampling",
+          "ladybird-tab-recovery"
         ]
       ],
       [
