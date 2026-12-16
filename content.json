@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年12月13日（日）更新",
+    "date": "実機記録 · 2026年12月16日（水）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -37,7 +37,8 @@
       "通常起動に反映したLadybird 2026.49.0で、YouTube 1080pを流しながら縦横160回リサイズし、全画面も約96秒再生",
       "4.6.0用の改修インストーラーで入れ直し、内蔵画面の正常表示、自動解除後のSSH再接続、ResourcesのGPU使用率を確認",
       "2009年のiMacで、Radeon UVDを使ってYouTubeの1080pを30分再生しながら、別窓で閲覧とファイル作業",
-      "Ladybird 2026.50.0の修正後、再起動してYouTubeの1080p全画面を約10分10秒再生。定常区間の追加コマ落ち0"
+      "Ladybird 2026.50.0の修正後、再起動してYouTubeの1080p全画面を約10分10秒再生。定常区間の追加コマ落ち0",
+      "4.6.1に更新後、Ladybird 2026.50.2でYouTubeを1080p全画面再生。約7分42秒の記録で29.97 fps、追加コマ落ち0"
     ],
     "pending": [
       "最終インストール後のHigh Sierra起動",
@@ -48,7 +49,8 @@
       "点灯時の YouTube で、全画面と部分読み戻しの負荷を同条件で比較",
       "RC3の全画面切替時の引っかかり、ハングの根本原因と各パッチ単独の効果",
       "手動解除項目と復旧スナップショットからの起動、長時間の内蔵パネル目視",
-      "Radeonの描画が最初に止まった原因と、長時間の視聴にビルドやアプリ一覧の表示が重なったときの安定性"
+      "Radeonの描画が最初に止まった原因と、長時間の視聴にビルドやアプリ一覧の表示が重なったときの安定性",
+      "4.6.1での全画面10分間の完走と、普段の操作でのちらつきの再発有無"
     ],
     "sections": [
       [
@@ -548,7 +550,8 @@
           "12月9日、GPU対応Ladybird 2026.50.0への更新、Googleログインの引き継ぎ、画質切り替えでのRadeon停止とGTT設定での再試験を追記。",
           "12月10日、デスクトップの通常更新でiMacの専用パッケージを保留する設定と、Omarchy 4.6.1の確認結果を追記。",
           "12月12日、Ladybirdで前の画面が戻る現象と修正、別途起きたRadeonの停止、アプリ一覧のVRAM比較、ResourcesとCodexの更新を追記。",
-          "12月13日、12日夜のアプリ一覧の省メモリー化と、タブ移動時のGPU停止、対策後の35往復を追記。"
+          "12月13日、12日夜のアプリ一覧の省メモリー化と、タブ移動時のGPU停止、対策後の35往復を追記。",
+          "12月16日、Ladybird 2026.50.2への移植、Omarchy 4.6.1への更新と、通信が切れるまでの再生記録を追記。"
         ]
       ],
       [
@@ -745,6 +748,26 @@
           "そこでLadybird 2026.50.0で、ページの描画先を描画ライブラリーのSkiaにGPU上で確保させた。H.264の復号を自動休止するまでの時間も5秒から15秒に延ばした。短いタブ移動で約76 MiBの領域を作り直さずに済む代わりに、その分だけ長くメモリーを使う。",
           "4アプリを同時に開き、YouTubeと別ページを試験版で20往復、アプリ一覧の起動先に反映後に15往復した。全35回で1080pのGPU復号と映像の動きを確認した。GPU停止・リセットはなく、追加のコマ落ちは計1枚。戻る操作から最初の動画フレームの報告までは中央値0.99秒、最長1.74秒だった。途中で720pに下がった別の試行は除外した。GPU内部で止まる原因と、二つの変更のどちらがどれだけ効いたかはまだ分からない。"
         ]
+      ],
+      [
+        "imac-461",
+        "画面が四つに分かれないように、更新のたびに何をするか",
+        [
+          "このiMacに最初にOmarchyを入れたときは、画面が四つに分かれた。今は一枚の画面で普通に使えている。では、OSを更新しても、その「普通」を保てるだろうか。",
+          "今日はまず、Codexと一緒にLadybirdのGPU描画と動画再生の修正を2026.50.2に移した。旧版を残して新しいビルドに切り替え、いつものアプリ一覧から起動する設定で試した。4.6.0のまま、通常の窓で約93秒、YouTubeの1080p動画は29.97 fps。コマ落ちは増えなかった。ここで一度測ってから、OSの更新に進んだ。",
+          "Omarchyは4.6.0から4.6.1へ。カーネルは同じ7.3.6でも、Omarchyのビルドが11から17に変わる。内蔵液晶の表示を直し、256 MiBしかないビデオメモリーの使い方を調整したRadeonドライバーを、新しいカーネルに合わせてビルドし直した。アプリ一覧のメモリー消費を抑える変更も引き継いだ。",
+          "再起動の前に、起動設定を照合する処理が一度止まった。手動でディスクを解除する予備の起動項目にも、通常起動で使っていたメモリー節約の指定が加わっていたためだ。両方の引数が揃い、自動解除の鍵は通常起動用だけに入っていることを確認した。再起動すると、内蔵液晶は1920×1080の一画面。読み込まれたドライバーも今回ビルドしたものと一致した。"
+        ]
+      ],
+      [
+        "ladybird-502-playback",
+        "動画が先頭に戻ったら、試験が止まった",
+        [
+          "前にちらついたのは、YouTubeを見ながら窓の大きさを少し変え、しばらく眺めていたときだった。そこで今回は、Resourcesとファイル管理アプリ、端末も開いた。YouTubeと別のページを6往復し、窓の幅を1245、1221、1197、1221、1245ピクセルと、約4秒ずつ間を置いて変えた。それから全画面にした。",
+          "途中で「再生が進んでいない」と試験が止まった。ログを読むと、再生位置は413秒から1秒台に戻り、フレーム数は10,498から10,563に増えている。動画が最後まで行って、もう一度始まったのだ。Codexが試験コードを直し、末尾をまたいだ分を足しながら、フレーム数も増えているか確かめるようにした。",
+          "もう一度、同じ操作からやり直した。今度は動画が一周しても計測が続いた。通信が切れるまでの全画面の記録は7分42秒。200回の確認すべてで無音の1080p、H.264。ブラウザーのカウンターは13,836フレーム進み、平均29.97 fps、追加のコマ落ちは0。Radeonの動画復号回路（UVD）への要求も各測定区間で続き、ビデオメモリーの使用量は最大約214 MiBだった。",
+          "10分の予定だったので、完走とは書けない。短いちらつきも、数字だけでは判断できない。でも、僕もちょっと使ってみた。なかなか良い感じだ。"
+        ]
       ]
     ],
     "footer": "非公式の実機記録。試した結果を追記していく。",
@@ -923,6 +946,14 @@
         ]
       ],
       [
+        "2026-12-16",
+        "12月16日 · 2009年のiMacをOmarchy 4.6.1に上げる",
+        [
+          "imac-461",
+          "ladybird-502-playback"
+        ]
+      ],
+      [
         "record",
         "パッチ・資料・追記履歴",
         [
@@ -943,7 +974,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED SUN, DEC 13, 2026",
+    "date": "HARDWARE REPORT · UPDATED WED, DEC 16, 2026",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -972,7 +1003,8 @@
       "On the normal boot, Ladybird 2026.49.0 played 1080p YouTube through 160 horizontal and vertical window resizes and ran fullscreen for about 96 seconds",
       "Clean-installed 4.6.0 with the iMac installer, verified the built-in display, SSH after automatic disk unlock, and GPU utilization in Resources",
       "On the 2009 iMac, Radeon UVD decoded 30 minutes of 1080p YouTube while I browsed in another window and worked with files",
-      "After a reboot, the revised Ladybird 2026.50.0 played 1080p YouTube fullscreen for 10 minutes 10 seconds with no additional drops during steady playback"
+      "After a reboot, the revised Ladybird 2026.50.0 played 1080p YouTube fullscreen for 10 minutes 10 seconds with no additional drops during steady playback",
+      "On 4.6.1, Ladybird 2026.50.2 averaged 29.97 fps over 7 minutes 42 seconds of fullscreen 1080p YouTube playback with no additional drops"
     ],
     "pending": [
       "High Sierra boot after final install",
@@ -983,7 +1015,8 @@
       "A matched comparison of full and partial readback on YouTube with the panel on",
       "RC3 fullscreen transition stalls, the root cause of freezes and the contribution of individual patches",
       "Booting through the manual unlock and recovery snapshot entries, and prolonged visual inspection of the built-in panel",
-      "What first stopped the Radeon graphics queue, and whether the desktop stays responsive when a long video, a local build and the app grid overlap"
+      "What first stopped the Radeon graphics queue, and whether the desktop stays responsive when a long video, a local build and the app grid overlap",
+      "A full ten-minute run on 4.6.1 and whether brief flicker returns in everyday use"
     ],
     "sections": [
       [
@@ -1483,7 +1516,8 @@
           "December 9. Recorded the GPU-enabled Ladybird 2026.50.0 update, Google sign-in continuity, the Radeon quality-switch hang, and the GTT retests.",
           "December 10. Recorded the package holds for regular desktop updates and reviewed the changes in Omarchy 4.6.1.",
           "December 12. Documented the Ladybird redraw fix, a subsequent Radeon hang, app grid memory tests, and updates to Resources and Codex.",
-          "December 13. Added the December 12 evening grid changes, GPU stalls during tab switches and 35 round trips after the changes."
+          "December 13. Added the December 12 evening grid changes, GPU stalls during tab switches and 35 round trips after the changes.",
+          "December 16. Added the Ladybird 2026.50.2 port, the Omarchy 4.6.1 upgrade and playback data up to the network interruption."
         ]
       ],
       [
@@ -1680,6 +1714,26 @@
           "We changed Ladybird 2026.50.0 to let Skia allocate the page surface on the GPU. We also extended the H.264 idle timeout from five to fifteen seconds. That avoids reallocating about 76 MiB during short visits to another tab, at the cost of holding memory longer.",
           "With four apps open, we switched between YouTube and another page 20 times on a test copy and 15 more times through the installed launcher. On all 35 returns we verified hardware decoding at 1080p and checked that the picture moved. The GPU never stalled or reset. The browser counted one additional dropped frame. The first video frame report after switching back took a median of 0.99 seconds and a maximum of 1.74 seconds. We excluded a separate run that slipped to 720p. The underlying GPU fault and the individual contribution of each change are still open questions."
         ]
+      ],
+      [
+        "imac-461",
+        "Keeping one picture on the built-in display",
+        [
+          "When I first installed Omarchy on this iMac, the same picture appeared four times. These days I take a single desktop for granted. Would it survive an OS update?",
+          "First, Codex and I ported our GPU painting and video changes to Ladybird 2026.50.2. We kept the old build and tested the new one through the launcher used by the application menu. Still on 4.6.0, we measured about 93 seconds of windowed 1080p YouTube playback at 29.97 fps with no additional drops. Then we updated the OS.",
+          "Omarchy went from 4.6.0 to 4.6.1. Linux stayed at 7.3.6, but the Omarchy kernel build moved from 11 to 17. We rebuilt the Radeon driver for that kernel, keeping the panel fix and the changes that help video playback fit into 256 MiB of VRAM. We also carried over the app grid memory savings.",
+          "A preflight check stopped us before rebooting. The manual disk unlock entry had gained a memory setting already in use on the normal boot path. We verified that the arguments now matched and that only the normal image contained the automatic unlock key. After reboot, the internal panel showed one 1920×1080 desktop. The loaded driver’s build ID matched our new build."
+        ]
+      ],
+      [
+        "ladybird-502-playback",
+        "The video looped and the test stopped",
+        [
+          "The flicker I remembered often appeared after a small resize and a pause. We opened Resources, a file manager and a terminal alongside Ladybird. We made six round trips between YouTube and another tab, then changed the window width from 1,245 to 1,221 to 1,197 pixels and back in the same steps, pausing about four seconds each time. Only then did we enter fullscreen.",
+          "The test reported that playback had stopped advancing. The video clock had gone from 413 seconds back to just over one second, yet the frame counter rose from 10,498 to 10,563. The clip had simply looped. Codex changed the test to account for the clip duration at the boundary and check that the frame count kept rising.",
+          "We repeated the sequence. This time the test followed the video through the loop. We recorded 7 minutes 42 seconds in fullscreen before the connection dropped. All 200 samples showed muted 1080p H.264. The browser counted 13,836 frames at an average of 29.97 fps with no additional drops. The Radeon video decoder (UVD) received work in every sampling interval. VRAM use peaked at about 214 MiB.",
+          "We had planned ten minutes, so this was a partial run. Counters alone cannot rule out brief flicker. I spent a little time using the machine myself, though, and it felt pretty good."
+        ]
       ]
     ],
     "footer": "Unofficial field notes. More test results will be added as they are verified.",
@@ -1855,6 +1909,14 @@
           "app-grid-vram",
           "resources-rv730-sampling",
           "ladybird-tab-recovery"
+        ]
+      ],
+      [
+        "2026-12-16",
+        "December 16 · Updating the 2009 iMac to Omarchy 4.6.1",
+        [
+          "imac-461",
+          "ladybird-502-playback"
         ]
       ],
       [
