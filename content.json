@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年12月16日（水）更新",
+    "date": "実機記録 · 2026年12月17日（木）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -50,7 +50,8 @@
       "RC3の全画面切替時の引っかかり、ハングの根本原因と各パッチ単独の効果",
       "手動解除項目と復旧スナップショットからの起動、長時間の内蔵パネル目視",
       "Radeonの描画が最初に止まった原因と、長時間の視聴にビルドやアプリ一覧の表示が重なったときの安定性",
-      "4.6.1での全画面10分間の完走と、普段の操作でのちらつきの再発有無"
+      "4.6.1での全画面10分間の完走と、普段の操作でのちらつきの再発有無",
+      "Ladybird 2026.50.2でGIOの初期化を早めた後、繰り返し起動しても窓が開くか"
     ],
     "sections": [
       [
@@ -551,7 +552,8 @@
           "12月10日、デスクトップの通常更新でiMacの専用パッケージを保留する設定と、Omarchy 4.6.1の確認結果を追記。",
           "12月12日、Ladybirdで前の画面が戻る現象と修正、別途起きたRadeonの停止、アプリ一覧のVRAM比較、ResourcesとCodexの更新を追記。",
           "12月13日、12日夜のアプリ一覧の省メモリー化と、タブ移動時のGPU停止、対策後の35往復を追記。",
-          "12月16日、Ladybird 2026.50.2への移植、Omarchy 4.6.1への更新と、通信が切れるまでの再生記録を追記。"
+          "12月16日、Ladybird 2026.50.2への移植、Omarchy 4.6.1への更新と、通信が切れるまでの再生記録を追記。",
+          "12月17日、Ladybirdの起動が止まったときの調査と、初期化順の変更後に窓が開いた一例を追記。"
         ]
       ],
       [
@@ -768,6 +770,16 @@
           "もう一度、同じ操作からやり直した。今度は動画が一周しても計測が続いた。通信が切れるまでの全画面の記録は7分42秒。200回の確認すべてで無音の1080p、H.264。ブラウザーのカウンターは13,836フレーム進み、平均29.97 fps、追加のコマ落ちは0。Radeonの動画復号回路（UVD）への要求も各測定区間で続き、ビデオメモリーの使用量は最大約214 MiBだった。",
           "10分の予定だったので、完走とは書けない。短いちらつきも、数字だけでは判断できない。でも、僕もちょっと使ってみた。なかなか良い感じだ。"
         ]
+      ],
+      [
+        "ladybird-gio-startup",
+        "設定を読む処理と、アプリの情報を調べる処理が出会うところ",
+        [
+          "昨日はYouTubeを全画面で見られたのに、今朝はLadybirdを起動しても窓が一つも出ない。Codexに調べてもらうと、ブラウザー本体もGPU用のプロセスもすでに動いていた。利用可能なメモリーは約2.1 GiB。調べた範囲では、メモリー不足による強制終了もGPUのリセットも記録されていなかった。",
+          "止まっている間に二度、各処理がどこで待っているかを調べた。メインの処理はデスクトップの設定を読もうとして、ファイルを扱うGIOというライブラリの初期化が終わるのを待っていた。別の処理はアプリの情報を調べる途中で、同じ初期化の中でロックを待っていた。起動時にこの二つが互いに待ち続けた可能性がある。ちょうどAntigravityも使っていたので気になったが、関係は分からない。",
+          "通常の終了操作に応答しなかったため、止まっていたLadybirdだけを強制終了した。今回はランチャーから小さな補助ライブラリを読み込み、二つの処理が並行して動き出す前にGIOのファイル機能を初期化するようにした。対象はこのiMac用のLadybird 2026.50.2本体だけだ。",
+          "いつものプロファイルで空白のページを開くと、今度は窓が出た。ページを描くプロセスも起動し、GPU用のプロセスがRadeonの描画デバイスを開いていることも確認できた。確認できたのはこの一回。何度起動しても再発しないかは、まだ分からない。"
+        ]
       ]
     ],
     "footer": "非公式の実機記録。試した結果を追記していく。",
@@ -954,6 +966,13 @@
         ]
       ],
       [
+        "2026-12-17",
+        "12月17日 · Ladybirdは動いているのに窓が開かない",
+        [
+          "ladybird-gio-startup"
+        ]
+      ],
+      [
         "record",
         "パッチ・資料・追記履歴",
         [
@@ -974,7 +993,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED WED, DEC 16, 2026",
+    "date": "HARDWARE REPORT · UPDATED THU, DEC 17, 2026",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -1016,7 +1035,8 @@
       "RC3 fullscreen transition stalls, the root cause of freezes and the contribution of individual patches",
       "Booting through the manual unlock and recovery snapshot entries, and prolonged visual inspection of the built-in panel",
       "What first stopped the Radeon graphics queue, and whether the desktop stays responsive when a long video, a local build and the app grid overlap",
-      "A full ten-minute run on 4.6.1 and whether brief flicker returns in everyday use"
+      "A full ten-minute run on 4.6.1 and whether brief flicker returns in everyday use",
+      "Whether Ladybird 2026.50.2 opens reliably on repeated launches after initializing GIO earlier"
     ],
     "sections": [
       [
@@ -1517,7 +1537,8 @@
           "December 10. Recorded the package holds for regular desktop updates and reviewed the changes in Omarchy 4.6.1.",
           "December 12. Documented the Ladybird redraw fix, a subsequent Radeon hang, app grid memory tests, and updates to Resources and Codex.",
           "December 13. Added the December 12 evening grid changes, GPU stalls during tab switches and 35 round trips after the changes.",
-          "December 16. Added the Ladybird 2026.50.2 port, the Omarchy 4.6.1 upgrade and playback data up to the network interruption."
+          "December 16. Added the Ladybird 2026.50.2 port, the Omarchy 4.6.1 upgrade and playback data up to the network interruption.",
+          "December 17. Added the Ladybird startup investigation and one successful launch after changing the initialization order."
         ]
       ],
       [
@@ -1734,6 +1755,16 @@
           "We repeated the sequence. This time the test followed the video through the loop. We recorded 7 minutes 42 seconds in fullscreen before the connection dropped. All 200 samples showed muted 1080p H.264. The browser counted 13,836 frames at an average of 29.97 fps with no additional drops. The Radeon video decoder (UVD) received work in every sampling interval. VRAM use peaked at about 214 MiB.",
           "We had planned ten minutes, so this was a partial run. Counters alone cannot rule out brief flicker. I spent a little time using the machine myself, though, and it felt pretty good."
         ]
+      ],
+      [
+        "ladybird-gio-startup",
+        "Where settings and application lookup met",
+        [
+          "Yesterday I watched YouTube in fullscreen. This morning I couldn’t even open a Ladybird window. Codex found the browser and its GPU process already running. About 2.1 GiB of memory was available, and the kernel logs we checked showed no out-of-memory kill or GPU reset.",
+          "We checked twice to see where the threads were waiting. The main thread was reading desktop settings and waiting for GIO to finish initializing its file system interface. A worker looking up application information was waiting for a lock inside the same initialization routine. The two threads may have been waiting on each other. I had also been using Antigravity around that time, but we couldn’t establish a connection.",
+          "Ladybird didn’t respond to a normal termination request, so we forcibly stopped just the stalled browser. We changed the launcher to load a small helper that initializes the GIO file system interface before those two tasks run in parallel. The change applies only to the main process of our Ladybird 2026.50.2 build on this iMac.",
+          "A blank page opened in a window with my usual profile. The renderer started, and we confirmed that the GPU process had opened the Radeon render device. That’s one successful launch. We still need to see whether the problem returns."
+        ]
       ]
     ],
     "footer": "Unofficial field notes. More test results will be added as they are verified.",
@@ -1917,6 +1948,13 @@
         [
           "imac-461",
           "ladybird-502-playback"
+        ]
+      ],
+      [
+        "2026-12-17",
+        "December 17 · Ladybird was running, but no window appeared",
+        [
+          "ladybird-gio-startup"
         ]
       ],
       [
