@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年12月17日（木）更新",
+    "date": "実機記録 · 2026年12月18日（金）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -553,7 +553,8 @@
           "12月12日、Ladybirdで前の画面が戻る現象と修正、別途起きたRadeonの停止、アプリ一覧のVRAM比較、ResourcesとCodexの更新を追記。",
           "12月13日、12日夜のアプリ一覧の省メモリー化と、タブ移動時のGPU停止、対策後の35往復を追記。",
           "12月16日、Ladybird 2026.50.2への移植、Omarchy 4.6.1への更新と、通信が切れるまでの再生記録を追記。",
-          "12月17日、Ladybirdの起動が止まったときの調査と、初期化順の変更後に窓が開いた一例を追記。"
+          "12月17日、Ladybirdの起動が止まったときの調査と、初期化順の変更後に窓が開いた一例を追記。",
+          "12月18日、17日夜のCore 2 Duo向けのビルド比較と、アプリ一覧の再検索を減らした結果を追記。"
         ]
       ],
       [
@@ -780,6 +781,25 @@
           "通常の終了操作に応答しなかったため、止まっていたLadybirdだけを強制終了した。今回はランチャーから小さな補助ライブラリを読み込み、二つの処理が並行して動き出す前にGIOのファイル機能を初期化するようにした。対象はこのiMac用のLadybird 2026.50.2本体だけだ。",
           "いつものプロファイルで空白のページを開くと、今度は窓が出た。ページを描くプロセスも起動し、GPU用のプロセスがRadeonの描画デバイスを開いていることも確認できた。確認できたのはこの一回。何度起動しても再発しないかは、まだ分からない。"
         ]
+      ],
+      [
+        "core2-desktop",
+        "Core 2 Duo向けにコンパイルし直すと、軽くなるか",
+        [
+          "夜はデスクトップの方を試した。このiMacはCore 2 Duo E7600、メモリーは4 GB。窓を管理するHyprlandと、バーやアプリ一覧を表示するQuickShellを、このCPUに合わせて作り直したらどうだろう。Codexに頼んでMac miniの仮想マシンで両方をビルドし、実際に動かすのは2009年のiMacにした。",
+          "Omarchy 4.6.1でGPU描画を有効にしたまま、現行版と専用版でそれぞれ3回ログインし、毎回アプリ一覧を9回開閉した。共有部分を按分したメモリー使用量（PSS）は、両ソフトの合計で待機時に296.5 MiBから295.5 MiB、一覧を開いている間は307.2 MiBから306.9 MiB。2回目以降、一覧の表示レイヤーが現れるまでは68.1ミリ秒から68.5ミリ秒だった。いずれも中央値だ。",
+          "初回だけは専用版が速く見えたが、現行版でも次のログインでは同じくらい速かった。これなら更新のたびに専用版を作る理由は薄い。両方とも今のバイナリーを使い続けることにした。"
+        ]
+      ],
+      [
+        "quickshell-app-grid",
+        "アプリ一覧は、開いた後に何をしていたのか",
+        [
+          "ところが、一覧が出るまでの約68ミリ秒を測っているだけでは、見落としていた仕事があった。QuickShellで動くOmarchyのアプリ一覧のソースを読むと、開いてから0.8秒後にアイコンを探し直し、アプリのバージョンも調べ直していた。閉じてすぐ開けば、また同じことをする。",
+          "そこで、いったん調べたら30秒以内に開き直しても追加の検索を繰り返さないようにした。アプリ一覧に変更の通知が来たら、この待ち時間を解除する。閉じて6秒後に一覧の部品を解放する案も試したが、節約できたのは約1 MiB。次に開くときに約68ミリ秒から約79ミリ秒に延びたので、部品は残した。",
+          "今度は検索をする子プロセスまで含めて、同じiMacで修正前後を各3回測った。初回を除く8往復、約21秒間にHyprland、QuickShellとQuickShellの子プロセスが使ったCPU時間の合計は、中央値で3.95秒から0.65秒に減った。約84％減だ。このうち子プロセスだけで3.17秒かかっていたのが、短い間隔での開閉中は計測上0秒になった。30秒を過ぎて開くと再び検索が走った。",
+          "一覧が出るまでは68.0ミリ秒から68.2ミリ秒。表示中の合計PSSは306.4 MiBから304.6 MiB、GPU全体のビデオメモリー使用量は137.7 MiBから138.8 MiBだった。開く速さはほぼ同じでも、開いた後にCPUがほかの仕事に使える時間は増えた。今回、普段の環境に入れたのは、この再検索を減らす小さな修正だけだ。数値は試験用アカウントで測ったもの。普段の環境では同じ修正が入ったことまで確認した。"
+        ]
       ]
     ],
     "footer": "非公式の実機記録。試した結果を追記していく。",
@@ -967,9 +987,11 @@
       ],
       [
         "2026-12-17",
-        "12月17日 · Ladybirdは動いているのに窓が開かない",
+        "12月17日 · Ladybirdの起動と、アプリ一覧を開くたびの負荷",
         [
-          "ladybird-gio-startup"
+          "ladybird-gio-startup",
+          "core2-desktop",
+          "quickshell-app-grid"
         ]
       ],
       [
@@ -993,7 +1015,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED THU, DEC 17, 2026",
+    "date": "HARDWARE REPORT · UPDATED FRI, DEC 18, 2026",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -1538,7 +1560,8 @@
           "December 12. Documented the Ladybird redraw fix, a subsequent Radeon hang, app grid memory tests, and updates to Resources and Codex.",
           "December 13. Added the December 12 evening grid changes, GPU stalls during tab switches and 35 round trips after the changes.",
           "December 16. Added the Ladybird 2026.50.2 port, the Omarchy 4.6.1 upgrade and playback data up to the network interruption.",
-          "December 17. Added the Ladybird startup investigation and one successful launch after changing the initialization order."
+          "December 17. Added the Ladybird startup investigation and one successful launch after changing the initialization order.",
+          "December 18. Added the December 17 evening Core 2 Duo build comparison and the results of reducing repeated app grid scans."
         ]
       ],
       [
@@ -1765,6 +1788,25 @@
           "Ladybird didn’t respond to a normal termination request, so we forcibly stopped just the stalled browser. We changed the launcher to load a small helper that initializes the GIO file system interface before those two tasks run in parallel. The change applies only to the main process of our Ladybird 2026.50.2 build on this iMac.",
           "A blank page opened in a window with my usual profile. The renderer started, and we confirmed that the GPU process had opened the Radeon render device. That’s one successful launch. We still need to see whether the problem returns."
         ]
+      ],
+      [
+        "core2-desktop",
+        "Does building for the Core 2 Duo help?",
+        [
+          "In the evening I turned to the desktop. This iMac has a Core 2 Duo E7600 and 4 GB of RAM. Could a build tuned for that CPU make Hyprland, the window manager, and QuickShell, which runs the bar and app grid, lighter? I asked Codex to build both in a VM on the Mac mini. We ran the tests on the 2009 iMac.",
+          "With GPU rendering enabled on Omarchy 4.6.1, we logged in three times per build and opened and closed the app grid nine times per session. Combined proportional set size (PSS), which apportions shared memory, went from 296.5 to 295.5 MiB at idle and from 307.2 to 306.9 MiB with the grid open. After the first opening, the time until Hyprland registered the grid layer went from 68.1 to 68.5 ms. These are medians.",
+          "The first opening looked faster on the tuned build, but the installed build was just as quick on the next login. I kept both installed binaries. The results gave me little reason to rebuild them after every update."
+        ]
+      ],
+      [
+        "quickshell-app-grid",
+        "What happens after the app grid opens?",
+        [
+          "Timing the first 68 milliseconds missed something. In the source for Omarchy’s app grid, which runs in QuickShell, I found a timer. It waited 0.8 seconds after opening the grid, then scanned for icons and looked up application versions. Close the grid and open it again, and it did the work all over again.",
+          "We allowed the grid to reuse those results for 30 seconds. A notification that the app list has changed cancels the cooldown. We also tried releasing the grid components six seconds after closing it. That saved about 1 MiB but increased reopening time from about 68 to 79 ms, so we kept the components.",
+          "This time we included the child processes doing the scans. Across three sessions per version on the same iMac, median CPU time for Hyprland, QuickShell and QuickShell’s children fell from 3.95 to 0.65 seconds over eight open-close cycles after the first, a span of about 21 seconds. That’s an 84% reduction for this workload. The children alone went from 3.17 seconds to zero at our measurement resolution during rapid repeats. Opening the grid after 30 seconds triggered another scan.",
+          "The grid layer appeared in 68.0 ms before the change and 68.2 ms afterwards. With the grid open, combined PSS went from 306.4 to 304.6 MiB and GPU-wide VRAM use from 137.7 to 138.8 MiB. The grid opened just as quickly, leaving more CPU time for other work afterwards. The small change to skip redundant scans was the only one I put on my everyday desktop. I measured these results in the test account and verified the installed file on my everyday desktop."
+        ]
       ]
     ],
     "footer": "Unofficial field notes. More test results will be added as they are verified.",
@@ -1952,9 +1994,11 @@
       ],
       [
         "2026-12-17",
-        "December 17 · Ladybird was running, but no window appeared",
+        "December 17 · Ladybird startup and the cost of opening the app grid",
         [
-          "ladybird-gio-startup"
+          "ladybird-gio-startup",
+          "core2-desktop",
+          "quickshell-app-grid"
         ]
       ],
       [
