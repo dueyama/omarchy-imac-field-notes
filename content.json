@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年12月18日（金）更新",
+    "date": "実機記録 · 2026年12月22日（火）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -554,7 +554,8 @@
           "12月13日、12日夜のアプリ一覧の省メモリー化と、タブ移動時のGPU停止、対策後の35往復を追記。",
           "12月16日、Ladybird 2026.50.2への移植、Omarchy 4.6.1への更新と、通信が切れるまでの再生記録を追記。",
           "12月17日、Ladybirdの起動が止まったときの調査と、初期化順の変更後に窓が開いた一例を追記。",
-          "12月18日、17日夜のCore 2 Duo向けのビルド比較と、アプリ一覧の再検索を減らした結果を追記。"
+          "12月18日、17日夜のCore 2 Duo向けのビルド比較と、アプリ一覧の再検索を減らした結果を追記。",
+          "12月22日、Ladybird 2026.51.2のパッチ整理と、ビルド環境と実機で異なった起動結果を追記。"
         ]
       ],
       [
@@ -800,6 +801,17 @@
           "今度は検索をする子プロセスまで含めて、同じiMacで修正前後を各3回測った。初回を除く8往復、約21秒間にHyprland、QuickShellとQuickShellの子プロセスが使ったCPU時間の合計は、中央値で3.95秒から0.65秒に減った。約84％減だ。このうち子プロセスだけで3.17秒かかっていたのが、短い間隔での開閉中は計測上0秒になった。30秒を過ぎて開くと再び検索が走った。",
           "一覧が出るまでは68.0ミリ秒から68.2ミリ秒。表示中の合計PSSは306.4 MiBから304.6 MiB、GPU全体のビデオメモリー使用量は137.7 MiBから138.8 MiBだった。開く速さはほぼ同じでも、開いた後にCPUがほかの仕事に使える時間は増えた。今回、普段の環境に入れたのは、この再検索を減らす小さな修正だけだ。数値は試験用アカウントで測ったもの。普段の環境では同じ修正が入ったことまで確認した。"
         ]
+      ],
+      [
+        "ladybird-512-port",
+        "新版に任せた描画処理と、iMacに残した工夫",
+        [
+          "Ladybirdが更新されるたびに、以前の修正を全部当て直すのはつらい。今回はCodexと一緒に、2026.50.2で手を入れた箇所を2026.51.2のソースと見比べ、どこまで標準の処理に任せられるかを調べた。",
+          "ページを小さな区画に分けて描き、描いた部分を再利用する処理は新版に任せた。YouTubeの発光効果や右側の関連動画欄を変える独自のCSSも、いったん外してみた。一方、Core 2 Duo向けのビルド設定、Radeonでページを描く処理、動画をUVDで復号して画面に渡す処理は残した。変更対象は56ファイルから42ファイルに減った。",
+          "最初のビルドでは、梱包前の検査で旧版のバージョン番号が設定に残っているとわかった。直してビルドし直すと、今度はLinux用Rosettaを使ったビルド環境で、通常の起動経路からバージョンを尋ねると終了コード127で止まった。画面を使わないヘッドレス経路では番号が出る。",
+          "そこで、同じ配布ファイルをiMacに一時展開して、空のプロファイルで試した。実機ではどちらの経路でも2026.51.2と表示された。終了時の通信警告は旧版でも出た。環境によって結果が分かれた原因はまだわからない。",
+          "ここまでに確認したのは、画面に窓を出さずにバージョンを取得できるところまで。普段使う版は2026.50.2のままにした。次はYouTubeを再生しながら窓を少しずつ変え、動画と右側の欄がちらつかないか、タブを戻したときにもGPUで再生が続くかを見たい。"
+        ]
       ]
     ],
     "footer": "非公式の実機記録。試した結果を追記していく。",
@@ -995,6 +1007,13 @@
         ]
       ],
       [
+        "2026-12-22",
+        "12月22日 · Ladybirdを更新するたびに、パッチを減らせるか",
+        [
+          "ladybird-512-port"
+        ]
+      ],
+      [
         "record",
         "パッチ・資料・追記履歴",
         [
@@ -1015,7 +1034,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED FRI, DEC 18, 2026",
+    "date": "HARDWARE REPORT · UPDATED TUE, DEC 22, 2026",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -1561,7 +1580,8 @@
           "December 13. Added the December 12 evening grid changes, GPU stalls during tab switches and 35 round trips after the changes.",
           "December 16. Added the Ladybird 2026.50.2 port, the Omarchy 4.6.1 upgrade and playback data up to the network interruption.",
           "December 17. Added the Ladybird startup investigation and one successful launch after changing the initialization order.",
-          "December 18. Added the December 17 evening Core 2 Duo build comparison and the results of reducing repeated app grid scans."
+          "December 18. Added the December 17 evening Core 2 Duo build comparison and the results of reducing repeated app grid scans.",
+          "December 22. Recorded the smaller Ladybird 2026.51.2 patch set and the different startup results in the build VM and on the iMac."
         ]
       ],
       [
@@ -1807,6 +1827,17 @@
           "This time we included the child processes doing the scans. Across three sessions per version on the same iMac, median CPU time for Hyprland, QuickShell and QuickShell’s children fell from 3.95 to 0.65 seconds over eight open-close cycles after the first, a span of about 21 seconds. That’s an 84% reduction for this workload. The children alone went from 3.17 seconds to zero at our measurement resolution during rapid repeats. Opening the grid after 30 seconds triggered another scan.",
           "The grid layer appeared in 68.0 ms before the change and 68.2 ms afterwards. With the grid open, combined PSS went from 306.4 to 304.6 MiB and GPU-wide VRAM use from 137.7 to 138.8 MiB. The grid opened just as quickly, leaving more CPU time for other work afterwards. The small change to skip redundant scans was the only one I put on my everyday desktop. I measured these results in the test account and verified the installed file on my everyday desktop."
         ]
+      ],
+      [
+        "ladybird-512-port",
+        "What the new renderer handles and what the iMac still needs",
+        [
+          "Every local change adds work the next time Ladybird ships. This time Codex and I compared our changes for 2026.50.2 with the source for 2026.51.2 to see which jobs we could hand back to the browser.",
+          "We left it to the new renderer to divide a page into tiles and reuse what it had already drawn. We also dropped our CSS overrides for the glow around YouTube videos and the column of related videos. We kept the Core 2 Duo build settings, OpenGL page rendering on the Radeon and the path that takes decoded frames from UVD to the screen. The patch set now touches 42 files, down from 56.",
+          "A check before packaging caught the old version number in our build preset. After we fixed it and rebuilt, asking the browser for its version through the regular startup path returned exit code 127 in the build VM running Rosetta for Linux. The headless path printed the version.",
+          "We unpacked the same archive in a temporary directory on the iMac and used an empty profile. Both paths printed 2026.51.2. The old build produced the same communication warning on exit. We still do not know why the two environments behaved differently.",
+          "These checks ran offscreen. We left 2026.50.2 in daily use. The next test is to play YouTube, resize the window in small steps and watch both the video and the sidebar for flicker. We also need to check that GPU playback continues when we switch back to the tab."
+        ]
       ]
     ],
     "footer": "Unofficial field notes. More test results will be added as they are verified.",
@@ -1999,6 +2030,13 @@
           "ladybird-gio-startup",
           "core2-desktop",
           "quickshell-app-grid"
+        ]
+      ],
+      [
+        "2026-12-22",
+        "December 22 · Can we carry fewer patches with each Ladybird update?",
+        [
+          "ladybird-512-port"
         ]
       ],
       [
