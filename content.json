@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年12月22日（火）更新",
+    "date": "実機記録 · 2026年12月23日（水）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -38,7 +38,8 @@
       "4.6.0用の改修インストーラーで入れ直し、内蔵画面の正常表示、自動解除後のSSH再接続、ResourcesのGPU使用率を確認",
       "2009年のiMacで、Radeon UVDを使ってYouTubeの1080pを30分再生しながら、別窓で閲覧とファイル作業",
       "Ladybird 2026.50.0の修正後、再起動してYouTubeの1080p全画面を約10分10秒再生。定常区間の追加コマ落ち0",
-      "4.6.1に更新後、Ladybird 2026.50.2でYouTubeを1080p全画面再生。約7分42秒の記録で29.97 fps、追加コマ落ち0"
+      "4.6.1に更新後、Ladybird 2026.50.2でYouTubeを1080p全画面再生。約7分42秒の記録で29.97 fps、追加コマ落ち0",
+      "Omarchy 4.6.2と修正版Ladybird 2026.51.2で、1080pのYouTubeと別タブを計28往復。GPU停止・リセットともに0回"
     ],
     "pending": [
       "最終インストール後のHigh Sierra起動",
@@ -51,7 +52,8 @@
       "手動解除項目と復旧スナップショットからの起動、長時間の内蔵パネル目視",
       "Radeonの描画が最初に止まった原因と、長時間の視聴にビルドやアプリ一覧の表示が重なったときの安定性",
       "4.6.1での全画面10分間の完走と、普段の操作でのちらつきの再発有無",
-      "Ladybird 2026.50.2でGIOの初期化を早めた後、繰り返し起動しても窓が開くか"
+      "Ladybird 2026.50.2でGIOの初期化を早めた後、繰り返し起動しても窓が開くか",
+      "タブ復帰時にRadeonの描画を止めた具体的な命令と、修正版を普段の環境で長時間使ったときの安定性"
     ],
     "sections": [
       [
@@ -555,7 +557,8 @@
           "12月16日、Ladybird 2026.50.2への移植、Omarchy 4.6.1への更新と、通信が切れるまでの再生記録を追記。",
           "12月17日、Ladybirdの起動が止まったときの調査と、初期化順の変更後に窓が開いた一例を追記。",
           "12月18日、17日夜のCore 2 Duo向けのビルド比較と、アプリ一覧の再検索を減らした結果を追記。",
-          "12月22日、Ladybird 2026.51.2のパッチ整理と、ビルド環境と実機で異なった起動結果を追記。"
+          "12月22日、Ladybird 2026.51.2のパッチ整理と、ビルド環境と実機で異なった起動結果を追記。",
+          "12月23日、Omarchy 4.6.2への更新、タブ復帰でGPUが止まったときの記録、Ladybird 2026.51.2に切り替えた判断を追記。"
         ]
       ],
       [
@@ -812,6 +815,43 @@
           "そこで、同じ配布ファイルをiMacに一時展開して、空のプロファイルで試した。実機ではどちらの経路でも2026.51.2と表示された。終了時の通信警告は旧版でも出た。環境によって結果が分かれた原因はまだわからない。",
           "ここまでに確認したのは、画面に窓を出さずにバージョンを取得できるところまで。普段使う版は2026.50.2のままにした。次はYouTubeを再生しながら窓を少しずつ変え、動画と右側の欄がちらつかないか、タブを戻したときにもGPUで再生が続くかを見たい。"
         ]
+      ],
+      [
+        "omarchy-462-tabs",
+        "全画面では約99秒、タブを戻すと3回目で停止",
+        [
+          "昨日ビルドしたLadybird 2026.51.2で、<a href=\"https://www.youtube.com/watch?v=ul5E_hOV2ao\">NASAの「Earthrise」</a>を見ながら別のページを開き、動画に戻る。これだけで、4回目に画面が固まった。",
+          "ちょうどOmarchy 4.6.2が出たので、カーネル7.3.10-5-omarchyに合わせてこのiMac用のRadeonドライバーをビルドし直し、更新した。再起動後に新しいドライバーが読み込まれたことも確認した。ところが今度は3回目のタブ復帰で停止。別の試験で同じ動画を1080p全画面で約99秒流すと、再生中の追加コマ落ちは0枚で、窓に戻しても動いた。",
+          "そこでCodexに、普段使っていた2026.50.2でも同じ操作を試してもらった。試験用のデスクトップでResources、ファイルマネージャー、端末も開き、音を消して、ページ描画も動画の復号もGPUに任せた。別のタブに17秒いる回も入れた。旧版はブラウザを4回起動し、計24往復すべてで動画の絵が動いた。"
+        ]
+      ],
+      [
+        "radeon-desktop-freeze",
+        "画面が固まったとき、OSも落ちたのか",
+        [
+          "今のOSなら、アプリごとにメモリーを保護してくれるはずだ。どうしてブラウザのタブを変えただけで、デスクトップまで動かなくなるのだろう。",
+          "手がかりは、もう一台のMacに送り続けたGPUの作業記録にあった。ある回では、Ladybirdが描画を依頼した番号22630までは完了した。次の22631から完了の知らせが途切れ、動画の復号側も描画側の合図を待っていた。最初に時間切れを報告したのは復号側だった。エラーが出た順に原因を探すと、ここで復号器を疑ってしまう。",
+          "アプリ同士のメモリーを分けても、画面を描くRadeonはブラウザとデスクトップで共有している。そこで処理が止まると、両方の画面更新が待たされる。この回は画面が固まった後もLinuxが動き、<a href=\"https://docs.kernel.org/gpu/drm-uapi.html#device-reset\">GPUのリセット</a>を2回行っていた。別の回は遠隔接続も切れて本体が再起動した。ログが途切れた先でOSに何が起きたかはわからない。"
+        ]
+      ],
+      [
+        "ladybird-512-textures",
+        "昨日減らしたパッチを戻せば直るのか",
+        [
+          "旧版で使っていた直接描画、YouTubeの発光効果と関連動画欄の調整、窓を広げるときに先に確保する余白の制限を新版に戻した。最初の6往復は成功。ブラウザを開き直すと、また6回目で止まった。",
+          "次に変えたのは、GPUが画像をメモリーにどう並べるか。以前の実験で、画像を一列ずつ置くように指定していた。起動スクリプトで設定を変えても、Ladybirdの描画処理が初期化時に上書きする。そこで、Ladybird側で<code>LADYBIRD_TEST_R600_LINEAR_COLOR_TEXTURES</code>を1から0に変え、画像ごとの配置をMesaに任せた。OpenGLでのページ描画とRadeonの動画復号機能（UVD）はそのままだ。",
+          "この設定なら、昨日の4パッチ版でも6往復できた。パッチを減らしたことだけでは、停止を説明できない。画像の並べ方を固定していたことが今のところ一番の手がかりだ。どのGPU命令で止まったかまでは絞れていない。",
+          "それでも3つの修正を戻した7パッチ版を選んだ。同じ起動中に、動画へ戻った直後の6回分を比べると、GPUが使うメインメモリー（GTT）の中央値は4パッチ版の203.1 MiBに対して7パッチ版は133.7 MiB。専用のビデオメモリー（VRAM）は逆に226.0 MiBから236.6 MiBへ増えた。どちらもデスクトップ全体の値だ。4 GBのこのiMacでは、GPUが使うメインメモリーが約69 MiB少なかったことが大きい。"
+        ]
+      ],
+      [
+        "ladybird-512-switch",
+        "再起動を挟んで28往復。普段の起動先を切り替えた",
+        [
+          "修正版では窓の大きさを少しずつ5回変え、そのつど16枚、計80枚の画面を調べた。動画は動き続け、左上や右の関連欄、動画の下で、以前の画面と交互に入れ替わる現象は採取した範囲では見つからなかった。",
+          "1080p全画面に入るときに7枚落ちた。その後の約99秒は追加のコマ落ちが0枚。安定した約94秒間で、ブラウザのカウンターは毎秒29.97枚進み、画面を合成する処理が動画フレームを通知したのは毎秒27.94回だった。液晶に実際に何枚出たかは、どちらの値からも断言できない。",
+          "タブの試験は6往復を2回。本体を再起動して10往復。再起動後の試験では、最初の復帰時点でコマ落ちが14枚。残りの9往復でこの数字は増えなかった。ここでプロファイルをバックアップし、旧版を残してアプリ一覧のLadybirdを2026.51.2に切り替えた。その起動先からさらに6往復。<strong>計28往復すべてで動画の更新を確認し、GPU停止もリセットも0回だった。</strong> 今回は試験用アカウントでの結果。普段のアカウントで長く使ったときの様子は、これから見ていく。"
+        ]
       ]
     ],
     "footer": "非公式の実機記録。試した結果を追記していく。",
@@ -1014,6 +1054,16 @@
         ]
       ],
       [
+        "2026-12-23",
+        "12月23日 · Omarchy 4.6.2へ。YouTubeに戻ると画面が固まる",
+        [
+          "omarchy-462-tabs",
+          "radeon-desktop-freeze",
+          "ladybird-512-textures",
+          "ladybird-512-switch"
+        ]
+      ],
+      [
         "record",
         "パッチ・資料・追記履歴",
         [
@@ -1034,7 +1084,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED TUE, DEC 22, 2026",
+    "date": "HARDWARE REPORT · UPDATED WED, DEC 23, 2026",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -1064,7 +1114,8 @@
       "Clean-installed 4.6.0 with the iMac installer, verified the built-in display, SSH after automatic disk unlock, and GPU utilization in Resources",
       "On the 2009 iMac, Radeon UVD decoded 30 minutes of 1080p YouTube while I browsed in another window and worked with files",
       "After a reboot, the revised Ladybird 2026.50.0 played 1080p YouTube fullscreen for 10 minutes 10 seconds with no additional drops during steady playback",
-      "On 4.6.1, Ladybird 2026.50.2 averaged 29.97 fps over 7 minutes 42 seconds of fullscreen 1080p YouTube playback with no additional drops"
+      "On 4.6.1, Ladybird 2026.50.2 averaged 29.97 fps over 7 minutes 42 seconds of fullscreen 1080p YouTube playback with no additional drops",
+      "On Omarchy 4.6.2, the revised Ladybird 2026.51.2 returned to 1080p YouTube 28 times with no GPU hangs or resets"
     ],
     "pending": [
       "High Sierra boot after final install",
@@ -1077,7 +1128,8 @@
       "Booting through the manual unlock and recovery snapshot entries, and prolonged visual inspection of the built-in panel",
       "What first stopped the Radeon graphics queue, and whether the desktop stays responsive when a long video, a local build and the app grid overlap",
       "A full ten-minute run on 4.6.1 and whether brief flicker returns in everyday use",
-      "Whether Ladybird 2026.50.2 opens reliably on repeated launches after initializing GIO earlier"
+      "Whether Ladybird 2026.50.2 opens reliably on repeated launches after initializing GIO earlier",
+      "The exact GPU instruction behind the stall and how the revised build holds up over long sessions in my own account"
     ],
     "sections": [
       [
@@ -1581,7 +1633,8 @@
           "December 16. Added the Ladybird 2026.50.2 port, the Omarchy 4.6.1 upgrade and playback data up to the network interruption.",
           "December 17. Added the Ladybird startup investigation and one successful launch after changing the initialization order.",
           "December 18. Added the December 17 evening Core 2 Duo build comparison and the results of reducing repeated app grid scans.",
-          "December 22. Recorded the smaller Ladybird 2026.51.2 patch set and the different startup results in the build VM and on the iMac."
+          "December 22. Recorded the smaller Ladybird 2026.51.2 patch set and the different startup results in the build VM and on the iMac.",
+          "December 23. Added the Omarchy 4.6.2 upgrade, the GPU trace from a tab switch and the decision to move to Ladybird 2026.51.2."
         ]
       ],
       [
@@ -1838,6 +1891,43 @@
           "We unpacked the same archive in a temporary directory on the iMac and used an empty profile. Both paths printed 2026.51.2. The old build produced the same communication warning on exit. We still do not know why the two environments behaved differently.",
           "These checks ran offscreen. We left 2026.50.2 in daily use. The next test is to play YouTube, resize the window in small steps and watch both the video and the sidebar for flicker. We also need to check that GPU playback continues when we switch back to the tab."
         ]
+      ],
+      [
+        "omarchy-462-tabs",
+        "A 99-second fullscreen run worked. Three tab switches froze the desktop.",
+        [
+          "I played <a href=\"https://www.youtube.com/watch?v=ul5E_hOV2ao\">NASA’s Earthrise</a> in the Ladybird 2026.51.2 build from yesterday, switched to another page and came back. On the fourth return, the screen froze.",
+          "Omarchy 4.6.2 had just arrived. I rebuilt the iMac’s Radeon driver for kernel 7.3.10-5-omarchy, upgraded and checked that the new driver had loaded after reboot. This time the screen froze on the third return. In a separate run, the same video played in fullscreen at 1080p for about 99 seconds with no additional dropped frames. Switching back to a window worked too.",
+          "I asked Codex to repeat the same tab switches in 2026.50.2, the version I had been using. On the test desktop we kept Resources, a file manager and a terminal open. Audio was muted and the GPU handled both page painting and video decoding. Some visits to the other tab lasted 17 seconds. Across four launches of the older browser, the picture moved on all 24 returns."
+        ]
+      ],
+      [
+        "radeon-desktop-freeze",
+        "Did the operating system go down too?",
+        [
+          "I thought modern operating systems protected each application’s memory. How could switching tabs in a browser freeze the entire desktop?",
+          "We had been streaming a record of GPU work to a second Mac. In one run, the graphics queue reported completion through number 22630. Starting at 22631, those reports stopped. The video decoder was waiting for a signal from the graphics queue. The decoder reported a timeout first, which would have made it an easy suspect if we had gone by the order of the error messages alone.",
+          "The browser and desktop have separate memory spaces, but they share the same Radeon. When work on that GPU stalls, both can be left waiting to draw. Linux was still running after the screen froze in this case. It <a href=\"https://docs.kernel.org/gpu/drm-uapi.html#device-reset\">reset the GPU</a> twice. On another occasion the remote connection dropped and the iMac rebooted. The log ended too early to tell what happened to the OS in that case."
+        ]
+      ],
+      [
+        "ladybird-512-textures",
+        "Would bringing back yesterday’s patches fix it?",
+        [
+          "We brought back three changes from the older build. One draws the page directly, another adjusts YouTube’s ambient glow and related videos, and the third limits how much extra space the browser reserves during a resize. Six round trips worked. We relaunched the browser and it froze on the sixth return.",
+          "Next we looked at how the GPU lays out images in memory. An earlier experiment had forced a linear, row-by-row layout. Changing a setting in the launcher had no effect because the browser overwrote it while initializing the graphics backend. We changed <code>LADYBIRD_TEST_R600_LINEAR_COLOR_TEXTURES</code> from 1 to 0 so Mesa could choose the layout for each image. OpenGL page painting and Radeon UVD video decoding stayed on.",
+          "With that setting, even yesterday’s four-patch build made six round trips. Removing the patches alone could not explain the hangs. Forcing the image layout is our strongest lead so far. We still have not identified the exact GPU instruction that stalled.",
+          "I chose the seven-patch build after comparing the first six returns on the same boot. Median system memory used by the GPU through the GTT was 203.1 MiB with four patches and 133.7 MiB with seven. Dedicated video memory went the other way, from 226.0 to 236.6 MiB. Those figures cover the whole desktop. On an iMac with 4 GB of RAM, the roughly 69 MiB difference in system memory mattered to me."
+        ]
+      ],
+      [
+        "ladybird-512-switch",
+        "28 round trips, including six through the app menu launcher",
+        [
+          "We made five small changes to the window size and sampled the screen 16 times at each size. In those 80 samples the video kept moving. We found no alternation between older and newer images in the header, the related videos on the right or the area below the player.",
+          "The browser dropped seven frames entering fullscreen at 1080p and reported no further drops over the next 99 seconds. Over a steady 94-second stretch, its counter advanced by 29.97 frames per second. The compositor published 27.94 video frame notifications per second. Neither figure tells us exactly how many frames reached the panel.",
+          "We made two sets of six round trips between tabs, rebooted the iMac and made ten more. After the reboot, the dropped-frame counter read 14 on the first return and stayed there for the next nine. I backed up my profile, kept the old version and switched the Ladybird entry in the app menu to 2026.51.2. Six more round trips went through that launcher. <strong>The picture updated on all 28 returns, with no GPU hangs or resets.</strong> These were tests in a dedicated account. Long sessions in my own account are still ahead."
+        ]
       ]
     ],
     "footer": "Unofficial field notes. More test results will be added as they are verified.",
@@ -2037,6 +2127,16 @@
         "December 22 · Can we carry fewer patches with each Ladybird update?",
         [
           "ladybird-512-port"
+        ]
+      ],
+      [
+        "2026-12-23",
+        "December 23 · Omarchy 4.6.2 and a freeze when switching back to YouTube",
+        [
+          "omarchy-462-tabs",
+          "radeon-desktop-freeze",
+          "ladybird-512-textures",
+          "ladybird-512-switch"
         ]
       ],
       [
