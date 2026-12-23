@@ -53,7 +53,8 @@
       "Radeonの描画が最初に止まった原因と、長時間の視聴にビルドやアプリ一覧の表示が重なったときの安定性",
       "4.6.1での全画面10分間の完走と、普段の操作でのちらつきの再発有無",
       "Ladybird 2026.50.2でGIOの初期化を早めた後、繰り返し起動しても窓が開くか",
-      "タブ復帰時にRadeonの描画を止めた具体的な命令と、修正版を普段の環境で長時間使ったときの安定性"
+      "タブ復帰時にRadeonの描画を止めた具体的な命令と、修正版を普段の環境で長時間使ったときの安定性",
+      "Media Viewerで動画だけがモザイク状に崩れる条件と、再生時にGPUで復号していたかどうか"
     ],
     "sections": [
       [
@@ -558,7 +559,7 @@
           "12月17日、Ladybirdの起動が止まったときの調査と、初期化順の変更後に窓が開いた一例を追記。",
           "12月18日、17日夜のCore 2 Duo向けのビルド比較と、アプリ一覧の再検索を減らした結果を追記。",
           "12月22日、Ladybird 2026.51.2のパッチ整理と、ビルド環境と実機で異なった起動結果を追記。",
-          "12月23日、Omarchy 4.6.2への更新、タブ復帰でGPUが止まったときの記録、Ladybird 2026.51.2に切り替えた判断を追記。"
+          "12月23日、Omarchy 4.6.2への更新、タブ復帰でGPUが止まったときの記録、Ladybird 2026.51.2に切り替えた判断を追記。夜にMedia Viewerで見た動画の乱れも記録した。"
         ]
       ],
       [
@@ -852,6 +853,15 @@
           "1080p全画面に入るときに7枚落ちた。その後の約99秒は追加のコマ落ちが0枚。安定した約94秒間で、ブラウザのカウンターは毎秒29.97枚進み、画面を合成する処理が動画フレームを通知したのは毎秒27.94回だった。液晶に実際に何枚出たかは、どちらの値からも断言できない。",
           "タブの試験は6往復を2回。本体を再起動して10往復。再起動後の試験では、最初の復帰時点でコマ落ちが14枚。残りの9往復でこの数字は増えなかった。ここでプロファイルをバックアップし、旧版を残してアプリ一覧のLadybirdを2026.51.2に切り替えた。その起動先からさらに6往復。<strong>計28往復すべてで動画の更新を確認し、GPU停止もリセットも0回だった。</strong> 今回は試験用アカウントでの結果。普段のアカウントで長く使ったときの様子は、これから見ていく。"
         ]
+      ],
+      [
+        "omaview-video",
+        "夜、Media Viewerで動画だけがモザイク状に崩れた",
+        [
+          "夜にOmarchyの「Media Viewer」で動画を見ていると、映像の部分だけがモザイク状に崩れた。昼間にLadybirdでタブを切り替えたときは、デスクトップごと固まった。今回は崩れる範囲が違う。",
+          "Codexにログを調べてもらった。Media Viewerの実体はomaview 0.1.2で、Qt MultimediaがFFmpegを使っていた。19時56分にはファイルを開けなかった記録があるが、20時05分の起動では同じエラーは出ていない。再生中の乱れとの関係は不明だ。確認した時間帯にRadeonが停止したり、リセットされたりした記録はなかった。",
+          "このiMacのLadybirdは起動時に専用の動画復号ドライバーを選ぶ。Media Viewerは確認時にはすでに終了していて、映像が崩れたときにGPUで復号していたかはわからなかった。次は同じ動画の同じ場面で崩れるか、再生中にどのデコーダーが動くかを確かめたい。"
+        ]
       ]
     ],
     "footer": "非公式の実機記録。試した結果を追記していく。",
@@ -1060,7 +1070,8 @@
           "omarchy-462-tabs",
           "radeon-desktop-freeze",
           "ladybird-512-textures",
-          "ladybird-512-switch"
+          "ladybird-512-switch",
+          "omaview-video"
         ]
       ],
       [
@@ -1129,7 +1140,8 @@
       "What first stopped the Radeon graphics queue, and whether the desktop stays responsive when a long video, a local build and the app grid overlap",
       "A full ten-minute run on 4.6.1 and whether brief flicker returns in everyday use",
       "Whether Ladybird 2026.50.2 opens reliably on repeated launches after initializing GIO earlier",
-      "The exact GPU instruction behind the stall and how the revised build holds up over long sessions in my own account"
+      "The exact GPU instruction behind the stall and how the revised build holds up over long sessions in my own account",
+      "When video breaks up into blocks in Media Viewer and whether GPU decoding was active"
     ],
     "sections": [
       [
@@ -1634,7 +1646,7 @@
           "December 17. Added the Ladybird startup investigation and one successful launch after changing the initialization order.",
           "December 18. Added the December 17 evening Core 2 Duo build comparison and the results of reducing repeated app grid scans.",
           "December 22. Recorded the smaller Ladybird 2026.51.2 patch set and the different startup results in the build VM and on the iMac.",
-          "December 23. Added the Omarchy 4.6.2 upgrade, the GPU trace from a tab switch and the decision to move to Ladybird 2026.51.2."
+          "December 23. Added the Omarchy 4.6.2 upgrade, the GPU trace from a tab switch and the decision to move to Ladybird 2026.51.2. That evening I also saw video break up in Media Viewer."
         ]
       ],
       [
@@ -1928,6 +1940,15 @@
           "The browser dropped seven frames entering fullscreen at 1080p and reported no further drops over the next 99 seconds. Over a steady 94-second stretch, its counter advanced by 29.97 frames per second. The compositor published 27.94 video frame notifications per second. Neither figure tells us exactly how many frames reached the panel.",
           "We made two sets of six round trips between tabs, rebooted the iMac and made ten more. After the reboot, the dropped-frame counter read 14 on the first return and stayed there for the next nine. I backed up my profile, kept the old version and switched the Ladybird entry in the app menu to 2026.51.2. Six more round trips went through that launcher. <strong>The picture updated on all 28 returns, with no GPU hangs or resets.</strong> These were tests in a dedicated account. Long sessions in my own account are still ahead."
         ]
+      ],
+      [
+        "omaview-video",
+        "That evening, only the video broke up in Media Viewer",
+        [
+          "I was watching a video in Omarchy’s Media Viewer when the picture broke up into blocks. The distortion stayed inside the video area. Earlier in the day, switching tabs in Ladybird had frozen the whole desktop.",
+          "I asked Codex to check the logs. Media Viewer is omaview 0.1.2, and Qt Multimedia had loaded FFmpeg. The app logged a failure to open a file at 7:56 p.m. That error didn’t recur when the app launched at 8:05 p.m. I couldn’t tell whether the error had anything to do with the breakup during playback. The kernel log showed no Radeon hang or reset during the period we checked.",
+          "On this iMac, the Ladybird launcher selects a dedicated video decoding driver. Media Viewer had already exited by the time we checked, so we couldn’t tell whether the GPU had decoded the video. Next I want to see whether the same scene breaks up on replay and check which decoder is active."
+        ]
       ]
     ],
     "footer": "Unofficial field notes. More test results will be added as they are verified.",
@@ -2136,7 +2157,8 @@
           "omarchy-462-tabs",
           "radeon-desktop-freeze",
           "ladybird-512-textures",
-          "ladybird-512-switch"
+          "ladybird-512-switch",
+          "omaview-video"
         ]
       ],
       [
