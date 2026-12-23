@@ -517,7 +517,9 @@
 <section id="omaview-video"><h3>夜、Media Viewerで動画だけがモザイク状に崩れた</h3>
 <p>夜にOmarchyの「Media Viewer」で動画を見ていると、映像の部分だけがモザイク状に崩れた。昼間にLadybirdでタブを切り替えたときは、デスクトップごと固まった。今回は崩れる範囲が違う。</p>
 <p>Codexにログを調べてもらった。Media Viewerの実体はomaview 0.1.2で、Qt MultimediaがFFmpegを使っていた。19時56分にはファイルを開けなかった記録があるが、20時05分の起動では同じエラーは出ていない。再生中の乱れとの関係は不明だ。確認した時間帯にRadeonが停止したり、リセットされたりした記録はなかった。</p>
-<p>このiMacのLadybirdは起動時に専用の動画復号ドライバーを選ぶ。Media Viewerは確認時にはすでに終了していて、映像が崩れたときにGPUで復号していたかはわからなかった。次は同じ動画の同じ場面で崩れるか、再生中にどのデコーダーが動くかを確かめたい。</p>
+<p>ところが、同じ動画の同じ場面をもう一度再生すると、今度はきれいに映った。この間、CodexはiMacの設定を変えていない。</p>
+<p>さっきはほかの作業もしていた。負荷のせいだろうか。2コアのこのiMacで、乱れを見たあとに測った<a href="https://man7.org/linux/man-pages/man5/proc_loadavg.5.html">1分間の平均負荷</a>は7.22。正常に映ったときは1.53だった。利用可能なメモリーも約1.3 GiBから約2.2 GiBに増えた。ただし最初の測定では、すでにプレーヤーが終了していた。平均負荷にはディスク待ちも含まれる。映像が崩れた瞬間に何が詰まっていたのかは、まだわからない。</p>
+<p>正常時にはMedia ViewerがRadeonの描画デバイスを開いていた。動画の復号までGPUが担当していたかは未確認。次は、復号した画像の段階で乱れているのか、画面に渡すときに崩れるのかを調べたい。</p>
 </section>
 </section>
 <section class="chapter" id="record"><h2>パッチ・資料・追記履歴</h2>
@@ -570,7 +572,7 @@
 <p>12月17日、Ladybirdの起動が止まったときの調査と、初期化順の変更後に窓が開いた一例を追記。</p>
 <p>12月18日、17日夜のCore 2 Duo向けのビルド比較と、アプリ一覧の再検索を減らした結果を追記。</p>
 <p>12月22日、Ladybird 2026.51.2のパッチ整理と、ビルド環境と実機で異なった起動結果を追記。</p>
-<p>12月23日、Omarchy 4.6.2への更新、タブ復帰でGPUが止まったときの記録、Ladybird 2026.51.2に切り替えた判断を追記。夜にMedia Viewerで見た動画の乱れも記録した。</p>
+<p>12月23日、Omarchy 4.6.2への更新、タブ復帰でGPUが止まったときの記録、Ladybird 2026.51.2に切り替えた判断を追記。夜はMedia Viewerで動画が乱れ、同じ場面を再生し直すと正常に映った。</p>
 </section>
 </section></article><aside class="callouts"><h2>検証状況</h2><h3>実機で確認</h3><ul><li>内蔵SDからインストーラー起動・導入</li><li>導入後のOmarchy起動・Wi-Fi接続</li><li>Chromium内のちらつきがGPU無効化で解消</li><li>GPUテスト後、再ログインで通常のデスクトップに復帰</li><li>Codex CLIのデバイスコード認証</li><li>実機のCodexデスクトップからコマンドとGUIを検証</li><li>Chromium Readback v2 で Radeon の GPU 合成と WebGL</li><li>再起動後のディスク自動解除と SDDM ログイン画面の起動（遠隔確認）</li><li>USB-A 変換アダプタと YubiKey で Google とブラウザ版 ChatGPT にログイン</li><li>内蔵ディスクから試験カーネル 7.3.6 を起動し、Hyprland が内蔵 1080p を Radeon で描画</li><li>4.6 RC1 への上書き更新後、ディスクの自動解除、内蔵 1080p での Hyprland ログインと Radeon 描画</li><li>4.6 RC1 の試験起動で、ローカル H.264 動画60フレームを Radeon で復号し CPU 参照と照合</li><li>試験用 Chromium で YouTube の720p・H.264を Radeon で復号</li><li>WebKitGTK で YouTube の720pと1080pをそれぞれ約90秒、コマ落ち0で再生</li><li>Radeonで復号したYouTubeの720pを6分28秒、1080pを90秒、WebKitGTKのウィンドウで再生</li><li>4.6 RC2に上書き更新し、内蔵1080p画面でHyprlandにログイン。Radeonで描画し、Footのウィンドウを移動</li><li>RC2のiMacで、Radeon UVDを使ってYouTubeを1080p全画面・無音で109.9秒連続再生</li><li>同じ動画の1080p全画面を3回、116～122秒再生。平均23.67～24.01 fpsで、GPUリセットの記録は3回とも0</li><li>RC3の通常起動で、Ladybirdの1080p全画面YouTubeを約10分17秒。定常時のコマ落ちとGPUリセットは0</li><li>通常起動に反映したLadybird 2026.49.0で、YouTube 1080pを流しながら縦横160回リサイズし、全画面も約96秒再生</li><li>4.6.0用の改修インストーラーで入れ直し、内蔵画面の正常表示、自動解除後のSSH再接続、ResourcesのGPU使用率を確認</li><li>2009年のiMacで、Radeon UVDを使ってYouTubeの1080pを30分再生しながら、別窓で閲覧とファイル作業</li><li>Ladybird 2026.50.0の修正後、再起動してYouTubeの1080p全画面を約10分10秒再生。定常区間の追加コマ落ち0</li><li>4.6.1に更新後、Ladybird 2026.50.2でYouTubeを1080p全画面再生。約7分42秒の記録で29.97 fps、追加コマ落ち0</li><li>Omarchy 4.6.2と修正版Ladybird 2026.51.2で、1080pのYouTubeと別タブを計28往復。GPU停止・リセットともに0回</li></ul><h3 class="pending">未確認</h3><ul><li>最終インストール後のHigh Sierra起動</li><li>SDカードを抜いた状態での起動</li><li>他のアプリの描画と長時間の安定性</li><li>iMac 専用パッケージを使った今後の Omarchy 更新</li><li>Radeon での長時間動画再生と、Chromium の部分読み戻しを使った内蔵画面の目視</li><li>点灯時の YouTube で、全画面と部分読み戻しの負荷を同条件で比較</li><li>RC3の全画面切替時の引っかかり、ハングの根本原因と各パッチ単独の効果</li><li>手動解除項目と復旧スナップショットからの起動、長時間の内蔵パネル目視</li><li>Radeonの描画が最初に止まった原因と、長時間の視聴にビルドやアプリ一覧の表示が重なったときの安定性</li><li>4.6.1での全画面10分間の完走と、普段の操作でのちらつきの再発有無</li><li>Ladybird 2026.50.2でGIOの初期化を早めた後、繰り返し起動しても窓が開くか</li><li>タブ復帰時にRadeonの描画を止めた具体的な命令と、修正版を普段の環境で長時間使ったときの安定性</li><li>Media Viewerで動画だけがモザイク状に崩れる条件と、再生時にGPUで復号していたかどうか</li></ul></aside></div></main>
 <footer><div class="wrap">非公式の実機記録。試した結果を追記していく。</div></footer></body></html>
