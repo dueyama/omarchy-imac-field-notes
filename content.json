@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年12月23日（水）更新",
+    "date": "実機記録 · 2026年12月25日（金）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -39,7 +39,8 @@
       "2009年のiMacで、Radeon UVDを使ってYouTubeの1080pを30分再生しながら、別窓で閲覧とファイル作業",
       "Ladybird 2026.50.0の修正後、再起動してYouTubeの1080p全画面を約10分10秒再生。定常区間の追加コマ落ち0",
       "4.6.1に更新後、Ladybird 2026.50.2でYouTubeを1080p全画面再生。約7分42秒の記録で29.97 fps、追加コマ落ち0",
-      "Omarchy 4.6.2と修正版Ladybird 2026.51.2で、1080pのYouTubeと別タブを計28往復。GPU停止・リセットともに0回"
+      "Omarchy 4.6.2と修正版Ladybird 2026.51.2で、1080pのYouTubeと別タブを計28往復。GPU停止・リセットともに0回",
+      "Omarchy 4.6.3で修正版Ladybird 2026.52.0に切り替え、開発者ツールなしでYouTubeの1080p全画面を30分5秒再生。24.00 fps、計測中の追加コマ落ち0"
     ],
     "pending": [
       "最終インストール後のHigh Sierra起動",
@@ -54,7 +55,8 @@
       "4.6.1での全画面10分間の完走と、普段の操作でのちらつきの再発有無",
       "Ladybird 2026.50.2でGIOの初期化を早めた後、繰り返し起動しても窓が開くか",
       "タブ復帰時にRadeonの描画を止めた具体的な命令と、修正版を普段の環境で長時間使ったときの安定性",
-      "Media Viewerで動画だけがモザイク状に崩れる条件と、再生時にGPUで復号していたかどうか"
+      "Media Viewerで動画だけがモザイク状に崩れる条件と、再生時にGPUで復号していたかどうか",
+      "Ladybird 2026.52.0でのログイン状態の引き継ぎと、複数のタブを何時間も使ったときのメモリ使用量"
     ],
     "sections": [
       [
@@ -559,7 +561,8 @@
           "12月17日、Ladybirdの起動が止まったときの調査と、初期化順の変更後に窓が開いた一例を追記。",
           "12月18日、17日夜のCore 2 Duo向けのビルド比較と、アプリ一覧の再検索を減らした結果を追記。",
           "12月22日、Ladybird 2026.51.2のパッチ整理と、ビルド環境と実機で異なった起動結果を追記。",
-          "12月23日、Omarchy 4.6.2への更新、タブ復帰でGPUが止まったときの記録、Ladybird 2026.51.2に切り替えた判断を追記。夜はMedia Viewerで動画が乱れ、同じ場面を再生し直すと正常に映った。"
+          "12月23日、Omarchy 4.6.2への更新、タブ復帰でGPUが止まったときの記録、Ladybird 2026.51.2に切り替えた判断を追記。夜はMedia Viewerで動画が乱れ、同じ場面を再生し直すと正常に映った。",
+          "12月25日、ビルド環境の共用化、Omarchy 4.6.3への更新、Ladybird 2026.52.0の描画接続の修正を記録。開発者ツールを外してYouTubeを30分再生し、メモリの推移を比べた。"
         ]
       ],
       [
@@ -864,6 +867,53 @@
           "さっきはほかの作業もしていた。負荷のせいだろうか。2コアのこのiMacで、乱れを見たあとに測った<a href=\"https://man7.org/linux/man-pages/man5/proc_loadavg.5.html\">1分間の平均負荷</a>は7.22。正常に映ったときは1.53だった。利用可能なメモリーも約1.3 GiBから約2.2 GiBに増えた。ただし最初の測定では、すでにプレーヤーが終了していた。平均負荷にはディスク待ちも含まれる。映像が崩れた瞬間に何が詰まっていたのかは、まだわからない。",
           "正常時にはMedia ViewerがRadeonの描画デバイスを開いていた。動画の復号までGPUが担当していたかは未確認。次は、復号した画像の段階で乱れているのか、画面に渡すときに崩れるのかを調べたい。"
         ]
+      ],
+      [
+        "ladybird-520-short",
+        "100秒の成績表に出なかったこと",
+        [
+          "YouTubeは動いていた。100秒の計測中に落ちたコマもゼロ。それでも起動時までログをさかのぼると、Ladybirdの描画プロセスが一度落ち、自動で再起動していた。これには気がつかなかった。",
+          "朝、Ladybird 2026.51.2で使っていた7本の修正を2026.52.0に移した。上流で改善された画像の切り抜きなどは新版に任せた。Omarchy 4.6.2のデスクトップに、Resourcesとファイル管理と端末を開いたまま、同じYouTubeの1080pを各版で100秒ずつ3回測った。",
+          "ブラウザが報告したのはどちらも29.98 fps。共有メモリを按分したLadybird全体の使用量（PSS）は、平均1,012 MiBから878 MiBに減った。ところが、新版の3回すべてで計測前に描画プロセスが再起動していた。旧版でも全画面に入る前に記録が途切れた試行が1回あり、測り直した。<strong>この約13%の差は、再生が落ち着いた区間の数字だ。</strong> 起動の安定性や、最終的に採用した版の節約量までは示していない。"
+        ]
+      ],
+      [
+        "ladybird-build-vm",
+        "ビルド用の仮想マシンも一つに",
+        [
+          "朝は専用の仮想マシンが起動中に応答しなくなり、通常の停止操作も時間切れになった。仮想ディスクを2本とも複製してから強制停止し、同じ環境でビルドできるところまで戻した。なぜ止まったかはわからない。",
+          "そのうえ、ビルドのたびに、どの仮想マシンに空きがあり、どこに何が残っているかを調べるのも面倒だった。そこでMac miniのビルド用Linuxを1台にまとめ、用途ごとにDockerコンテナを分けた。旧環境は停止して保管した。",
+          "気になったのは待ち時間。依存ライブラリを用意した後、Ladybird本体を一からコンパイルし、パッケージの起動を確かめるまで、専用の仮想マシンでは仮想CPU 7個で48分48秒。共用の4個では57分40秒かかった。共用も7個にすると46分21秒。各1回の比較だが、共用環境で11分19秒縮まった。一方、描画のソース1本だけをコンパイルし直してリンクする時間は、どちらも約3.8秒だった。"
+        ]
+      ],
+      [
+        "omarchy-463",
+        "Omarchy 4.6.3へ。まずブラウザを替えずに確認",
+        [
+          "カーネルが7.3.10-5から7.3.10-6に変わったので、Radeonドライバーにはこれまでの4本の修正を適用してビルドし直した。QuickShellなど、デスクトップに入れた調整も引き継いだ。",
+          "再起動すると、内蔵画面には1920×1080のデスクトップが一つ。読み込まれたドライバーが今回作ったものと一致した。Ladybirdの起動先はまだ旧版にしておき、同じ動画復号ライブラリでH.264の1080pテスト映像を30フレーム復号した。エラーはゼロ。ここから実際のYouTubeで試す。"
+        ]
+      ],
+      [
+        "ladybird-520-egl",
+        "WebGLを閉じると、ページの描画まで止まった",
+        [
+          "新版のまま<a href=\"https://www.youtube.com/watch?v=5pQISCQTmDM\">竹林を走る列車の映像</a>を流すと、再生開始から約20秒で描画プロセスが落ちた。フレームの記録には約1.35秒の空白があった。朝の3回と今回で、異常終了時の呼び出し履歴は調べた17段すべてが一致した。Radeonのリセットは記録されていない。",
+          "このiMac向けの実装では、WebGLと普通のページ描画が、GPUで描くための同じ接続を使っている。新版には、最後のWebGL利用者がいなくなると接続を閉じる処理があった。ところが、まだページを描いている側はその人数に入っていない。Codexと診断用のログを加え、<code>eglTerminate</code>の直後に接続が使えなくなるところまで確認した。",
+          "8本目の修正で、このiMacの描画方式で両者が共有する接続を残した。個々のWebGLの後片付けは続ける。直したのはブラウザ側で、この比較中はドライバーを替えていない。修正前は全画面の30分間に25枚落ちた。修正後も同じH.264の動画をRadeonで復号した。全画面に入るまでに9枚落ち、その後の30分5秒は24.00 fps、追加のコマ落ちはゼロだった。",
+          "別の動画では開始直後にプレーヤーが消え、1回中断した。再試行でページ自体の再読み込みを確認し、動画が進んでから全画面に切り替えた。修正版は試験用アカウントで3回起動し、別のタブから計16回戻って、毎回映像の更新を確認できた。描画プロセスの再起動もGPUリセットもなかった。プロファイルを退避して旧版を残し、アプリ一覧のLadybirdを2026.52.0に切り替えた。普段のアカウントのログイン状態はまだ確認していない。"
+        ]
+      ],
+      [
+        "ladybird-520-memory",
+        "メモリを増やしていたのは、計測のほうか",
+        [
+          "もう一つ気になった。4 GBしかないこのiMacで、30分のあいだにLadybirdの使用量が約806 MiBから約1,608 MiBに増えていた。スワップに移った分を含めた最初と最後の約1分の平均だ。増加の大半は、開発者ツールの通信記録を扱うプロセスに集中していた。",
+          "ソースを読むと、通信1件につき最大10 MiBまで応答の中身を残す。動画は小分けに届くので、1件に上限があっても、記録する件数は増えていく。そこで開発者ツールを最初からつながず、OSから3秒ごとに測り直した。",
+          "アプリ一覧と同じ起動先で同じ動画を開くと、自動選択は720pだった。画質メニューで1080pを選んで、1920×1080のフレームとRadeonの動画復号回路（UVD）が動き出してから計った。全画面、無音で30分5秒。ブラウザの記録は24.00 fps、追加のコマ落ちもGPUリセットもゼロ。液晶に出た一枚一枚を直接数えたわけではない。",
+          "<strong>後半を5分ずつ区切ると、平均1,047、1,047、1,051 MiB。</strong> 動画処理用のメモリは最初に増えたが、最後の10分は約264 MiB。通信記録を扱うプロセスは約50 MiBで、Ladybirdのスワップ使用量はゼロだった。ブラウザを開いたまま空白ページに移ると、全体で約301 MiBまで下がった。",
+          "前回の増え方は、開発者ツールに通信内容が残る仕組みでかなり説明できそうだ。今回の30分では同じ増加が出なかったので、ここでパッチを増やすのはやめた。普段のタブをいくつも開き、何時間も使ったときのことはまだわからない。"
+        ]
       ]
     ],
     "footer": "非公式の実機記録。試した結果を追記していく。",
@@ -1077,6 +1127,17 @@
         ]
       ],
       [
+        "2026-12-25",
+        "12月25日 · Omarchy 4.6.3とLadybird。30分再生して見えてきたこと",
+        [
+          "ladybird-520-short",
+          "ladybird-build-vm",
+          "omarchy-463",
+          "ladybird-520-egl",
+          "ladybird-520-memory"
+        ]
+      ],
+      [
         "record",
         "パッチ・資料・追記履歴",
         [
@@ -1097,7 +1158,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED WED, DEC 23, 2026",
+    "date": "HARDWARE REPORT · UPDATED FRI, DEC 25, 2026",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -1128,7 +1189,8 @@
       "On the 2009 iMac, Radeon UVD decoded 30 minutes of 1080p YouTube while I browsed in another window and worked with files",
       "After a reboot, the revised Ladybird 2026.50.0 played 1080p YouTube fullscreen for 10 minutes 10 seconds with no additional drops during steady playback",
       "On 4.6.1, Ladybird 2026.50.2 averaged 29.97 fps over 7 minutes 42 seconds of fullscreen 1080p YouTube playback with no additional drops",
-      "On Omarchy 4.6.2, the revised Ladybird 2026.51.2 returned to 1080p YouTube 28 times with no GPU hangs or resets"
+      "On Omarchy 4.6.2, the revised Ladybird 2026.51.2 returned to 1080p YouTube 28 times with no GPU hangs or resets",
+      "On Omarchy 4.6.3, the patched Ladybird 2026.52.0 played 1080p YouTube fullscreen for 30 minutes 5 seconds without developer tools at 24.00 fps with no additional drops"
     ],
     "pending": [
       "High Sierra boot after final install",
@@ -1143,7 +1205,8 @@
       "A full ten-minute run on 4.6.1 and whether brief flicker returns in everyday use",
       "Whether Ladybird 2026.50.2 opens reliably on repeated launches after initializing GIO earlier",
       "The exact GPU instruction behind the stall and how the revised build holds up over long sessions in my own account",
-      "When video breaks up into blocks in Media Viewer and whether GPU decoding was active"
+      "When video breaks up into blocks in Media Viewer and whether GPU decoding was active",
+      "Whether sign-ins carried over to Ladybird 2026.52.0 and how memory behaves over several hours with multiple tabs"
     ],
     "sections": [
       [
@@ -1648,7 +1711,8 @@
           "December 17. Added the Ladybird startup investigation and one successful launch after changing the initialization order.",
           "December 18. Added the December 17 evening Core 2 Duo build comparison and the results of reducing repeated app grid scans.",
           "December 22. Recorded the smaller Ladybird 2026.51.2 patch set and the different startup results in the build VM and on the iMac.",
-          "December 23. Added the Omarchy 4.6.2 upgrade, the GPU trace from a tab switch and the decision to move to Ladybird 2026.51.2. That evening a scene broke up in Media Viewer but played normally on a second viewing."
+          "December 23. Added the Omarchy 4.6.2 upgrade, the GPU trace from a tab switch and the decision to move to Ladybird 2026.51.2. That evening a scene broke up in Media Viewer but played normally on a second viewing.",
+          "December 25. Moved builds to a shared VM, updated to Omarchy 4.6.3 and fixed a shared graphics connection in Ladybird 2026.52.0. Repeated a 30-minute YouTube run without developer tools to compare memory use."
         ]
       ],
       [
@@ -1953,6 +2017,53 @@
           "I’d been doing other things on the iMac earlier. Could the load explain it? On this two-core machine, the <a href=\"https://man7.org/linux/man-pages/man5/proc_loadavg.5.html\">one-minute load average</a> was 7.22 shortly after I saw the distortion and 1.53 during normal playback. Available memory rose from about 1.3 GiB to 2.2 GiB. The player had already exited by the first reading, and the load average includes tasks waiting for disk I/O. We don’t know what was holding things up at the instant the picture broke up.",
           "During normal playback, Media Viewer had the Radeon render device open. We couldn’t tell whether the GPU was also decoding the video. Next I want to see whether the blocks are already in the decoded frames or appear as those frames reach the screen."
         ]
+      ],
+      [
+        "ladybird-520-short",
+        "What the 100-second test missed",
+        [
+          "YouTube kept playing. The dropped-frame counter never moved during the 100-second test. Only when I went back to the startup logs did I see that Ladybird had already lost its compositor process and started another one.",
+          "That morning I ported seven changes from Ladybird 2026.51.2 to 2026.52.0. I could now use the upstream code for things like image clipping. With Resources, a file manager and a terminal open on the Omarchy 4.6.2 desktop, I measured the same 100 seconds of a 1080p YouTube video three times per version.",
+          "Both browsers reported 29.98 fps. Average memory across the Ladybird processes fell from 1,012 to 878 MiB, using proportional set size (PSS) to apportion shared pages. But the compositor had restarted before measurement in all three runs of the new build. On the older build, one attempt stopped reporting before fullscreen and had to be repeated. <strong>The 13% difference describes the settled playback interval.</strong> It tells me little about startup reliability or how much memory the final build would save."
+        ]
+      ],
+      [
+        "ladybird-build-vm",
+        "One virtual machine for the builds",
+        [
+          "The dedicated VM stopped responding during startup that morning. A normal shutdown timed out. I copied both virtual disks before forcing it to stop and got the build working again in the same VM. I still do not know why it stalled.",
+          "Every change seemed to start with checking free space and figuring out which virtual machine held the last build. I consolidated the regular builds on the Mac mini into one Linux VM, with a Docker container for each job. I kept the old environment shut down.",
+          "How much longer would I have to wait? With dependencies ready, a clean Ladybird build through the package launch check took 48 minutes 48 seconds on the dedicated VM with seven virtual CPUs. The shared VM with four took 57 minutes 40 seconds. Giving it seven cut the time to 46 minutes 21 seconds. That saved 11 minutes 19 seconds on the shared VM, with one full run per configuration. Recompiling one graphics source file and linking took about 3.8 seconds at either setting."
+        ]
+      ],
+      [
+        "omarchy-463",
+        "Omarchy 4.6.3 first, with the old browser still in place",
+        [
+          "The kernel package moved from 7.3.10-5 to 7.3.10-6. I rebuilt the Radeon driver with the same four patches and carried over the QuickShell and other desktop changes.",
+          "After rebooting I had a single 1920×1080 desktop on the built-in panel. The loaded driver matched the one I had just built. With the app launcher still pointing to the previous Ladybird, I used the same hardware decoding library to decode 30 frames of a local 1080p H.264 test clip without errors. Next came YouTube itself."
+        ]
+      ],
+      [
+        "ladybird-520-egl",
+        "Closing WebGL took the page renderer down with it",
+        [
+          "About 20 seconds into <a href=\"https://www.youtube.com/watch?v=5pQISCQTmDM\">a train ride through a bamboo forest</a>, the compositor in the new build crashed. A gap of about 1.35 seconds showed up in the frame log. All 17 stack frames we could compare matched across this crash and the three morning runs. The kernel recorded no Radeon reset.",
+          "On this iMac, our ordinary page renderer shares a connection to the graphics system with WebGL. The new version closed that connection when its last WebGL user went away. The page renderer was still using it, but it was missing from the count. With Codex I added temporary logging and saw the connection become unusable immediately after <code>eglTerminate</code>.",
+          "The eighth browser patch keeps that connection open when the two share it. Individual WebGL resources still get cleaned up. We kept the driver fixed for this comparison. The first build dropped 25 frames in 30 minutes of fullscreen playback. With Radeon still decoding the same H.264 stream, the patched build dropped nine frames on the way into fullscreen, then ran for 30 minutes 5 seconds at 24.00 fps with no further drops.",
+          "On another video, the player disappeared just after startup and I stopped that attempt. On a retry I could see the page reload, so I waited for playback to advance before going fullscreen. Across three launches in a test account, the picture updated on all 16 returns from another tab. We saw no compositor restarts or GPU resets in those runs. I backed up my profile, kept the old version and switched the app menu entry to 2026.52.0. I have yet to check whether my usual sign-ins survived."
+        ]
+      ],
+      [
+        "ladybird-520-memory",
+        "Was the measurement itself using the memory?",
+        [
+          "One number still worried me on a machine with 4 GB of RAM. In 30 minutes Ladybird went from about 806 to 1,608 MiB, averaging roughly the first and last minute and including pages moved to swap. Most of the increase was in the process that handles network records for developer tools.",
+          "The source showed a limit of 10 MiB of response data per request. A video arrives in many pieces. Each response can stay under that limit while the collection grows. I ran the test again without attaching developer tools at any point, sampling the processes from the operating system every three seconds.",
+          "I opened the same video through the launcher used by the app menu. YouTube picked 720p automatically. I selected 1080p and started timing once I saw 1920×1080 frames and activity on the Radeon hardware decoder (UVD). The muted fullscreen run lasted 30 minutes 5 seconds. Ladybird reported 24.00 fps with no additional dropped frames. The kernel recorded no GPU resets. The counter cannot tell me exactly how many frames reached the LCD.",
+          "<strong>In the second half, successive five-minute averages were 1,047, 1,047 and 1,051 MiB.</strong> The media process grew at first, then stayed near 264 MiB for the last ten minutes. The process handling network records stayed near 50 MiB. Ladybird used no swap. Navigating to a blank page with the browser still open brought the total down to about 301 MiB.",
+          "The network data kept by developer tools looks like a strong explanation for much of the earlier growth. I left the code alone after the second run. This half hour still leaves open what happens over several hours with my usual tabs."
+        ]
       ]
     ],
     "footer": "Unofficial field notes. More test results will be added as they are verified.",
@@ -2163,6 +2274,17 @@
           "ladybird-512-textures",
           "ladybird-512-switch",
           "omaview-video"
+        ]
+      ],
+      [
+        "2026-12-25",
+        "December 25 · What half an hour of YouTube revealed on Omarchy 4.6.3",
+        [
+          "ladybird-520-short",
+          "ladybird-build-vm",
+          "omarchy-463",
+          "ladybird-520-egl",
+          "ladybird-520-memory"
         ]
       ],
       [
