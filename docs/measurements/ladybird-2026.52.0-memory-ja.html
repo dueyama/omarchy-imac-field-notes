@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTubeの1080p再生と30分間のメモリ推移 · Ladybird 2026.52.0</title>
+<style>
+:root{color-scheme:dark;--mint:#81e2c6;--amber:#ffbf75;--muted:#c9d6de;--line:#3e505d;--bg:#10161e;--panel:#19242e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f6f5ee;font:16px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:856px;margin:auto;padding:28px 24px}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;color:var(--muted);font-size:14px}
+a,summary{color:var(--mint);text-underline-offset:.25em}
+h1{font-size:clamp(23px,4vw,32px);line-height:1.35;letter-spacing:-.02em;margin:22px 0 10px;text-wrap:balance}
+p{color:var(--muted);margin:.65rem 0 1rem}
+fieldset{border:0;min-width:0;margin:0;padding:0}
+legend{font-weight:650;margin-bottom:.5rem;padding:0}
+input{position:absolute;opacity:0;height:1px;width:1px}
+label{display:inline-block;cursor:pointer;border-radius:6px;padding:8px 12px;margin:0 1px 6px 0;background:var(--panel);color:var(--muted);font-size:15px}
+label:hover{background:#2c414e}
+input:checked+label{background:var(--mint);color:var(--bg);font-weight:600}
+input:focus-visible+label,summary:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.plot{display:none}
+.plot p{font-size:15px;margin:.35rem 0 .8rem}
+svg{display:block;width:100%;height:auto}
+.hit{fill:var(--mint);fill-opacity:0}.hit:hover{fill-opacity:.09}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;margin:18px 0;gap:6px;color:var(--muted);font-size:14px;text-align:center}
+b{display:block;color:var(--mint);font-size:clamp(17px,3vw,24px)}
+.summary div:last-child b{color:var(--amber)}
+small{font-size:12px}
+summary{cursor:pointer;padding:10px 0}
+table{width:100%;text-align:right;border-collapse:collapse;font-size:15px}
+caption{color:var(--muted);text-align:left;padding-bottom:8px}
+th,td{padding:5px 10px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+td:nth-child(2){color:var(--mint)}td:nth-child(3){color:var(--amber)}
+tbody tr:hover{background:var(--panel)}
+footer{border-top:1px solid var(--line);margin-top:8px;padding:8px 0;font-size:14px}
+@media(max-width:620px){
+ main{padding:18px 12px}
+ label{padding:8px 10px;font-size:14px}
+ .summary{font-size:12px}
+ small{display:block}
+ th,td{padding:6px 2px}
+ table{font-size:13px}
+}
+@media(max-width:620px){.summary span{display:block}}
+#gall:checked ~ .sall{display:block}
+#ghub:checked ~ .shub{display:block}
+#gmedia:checked ~ .smedia{display:block}
+#grender:checked ~ .srender{display:block}
+#ggpu:checked ~ .sgpu{display:block}
+#gall_Pss:checked ~ .sall_Pss{display:block}
+</style></head>
+<body><main>
+<header><a href="../ja.html#ladybird-520-memory">← 12月25日の日記に戻る</a><span>iMac10,1 · Ladybird 2026.52.0</span></header>
+<h1>YouTubeの1080p再生と30分間のメモリ推移</h1>
+<p>同じ動画を全画面・無音で再生し、Radeon UVDで復号した。前回は開発者ツールを接続し、今回は起動時から接続しなかった。</p>
+<fieldset><legend>表示する項目</legend>
+<input type="radio" name="metric" id="gall" aria-controls="panel-all" checked><label for="gall">合計</label>
+<input type="radio" name="metric" id="ghub" aria-controls="panel-hub"><label for="ghub">通信記録</label>
+<input type="radio" name="metric" id="gmedia" aria-controls="panel-media"><label for="gmedia">動画処理</label>
+<input type="radio" name="metric" id="grender" aria-controls="panel-render"><label for="grender">ページ描画</label>
+<input type="radio" name="metric" id="ggpu" aria-controls="panel-gpu"><label for="ggpu">GPU描画</label>
+<input type="radio" name="metric" id="gall_Pss" aria-controls="panel-all_Pss"><label for="gall_Pss">RAMのみ</label>
+<section id="panel-all" class="plot sall" aria-label="合計">
+<p>Ladybirdの全プロセスを合計した値。スワップに移った分も含みます。</p>
+<svg xmlns="http://www.w3.org/2000/svg" lang="ja" width="720" height="432" viewBox="0 0 720 432" role="img" aria-labelledby="title-all desc-all" font-family="system-ui, sans-serif" font-size="21" fill="#c9d6de">
+<title id="title-all">Ladybirdのメモリ使用量 (MiB)</title><desc id="desc-all">29〜30分の平均は開発者ツールなしで1,061.7 MiB、ありで1,602.0 MiB。</desc>
+<rect x="1" y="1" width="718" height="430" rx="12" fill="#19242e" stroke="#3e505d" stroke-width="2"/>
+<text x="26" y="42" font-weight="650" font-size="26" fill="#f6f5ee">Ladybirdのメモリ使用量 (MiB)</text>
+<text x="694" y="41" text-anchor="end" font-size="20">1分平均</text>
+<path d="M28 77h48" stroke="#81e2c6" stroke-width="4"/><text x="88" y="84" fill="#81e2c6" font-weight="600" font-size="22">開発者ツールなし</text>
+<path d="M373 77h48" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 6"/><text x="433" y="84" fill="#ffbf75" font-weight="600" font-size="22">開発者ツールあり</text>
+<path d="M86 378.00h540" stroke="#415360"/><text x="73" y="385.00" text-anchor="end">0</text>
+<path d="M86 334.00h540" stroke="#415360"/><text x="73" y="341.00" text-anchor="end">300</text>
+<path d="M86 290.00h540" stroke="#415360"/><text x="73" y="297.00" text-anchor="end">600</text>
+<path d="M86 246.00h540" stroke="#415360"/><text x="73" y="253.00" text-anchor="end">900</text>
+<path d="M86 202.00h540" stroke="#415360"/><text x="73" y="209.00" text-anchor="end">1,200</text>
+<path d="M86 158.00h540" stroke="#415360"/><text x="73" y="165.00" text-anchor="end">1,500</text>
+<path d="M86 114.00h540" stroke="#415360"/><text x="73" y="121.00" text-anchor="end">1,800</text>
+<path d="M86 378v6" stroke="#90a4b1"/><text x="86" y="411" text-anchor="middle">0</text>
+<path d="M176 378v6" stroke="#90a4b1"/><text x="176" y="411" text-anchor="middle">5</text>
+<path d="M266 378v6" stroke="#90a4b1"/><text x="266" y="411" text-anchor="middle">10</text>
+<path d="M356 378v6" stroke="#90a4b1"/><text x="356" y="411" text-anchor="middle">15</text>
+<path d="M446 378v6" stroke="#90a4b1"/><text x="446" y="411" text-anchor="middle">20</text>
+<path d="M536 378v6" stroke="#90a4b1"/><text x="536" y="411" text-anchor="middle">25</text>
+<path d="M626 378v6" stroke="#90a4b1"/><text x="626" y="411" text-anchor="middle">30分</text>
+<g stroke="#ffbf75" fill="#19242e"><polyline fill="none" points="95,259.74 113,253.91 131,252.17 149,244.68 167,236.43 185,228.75 203,221.64 221,217.65 239,213.71 257,210.04 275,206.68 293,202.41 311,199.22 329,195.99 347,192.88 365,190.16 383,186.00 401,187.03 419,183.30 437,180.33 455,175.38 473,171.28 491,168.00 509,163.66 527,160.66 545,156.61 563,153.19 581,149.71 599,145.65 617,143.04" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="9 6"/>
+<circle r="2.7" cx="95" cy="259.74" stroke-width="2.5"/>
+<circle r="2.7" cx="113" cy="253.91" stroke-width="2.5"/>
+<circle r="2.7" cx="131" cy="252.17" stroke-width="2.5"/>
+<circle r="2.7" cx="149" cy="244.68" stroke-width="2.5"/>
+<circle r="2.7" cx="167" cy="236.43" stroke-width="2.5"/>
+<circle r="2.7" cx="185" cy="228.75" stroke-width="2.5"/>
+<circle r="2.7" cx="203" cy="221.64" stroke-width="2.5"/>
+<circle r="2.7" cx="221" cy="217.65" stroke-width="2.5"/>
+<circle r="2.7" cx="239" cy="213.71" stroke-width="2.5"/>
+<circle r="2.7" cx="257" cy="210.04" stroke-width="2.5"/>
+<circle r="2.7" cx="275" cy="206.68" stroke-width="2.5"/>
+<circle r="2.7" cx="293" cy="202.41" stroke-width="2.5"/>
+<circle r="2.7" cx="311" cy="199.22" stroke-width="2.5"/>
+<circle r="2.7" cx="329" cy="195.99" stroke-width="2.5"/>
+<circle r="2.7" cx="347" cy="192.88" stroke-width="2.5"/>
+<circle r="2.7" cx="365" cy="190.16" stroke-width="2.5"/>
+<circle r="2.7" cx="383" cy="186.00" stroke-width="2.5"/>
+<circle r="2.7" cx="401" cy="187.03" stroke-width="2.5"/>
+<circle r="2.7" cx="419" cy="183.30" stroke-width="2.5"/>
+<circle r="2.7" cx="437" cy="180.33" stroke-width="2.5"/>
+<circle r="2.7" cx="455" cy="175.38" stroke-width="2.5"/>
+<circle r="2.7" cx="473" cy="171.28" stroke-width="2.5"/>
+<circle r="2.7" cx="491" cy="168.00" stroke-width="2.5"/>
+<circle r="2.7" cx="509" cy="163.66" stroke-width="2.5"/>
+<circle r="2.7" cx="527" cy="160.66" stroke-width="2.5"/>
+<circle r="2.7" cx="545" cy="156.61" stroke-width="2.5"/>
+<circle r="2.7" cx="563" cy="153.19" stroke-width="2.5"/>
+<circle r="2.7" cx="581" cy="149.71" stroke-width="2.5"/>
+<circle r="2.7" cx="599" cy="145.65" stroke-width="2.5"/>
+<circle r="4.6" cx="617" cy="143.04" stroke-width="2.5"/>
+</g>
+<text x="637" y="150.04" font-weight="700" fill="#ffbf75" font-size="22">1,602</text>
+<g stroke="#81e2c6" fill="#19242e"><polyline fill="none" points="95,252.65 113,247.52 131,242.12 149,238.44 167,233.40 185,229.42 203,226.24 221,225.90 239,225.86 257,224.37 275,225.35 293,225.80 311,225.28 329,225.31 347,224.90 365,224.84 383,224.24 401,224.51 419,224.36 437,224.17 455,224.47 473,224.69 491,224.37 509,224.67 527,223.94 545,224.33 563,224.28 581,223.90 599,224.54 617,222.29" stroke-width="3.5" stroke-linejoin="round"/>
+<circle r="2.7" cx="95" cy="252.65" stroke-width="2.5"/>
+<circle r="2.7" cx="113" cy="247.52" stroke-width="2.5"/>
+<circle r="2.7" cx="131" cy="242.12" stroke-width="2.5"/>
+<circle r="2.7" cx="149" cy="238.44" stroke-width="2.5"/>
+<circle r="2.7" cx="167" cy="233.40" stroke-width="2.5"/>
+<circle r="2.7" cx="185" cy="229.42" stroke-width="2.5"/>
+<circle r="2.7" cx="203" cy="226.24" stroke-width="2.5"/>
+<circle r="2.7" cx="221" cy="225.90" stroke-width="2.5"/>
+<circle r="2.7" cx="239" cy="225.86" stroke-width="2.5"/>
+<circle r="2.7" cx="257" cy="224.37" stroke-width="2.5"/>
+<circle r="2.7" cx="275" cy="225.35" stroke-width="2.5"/>
+<circle r="2.7" cx="293" cy="225.80" stroke-width="2.5"/>
+<circle r="2.7" cx="311" cy="225.28" stroke-width="2.5"/>
+<circle r="2.7" cx="329" cy="225.31" stroke-width="2.5"/>
+<circle r="2.7" cx="347" cy="224.90" stroke-width="2.5"/>
+<circle r="2.7" cx="365" cy="224.84" stroke-width="2.5"/>
+<circle r="2.7" cx="383" cy="224.24" stroke-width="2.5"/>
+<circle r="2.7" cx="401" cy="224.51" stroke-width="2.5"/>
+<circle r="2.7" cx="419" cy="224.36" stroke-width="2.5"/>
+<circle r="2.7" cx="437" cy="224.17" stroke-width="2.5"/>
+<circle r="2.7" cx="455" cy="224.47" stroke-width="2.5"/>
+<circle r="2.7" cx="473" cy="224.69" stroke-width="2.5"/>
+<circle r="2.7" cx="491" cy="224.37" stroke-width="2.5"/>
+<circle r="2.7" cx="509" cy="224.67" stroke-width="2.5"/>
+<circle r="2.7" cx="527" cy="223.94" stroke-width="2.5"/>
+<circle r="2.7" cx="545" cy="224.33" stroke-width="2.5"/>
+<circle r="2.7" cx="563" cy="224.28" stroke-width="2.5"/>
+<circle r="2.7" cx="581" cy="223.90" stroke-width="2.5"/>
+<circle r="2.7" cx="599" cy="224.54" stroke-width="2.5"/>
+<circle r="4.6" cx="617" cy="222.29" stroke-width="2.5"/>
+</g>
+<text x="637" y="229.29" font-weight="700" fill="#81e2c6" font-size="22">1,062</text>
+<rect class="hit" x="86" y="105" width="18" height="276"><title>0〜1分   開発者ツールなし 854.7 MiB   開発者ツールあり 806.3 MiB</title></rect>
+<rect class="hit" x="104" y="105" width="18" height="276"><title>1〜2分   開発者ツールなし 889.7 MiB   開発者ツールあり 846.0 MiB</title></rect>
+<rect class="hit" x="122" y="105" width="18" height="276"><title>2〜3分   開発者ツールなし 926.5 MiB   開発者ツールあり 857.9 MiB</title></rect>
+<rect class="hit" x="140" y="105" width="18" height="276"><title>3〜4分   開発者ツールなし 951.5 MiB   開発者ツールあり 909.0 MiB</title></rect>
+<rect class="hit" x="158" y="105" width="18" height="276"><title>4〜5分   開発者ツールなし 985.9 MiB   開発者ツールあり 965.2 MiB</title></rect>
+<rect class="hit" x="176" y="105" width="18" height="276"><title>5〜6分   開発者ツールなし 1,013.1 MiB   開発者ツールあり 1,017.6 MiB</title></rect>
+<rect class="hit" x="194" y="105" width="18" height="276"><title>6〜7分   開発者ツールなし 1,034.7 MiB   開発者ツールあり 1,066.1 MiB</title></rect>
+<rect class="hit" x="212" y="105" width="18" height="276"><title>7〜8分   開発者ツールなし 1,037.0 MiB   開発者ツールあり 1,093.3 MiB</title></rect>
+<rect class="hit" x="230" y="105" width="18" height="276"><title>8〜9分   開発者ツールなし 1,037.3 MiB   開発者ツールあり 1,120.2 MiB</title></rect>
+<rect class="hit" x="248" y="105" width="18" height="276"><title>9〜10分   開発者ツールなし 1,047.5 MiB   開発者ツールあり 1,145.2 MiB</title></rect>
+<rect class="hit" x="266" y="105" width="18" height="276"><title>10〜11分   開発者ツールなし 1,040.8 MiB   開発者ツールあり 1,168.1 MiB</title></rect>
+<rect class="hit" x="284" y="105" width="18" height="276"><title>11〜12分   開発者ツールなし 1,037.8 MiB   開発者ツールあり 1,197.2 MiB</title></rect>
+<rect class="hit" x="302" y="105" width="18" height="276"><title>12〜13分   開発者ツールなし 1,041.3 MiB   開発者ツールあり 1,218.9 MiB</title></rect>
+<rect class="hit" x="320" y="105" width="18" height="276"><title>13〜14分   開発者ツールなし 1,041.1 MiB   開発者ツールあり 1,241.0 MiB</title></rect>
+<rect class="hit" x="338" y="105" width="18" height="276"><title>14〜15分   開発者ツールなし 1,043.8 MiB   開発者ツールあり 1,262.2 MiB</title></rect>
+<rect class="hit" x="356" y="105" width="18" height="276"><title>15〜16分   開発者ツールなし 1,044.3 MiB   開発者ツールあり 1,280.8 MiB</title></rect>
+<rect class="hit" x="374" y="105" width="18" height="276"><title>16〜17分   開発者ツールなし 1,048.4 MiB   開発者ツールあり 1,309.1 MiB</title></rect>
+<rect class="hit" x="392" y="105" width="18" height="276"><title>17〜18分   開発者ツールなし 1,046.5 MiB   開発者ツールあり 1,302.0 MiB</title></rect>
+<rect class="hit" x="410" y="105" width="18" height="276"><title>18〜19分   開発者ツールなし 1,047.5 MiB   開発者ツールあり 1,327.5 MiB</title></rect>
+<rect class="hit" x="428" y="105" width="18" height="276"><title>19〜20分   開発者ツールなし 1,048.8 MiB   開発者ツールあり 1,347.8 MiB</title></rect>
+<rect class="hit" x="446" y="105" width="18" height="276"><title>20〜21分   開発者ツールなし 1,046.8 MiB   開発者ツールあり 1,381.5 MiB</title></rect>
+<rect class="hit" x="464" y="105" width="18" height="276"><title>21〜22分   開発者ツールなし 1,045.3 MiB   開発者ツールあり 1,409.4 MiB</title></rect>
+<rect class="hit" x="482" y="105" width="18" height="276"><title>22〜23分   開発者ツールなし 1,047.5 MiB   開発者ツールあり 1,431.8 MiB</title></rect>
+<rect class="hit" x="500" y="105" width="18" height="276"><title>23〜24分   開発者ツールなし 1,045.5 MiB   開発者ツールあり 1,461.4 MiB</title></rect>
+<rect class="hit" x="518" y="105" width="18" height="276"><title>24〜25分   開発者ツールなし 1,050.4 MiB   開発者ツールあり 1,481.8 MiB</title></rect>
+<rect class="hit" x="536" y="105" width="18" height="276"><title>25〜26分   開発者ツールなし 1,047.8 MiB   開発者ツールあり 1,509.5 MiB</title></rect>
+<rect class="hit" x="554" y="105" width="18" height="276"><title>26〜27分   開発者ツールなし 1,048.1 MiB   開発者ツールあり 1,532.8 MiB</title></rect>
+<rect class="hit" x="572" y="105" width="18" height="276"><title>27〜28分   開発者ツールなし 1,050.7 MiB   開発者ツールあり 1,556.5 MiB</title></rect>
+<rect class="hit" x="590" y="105" width="18" height="276"><title>28〜29分   開発者ツールなし 1,046.3 MiB   開発者ツールあり 1,584.2 MiB</title></rect>
+<rect class="hit" x="608" y="105" width="18" height="276"><title>29〜30分   開発者ツールなし 1,061.7 MiB   開発者ツールあり 1,602.0 MiB</title></rect>
+</svg>
+<div class="summary"><div>なし · 0〜1分<b>854.7 <small>MiB</small></b></div>
+<div>なし · 29〜30分<b>1,061.7 <small>MiB</small></b></div>
+<div>あり · 29〜30分<b>1,602.0 <small>MiB</small></b></div></div>
+<details><summary>1分ごとの平均値を見る</summary>
+<table><caption>単位はMiB。差は「なし」から「あり」を引いた値。</caption>
+<thead><tr><th scope="col">時間</th><th scope="col">なし</th><th scope="col">あり</th><th scope="col">差</th></tr></thead><tbody>
+<tr><th scope="row">0〜1分</th><td>854.7</td><td>806.3</td><td>+48.3</td></tr>
+<tr><th scope="row">1〜2分</th><td>889.7</td><td>846.0</td><td>+43.6</td></tr>
+<tr><th scope="row">2〜3分</th><td>926.5</td><td>857.9</td><td>+68.5</td></tr>
+<tr><th scope="row">3〜4分</th><td>951.5</td><td>909.0</td><td>+42.5</td></tr>
+<tr><th scope="row">4〜5分</th><td>985.9</td><td>965.2</td><td>+20.7</td></tr>
+<tr><th scope="row">5〜6分</th><td>1,013.1</td><td>1,017.6</td><td>-4.6</td></tr>
+<tr><th scope="row">6〜7分</th><td>1,034.7</td><td>1,066.1</td><td>-31.4</td></tr>
+<tr><th scope="row">7〜8分</th><td>1,037.0</td><td>1,093.3</td><td>-56.3</td></tr>
+<tr><th scope="row">8〜9分</th><td>1,037.3</td><td>1,120.2</td><td>-82.9</td></tr>
+<tr><th scope="row">9〜10分</th><td>1,047.5</td><td>1,145.2</td><td>-97.7</td></tr>
+<tr><th scope="row">10〜11分</th><td>1,040.8</td><td>1,168.1</td><td>-127.2</td></tr>
+<tr><th scope="row">11〜12分</th><td>1,037.8</td><td>1,197.2</td><td>-159.5</td></tr>
+<tr><th scope="row">12〜13分</th><td>1,041.3</td><td>1,218.9</td><td>-177.7</td></tr>
+<tr><th scope="row">13〜14分</th><td>1,041.1</td><td>1,241.0</td><td>-199.9</td></tr>
+<tr><th scope="row">14〜15分</th><td>1,043.8</td><td>1,262.2</td><td>-218.3</td></tr>
+<tr><th scope="row">15〜16分</th><td>1,044.3</td><td>1,280.8</td><td>-236.5</td></tr>
+<tr><th scope="row">16〜17分</th><td>1,048.4</td><td>1,309.1</td><td>-260.7</td></tr>
+<tr><th scope="row">17〜18分</th><td>1,046.5</td><td>1,302.0</td><td>-255.5</td></tr>
+<tr><th scope="row">18〜19分</th><td>1,047.5</td><td>1,327.5</td><td>-280.0</td></tr>
+<tr><th scope="row">19〜20分</th><td>1,048.8</td><td>1,347.8</td><td>-298.9</td></tr>
+<tr><th scope="row">20〜21分</th><td>1,046.8</td><td>1,381.5</td><td>-334.7</td></tr>
+<tr><th scope="row">21〜22分</th><td>1,045.3</td><td>1,409.4</td><td>-364.1</td></tr>
+<tr><th scope="row">22〜23分</th><td>1,047.5</td><td>1,431.8</td><td>-384.3</td></tr>
+<tr><th scope="row">23〜24分</th><td>1,045.5</td><td>1,461.4</td><td>-416.0</td></tr>
+<tr><th scope="row">24〜25分</th><td>1,050.4</td><td>1,481.8</td><td>-431.4</td></tr>
+<tr><th scope="row">25〜26分</th><td>1,047.8</td><td>1,509.5</td><td>-461.7</td></tr>
+<tr><th scope="row">26〜27分</th><td>1,048.1</td><td>1,532.8</td><td>-484.7</td></tr>
+<tr><th scope="row">27〜28分</th><td>1,050.7</td><td>1,556.5</td><td>-505.8</td></tr>
+<tr><th scope="row">28〜29分</th><td>1,046.3</td><td>1,584.2</td><td>-537.9</td></tr>
+<tr><th scope="row">29〜30分</th><td>1,061.7</td><td>1,602.0</td><td>-540.4</td></tr>
+</tbody></table></details></section>
+<section id="panel-hub" class="plot shub" aria-label="通信記録">
+<p>開発者ツールの通信記録を扱う ladybird-hub 全体の使用量です。</p>
+<svg xmlns="http://www.w3.org/2000/svg" lang="ja" width="720" height="432" viewBox="0 0 720 432" role="img" aria-labelledby="title-hub desc-hub" font-family="system-ui, sans-serif" font-size="21" fill="#c9d6de">
+<title id="title-hub">通信記録を扱うプロセス (MiB)</title><desc id="desc-hub">29〜30分の平均は開発者ツールなしで49.9 MiB、ありで758.9 MiB。</desc>
+<rect x="1" y="1" width="718" height="430" rx="12" fill="#19242e" stroke="#3e505d" stroke-width="2"/>
+<text x="26" y="42" font-weight="650" font-size="26" fill="#f6f5ee">通信記録を扱うプロセス (MiB)</text>
+<text x="694" y="41" text-anchor="end" font-size="20">1分平均</text>
+<path d="M28 77h48" stroke="#81e2c6" stroke-width="4"/><text x="88" y="84" fill="#81e2c6" font-weight="600" font-size="22">開発者ツールなし</text>
+<path d="M373 77h48" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 6"/><text x="433" y="84" fill="#ffbf75" font-weight="600" font-size="22">開発者ツールあり</text>
+<path d="M86 378.00h540" stroke="#415360"/><text x="73" y="385.00" text-anchor="end">0</text>
+<path d="M86 334.00h540" stroke="#415360"/><text x="73" y="341.00" text-anchor="end">150</text>
+<path d="M86 290.00h540" stroke="#415360"/><text x="73" y="297.00" text-anchor="end">300</text>
+<path d="M86 246.00h540" stroke="#415360"/><text x="73" y="253.00" text-anchor="end">450</text>
+<path d="M86 202.00h540" stroke="#415360"/><text x="73" y="209.00" text-anchor="end">600</text>
+<path d="M86 158.00h540" stroke="#415360"/><text x="73" y="165.00" text-anchor="end">750</text>
+<path d="M86 114.00h540" stroke="#415360"/><text x="73" y="121.00" text-anchor="end">900</text>
+<path d="M86 378v6" stroke="#90a4b1"/><text x="86" y="411" text-anchor="middle">0</text>
+<path d="M176 378v6" stroke="#90a4b1"/><text x="176" y="411" text-anchor="middle">5</text>
+<path d="M266 378v6" stroke="#90a4b1"/><text x="266" y="411" text-anchor="middle">10</text>
+<path d="M356 378v6" stroke="#90a4b1"/><text x="356" y="411" text-anchor="middle">15</text>
+<path d="M446 378v6" stroke="#90a4b1"/><text x="446" y="411" text-anchor="middle">20</text>
+<path d="M536 378v6" stroke="#90a4b1"/><text x="536" y="411" text-anchor="middle">25</text>
+<path d="M626 378v6" stroke="#90a4b1"/><text x="626" y="411" text-anchor="middle">30分</text>
+<g stroke="#ffbf75" fill="#19242e"><polyline fill="none" points="95,346.05 113,341.34 131,336.86 149,329.50 167,322.77 185,316.21 203,307.69 221,300.20 239,293.29 257,286.93 275,280.38 293,272.36 311,266.01 329,259.78 347,253.44 365,246.66 383,240.92 401,235.31 419,227.64 437,221.70 455,213.41 473,207.78 491,201.41 509,193.66 527,188.28 545,181.40 563,174.80 581,167.73 599,160.85 617,155.39" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="9 6"/>
+<circle r="2.7" cx="95" cy="346.05" stroke-width="2.5"/>
+<circle r="2.7" cx="113" cy="341.34" stroke-width="2.5"/>
+<circle r="2.7" cx="131" cy="336.86" stroke-width="2.5"/>
+<circle r="2.7" cx="149" cy="329.50" stroke-width="2.5"/>
+<circle r="2.7" cx="167" cy="322.77" stroke-width="2.5"/>
+<circle r="2.7" cx="185" cy="316.21" stroke-width="2.5"/>
+<circle r="2.7" cx="203" cy="307.69" stroke-width="2.5"/>
+<circle r="2.7" cx="221" cy="300.20" stroke-width="2.5"/>
+<circle r="2.7" cx="239" cy="293.29" stroke-width="2.5"/>
+<circle r="2.7" cx="257" cy="286.93" stroke-width="2.5"/>
+<circle r="2.7" cx="275" cy="280.38" stroke-width="2.5"/>
+<circle r="2.7" cx="293" cy="272.36" stroke-width="2.5"/>
+<circle r="2.7" cx="311" cy="266.01" stroke-width="2.5"/>
+<circle r="2.7" cx="329" cy="259.78" stroke-width="2.5"/>
+<circle r="2.7" cx="347" cy="253.44" stroke-width="2.5"/>
+<circle r="2.7" cx="365" cy="246.66" stroke-width="2.5"/>
+<circle r="2.7" cx="383" cy="240.92" stroke-width="2.5"/>
+<circle r="2.7" cx="401" cy="235.31" stroke-width="2.5"/>
+<circle r="2.7" cx="419" cy="227.64" stroke-width="2.5"/>
+<circle r="2.7" cx="437" cy="221.70" stroke-width="2.5"/>
+<circle r="2.7" cx="455" cy="213.41" stroke-width="2.5"/>
+<circle r="2.7" cx="473" cy="207.78" stroke-width="2.5"/>
+<circle r="2.7" cx="491" cy="201.41" stroke-width="2.5"/>
+<circle r="2.7" cx="509" cy="193.66" stroke-width="2.5"/>
+<circle r="2.7" cx="527" cy="188.28" stroke-width="2.5"/>
+<circle r="2.7" cx="545" cy="181.40" stroke-width="2.5"/>
+<circle r="2.7" cx="563" cy="174.80" stroke-width="2.5"/>
+<circle r="2.7" cx="581" cy="167.73" stroke-width="2.5"/>
+<circle r="2.7" cx="599" cy="160.85" stroke-width="2.5"/>
+<circle r="4.6" cx="617" cy="155.39" stroke-width="2.5"/>
+</g>
+<text x="637" y="162.39" font-weight="700" fill="#ffbf75" font-size="22">759</text>
+<g stroke="#81e2c6" fill="#19242e"><polyline fill="none" points="95,363.51 113,363.50 131,363.50 149,363.49 167,363.49 185,363.49 203,363.37 221,363.37 239,363.37 257,363.36 275,363.36 293,363.36 311,363.36 329,363.36 347,363.36 365,363.36 383,363.36 401,363.36 419,363.36 437,363.36 455,363.36 473,363.36 491,363.36 509,363.36 527,363.36 545,363.35 563,363.35 581,363.35 599,363.35 617,363.35" stroke-width="3.5" stroke-linejoin="round"/>
+<circle r="2.7" cx="95" cy="363.51" stroke-width="2.5"/>
+<circle r="2.7" cx="113" cy="363.50" stroke-width="2.5"/>
+<circle r="2.7" cx="131" cy="363.50" stroke-width="2.5"/>
+<circle r="2.7" cx="149" cy="363.49" stroke-width="2.5"/>
+<circle r="2.7" cx="167" cy="363.49" stroke-width="2.5"/>
+<circle r="2.7" cx="185" cy="363.49" stroke-width="2.5"/>
+<circle r="2.7" cx="203" cy="363.37" stroke-width="2.5"/>
+<circle r="2.7" cx="221" cy="363.37" stroke-width="2.5"/>
+<circle r="2.7" cx="239" cy="363.37" stroke-width="2.5"/>
+<circle r="2.7" cx="257" cy="363.36" stroke-width="2.5"/>
+<circle r="2.7" cx="275" cy="363.36" stroke-width="2.5"/>
+<circle r="2.7" cx="293" cy="363.36" stroke-width="2.5"/>
+<circle r="2.7" cx="311" cy="363.36" stroke-width="2.5"/>
+<circle r="2.7" cx="329" cy="363.36" stroke-width="2.5"/>
+<circle r="2.7" cx="347" cy="363.36" stroke-width="2.5"/>
+<circle r="2.7" cx="365" cy="363.36" stroke-width="2.5"/>
+<circle r="2.7" cx="383" cy="363.36" stroke-width="2.5"/>
+<circle r="2.7" cx="401" cy="363.36" stroke-width="2.5"/>
+<circle r="2.7" cx="419" cy="363.36" stroke-width="2.5"/>
+<circle r="2.7" cx="437" cy="363.36" stroke-width="2.5"/>
+<circle r="2.7" cx="455" cy="363.36" stroke-width="2.5"/>
+<circle r="2.7" cx="473" cy="363.36" stroke-width="2.5"/>
+<circle r="2.7" cx="491" cy="363.36" stroke-width="2.5"/>
+<circle r="2.7" cx="509" cy="363.36" stroke-width="2.5"/>
+<circle r="2.7" cx="527" cy="363.36" stroke-width="2.5"/>
+<circle r="2.7" cx="545" cy="363.35" stroke-width="2.5"/>
+<circle r="2.7" cx="563" cy="363.35" stroke-width="2.5"/>
+<circle r="2.7" cx="581" cy="363.35" stroke-width="2.5"/>
+<circle r="2.7" cx="599" cy="363.35" stroke-width="2.5"/>
+<circle r="4.6" cx="617" cy="363.35" stroke-width="2.5"/>
+</g>
+<text x="637" y="370.35" font-weight="700" fill="#81e2c6" font-size="22">50</text>
+<rect class="hit" x="86" y="105" width="18" height="276"><title>0〜1分   開発者ツールなし 49.4 MiB   開発者ツールあり 108.9 MiB</title></rect>
+<rect class="hit" x="104" y="105" width="18" height="276"><title>1〜2分   開発者ツールなし 49.4 MiB   開発者ツールあり 125.0 MiB</title></rect>
+<rect class="hit" x="122" y="105" width="18" height="276"><title>2〜3分   開発者ツールなし 49.4 MiB   開発者ツールあり 140.2 MiB</title></rect>
+<rect class="hit" x="140" y="105" width="18" height="276"><title>3〜4分   開発者ツールなし 49.5 MiB   開発者ツールあり 165.3 MiB</title></rect>
+<rect class="hit" x="158" y="105" width="18" height="276"><title>4〜5分   開発者ツールなし 49.5 MiB   開発者ツールあり 188.3 MiB</title></rect>
+<rect class="hit" x="176" y="105" width="18" height="276"><title>5〜6分   開発者ツールなし 49.5 MiB   開発者ツールあり 210.6 MiB</title></rect>
+<rect class="hit" x="194" y="105" width="18" height="276"><title>6〜7分   開発者ツールなし 49.9 MiB   開発者ツールあり 239.7 MiB</title></rect>
+<rect class="hit" x="212" y="105" width="18" height="276"><title>7〜8分   開発者ツールなし 49.9 MiB   開発者ツールあり 265.2 MiB</title></rect>
+<rect class="hit" x="230" y="105" width="18" height="276"><title>8〜9分   開発者ツールなし 49.9 MiB   開発者ツールあり 288.8 MiB</title></rect>
+<rect class="hit" x="248" y="105" width="18" height="276"><title>9〜10分   開発者ツールなし 49.9 MiB   開発者ツールあり 310.5 MiB</title></rect>
+<rect class="hit" x="266" y="105" width="18" height="276"><title>10〜11分   開発者ツールなし 49.9 MiB   開発者ツールあり 332.8 MiB</title></rect>
+<rect class="hit" x="284" y="105" width="18" height="276"><title>11〜12分   開発者ツールなし 49.9 MiB   開発者ツールあり 360.1 MiB</title></rect>
+<rect class="hit" x="302" y="105" width="18" height="276"><title>12〜13分   開発者ツールなし 49.9 MiB   開発者ツールあり 381.8 MiB</title></rect>
+<rect class="hit" x="320" y="105" width="18" height="276"><title>13〜14分   開発者ツールなし 49.9 MiB   開発者ツールあり 403.0 MiB</title></rect>
+<rect class="hit" x="338" y="105" width="18" height="276"><title>14〜15分   開発者ツールなし 49.9 MiB   開発者ツールあり 424.6 MiB</title></rect>
+<rect class="hit" x="356" y="105" width="18" height="276"><title>15〜16分   開発者ツールなし 49.9 MiB   開発者ツールあり 447.8 MiB</title></rect>
+<rect class="hit" x="374" y="105" width="18" height="276"><title>16〜17分   開発者ツールなし 49.9 MiB   開発者ツールあり 467.3 MiB</title></rect>
+<rect class="hit" x="392" y="105" width="18" height="276"><title>17〜18分   開発者ツールなし 49.9 MiB   開発者ツールあり 486.4 MiB</title></rect>
+<rect class="hit" x="410" y="105" width="18" height="276"><title>18〜19分   開発者ツールなし 49.9 MiB   開発者ツールあり 512.6 MiB</title></rect>
+<rect class="hit" x="428" y="105" width="18" height="276"><title>19〜20分   開発者ツールなし 49.9 MiB   開発者ツールあり 532.8 MiB</title></rect>
+<rect class="hit" x="446" y="105" width="18" height="276"><title>20〜21分   開発者ツールなし 49.9 MiB   開発者ツールあり 561.1 MiB</title></rect>
+<rect class="hit" x="464" y="105" width="18" height="276"><title>21〜22分   開発者ツールなし 49.9 MiB   開発者ツールあり 580.3 MiB</title></rect>
+<rect class="hit" x="482" y="105" width="18" height="276"><title>22〜23分   開発者ツールなし 49.9 MiB   開発者ツールあり 602.0 MiB</title></rect>
+<rect class="hit" x="500" y="105" width="18" height="276"><title>23〜24分   開発者ツールなし 49.9 MiB   開発者ツールあり 628.4 MiB</title></rect>
+<rect class="hit" x="518" y="105" width="18" height="276"><title>24〜25分   開発者ツールなし 49.9 MiB   開発者ツールあり 646.8 MiB</title></rect>
+<rect class="hit" x="536" y="105" width="18" height="276"><title>25〜26分   開発者ツールなし 49.9 MiB   開発者ツールあり 670.2 MiB</title></rect>
+<rect class="hit" x="554" y="105" width="18" height="276"><title>26〜27分   開発者ツールなし 49.9 MiB   開発者ツールあり 692.7 MiB</title></rect>
+<rect class="hit" x="572" y="105" width="18" height="276"><title>27〜28分   開発者ツールなし 49.9 MiB   開発者ツールあり 716.8 MiB</title></rect>
+<rect class="hit" x="590" y="105" width="18" height="276"><title>28〜29分   開発者ツールなし 49.9 MiB   開発者ツールあり 740.3 MiB</title></rect>
+<rect class="hit" x="608" y="105" width="18" height="276"><title>29〜30分   開発者ツールなし 49.9 MiB   開発者ツールあり 758.9 MiB</title></rect>
+</svg>
+<div class="summary"><div>なし · 0〜1分<b>49.4 <small>MiB</small></b></div>
+<div>なし · 29〜30分<b>49.9 <small>MiB</small></b></div>
+<div>あり · 29〜30分<b>758.9 <small>MiB</small></b></div></div>
+<details><summary>1分ごとの平均値を見る</summary>
+<table><caption>単位はMiB。差は「なし」から「あり」を引いた値。</caption>
+<thead><tr><th scope="col">時間</th><th scope="col">なし</th><th scope="col">あり</th><th scope="col">差</th></tr></thead><tbody>
+<tr><th scope="row">0〜1分</th><td>49.4</td><td>108.9</td><td>-59.5</td></tr>
+<tr><th scope="row">1〜2分</th><td>49.4</td><td>125.0</td><td>-75.5</td></tr>
+<tr><th scope="row">2〜3分</th><td>49.4</td><td>140.2</td><td>-90.8</td></tr>
+<tr><th scope="row">3〜4分</th><td>49.5</td><td>165.3</td><td>-115.9</td></tr>
+<tr><th scope="row">4〜5分</th><td>49.5</td><td>188.3</td><td>-138.8</td></tr>
+<tr><th scope="row">5〜6分</th><td>49.5</td><td>210.6</td><td>-161.2</td></tr>
+<tr><th scope="row">6〜7分</th><td>49.9</td><td>239.7</td><td>-189.8</td></tr>
+<tr><th scope="row">7〜8分</th><td>49.9</td><td>265.2</td><td>-215.3</td></tr>
+<tr><th scope="row">8〜9分</th><td>49.9</td><td>288.8</td><td>-238.9</td></tr>
+<tr><th scope="row">9〜10分</th><td>49.9</td><td>310.5</td><td>-260.5</td></tr>
+<tr><th scope="row">10〜11分</th><td>49.9</td><td>332.8</td><td>-282.9</td></tr>
+<tr><th scope="row">11〜12分</th><td>49.9</td><td>360.1</td><td>-310.2</td></tr>
+<tr><th scope="row">12〜13分</th><td>49.9</td><td>381.8</td><td>-331.9</td></tr>
+<tr><th scope="row">13〜14分</th><td>49.9</td><td>403.0</td><td>-353.1</td></tr>
+<tr><th scope="row">14〜15分</th><td>49.9</td><td>424.6</td><td>-374.7</td></tr>
+<tr><th scope="row">15〜16分</th><td>49.9</td><td>447.8</td><td>-397.9</td></tr>
+<tr><th scope="row">16〜17分</th><td>49.9</td><td>467.3</td><td>-417.4</td></tr>
+<tr><th scope="row">17〜18分</th><td>49.9</td><td>486.4</td><td>-436.5</td></tr>
+<tr><th scope="row">18〜19分</th><td>49.9</td><td>512.6</td><td>-462.7</td></tr>
+<tr><th scope="row">19〜20分</th><td>49.9</td><td>532.8</td><td>-482.9</td></tr>
+<tr><th scope="row">20〜21分</th><td>49.9</td><td>561.1</td><td>-511.2</td></tr>
+<tr><th scope="row">21〜22分</th><td>49.9</td><td>580.3</td><td>-530.4</td></tr>
+<tr><th scope="row">22〜23分</th><td>49.9</td><td>602.0</td><td>-552.1</td></tr>
+<tr><th scope="row">23〜24分</th><td>49.9</td><td>628.4</td><td>-578.5</td></tr>
+<tr><th scope="row">24〜25分</th><td>49.9</td><td>646.8</td><td>-596.8</td></tr>
+<tr><th scope="row">25〜26分</th><td>49.9</td><td>670.2</td><td>-620.3</td></tr>
+<tr><th scope="row">26〜27分</th><td>49.9</td><td>692.7</td><td>-642.8</td></tr>
+<tr><th scope="row">27〜28分</th><td>49.9</td><td>716.8</td><td>-666.9</td></tr>
+<tr><th scope="row">28〜29分</th><td>49.9</td><td>740.3</td><td>-690.4</td></tr>
+<tr><th scope="row">29〜30分</th><td>49.9</td><td>758.9</td><td>-709.0</td></tr>
+</tbody></table></details></section>
+<section id="panel-media" class="plot smedia" aria-label="動画処理">
+<p>圧縮された動画データなどを保持する ladybird-media の使用量です。</p>
+<svg xmlns="http://www.w3.org/2000/svg" lang="ja" width="720" height="432" viewBox="0 0 720 432" role="img" aria-labelledby="title-media desc-media" font-family="system-ui, sans-serif" font-size="21" fill="#c9d6de">
+<title id="title-media">動画処理 (MiB)</title><desc id="desc-media">29〜30分の平均は開発者ツールなしで263.9 MiB、ありで245.1 MiB。</desc>
+<rect x="1" y="1" width="718" height="430" rx="12" fill="#19242e" stroke="#3e505d" stroke-width="2"/>
+<text x="26" y="42" font-weight="650" font-size="26" fill="#f6f5ee">動画処理 (MiB)</text>
+<text x="694" y="41" text-anchor="end" font-size="20">1分平均</text>
+<path d="M28 77h48" stroke="#81e2c6" stroke-width="4"/><text x="88" y="84" fill="#81e2c6" font-weight="600" font-size="22">開発者ツールなし</text>
+<path d="M373 77h48" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 6"/><text x="433" y="84" fill="#ffbf75" font-weight="600" font-size="22">開発者ツールあり</text>
+<path d="M86 378.00h540" stroke="#415360"/><text x="73" y="385.00" text-anchor="end">0</text>
+<path d="M86 334.00h540" stroke="#415360"/><text x="73" y="341.00" text-anchor="end">50</text>
+<path d="M86 290.00h540" stroke="#415360"/><text x="73" y="297.00" text-anchor="end">100</text>
+<path d="M86 246.00h540" stroke="#415360"/><text x="73" y="253.00" text-anchor="end">150</text>
+<path d="M86 202.00h540" stroke="#415360"/><text x="73" y="209.00" text-anchor="end">200</text>
+<path d="M86 158.00h540" stroke="#415360"/><text x="73" y="165.00" text-anchor="end">250</text>
+<path d="M86 114.00h540" stroke="#415360"/><text x="73" y="121.00" text-anchor="end">300</text>
+<path d="M86 378v6" stroke="#90a4b1"/><text x="86" y="411" text-anchor="middle">0</text>
+<path d="M176 378v6" stroke="#90a4b1"/><text x="176" y="411" text-anchor="middle">5</text>
+<path d="M266 378v6" stroke="#90a4b1"/><text x="266" y="411" text-anchor="middle">10</text>
+<path d="M356 378v6" stroke="#90a4b1"/><text x="356" y="411" text-anchor="middle">15</text>
+<path d="M446 378v6" stroke="#90a4b1"/><text x="446" y="411" text-anchor="middle">20</text>
+<path d="M536 378v6" stroke="#90a4b1"/><text x="536" y="411" text-anchor="middle">25</text>
+<path d="M626 378v6" stroke="#90a4b1"/><text x="626" y="411" text-anchor="middle">30分</text>
+<g stroke="#ffbf75" fill="#19242e"><polyline fill="none" points="95,315.54 113,287.58 131,264.34 149,238.99 167,212.34 185,186.80 203,172.22 221,170.41 239,167.81 257,165.75 275,164.79 293,163.72 311,162.70 329,163.83 347,165.15 365,164.83 383,167.70 401,170.61 419,169.78 437,168.15 455,167.13 473,166.32 491,165.23 509,164.22 527,163.54 545,163.26 563,163.08 581,162.77 599,162.58 617,162.33" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="9 6"/>
+<circle r="2.7" cx="95" cy="315.54" stroke-width="2.5"/>
+<circle r="2.7" cx="113" cy="287.58" stroke-width="2.5"/>
+<circle r="2.7" cx="131" cy="264.34" stroke-width="2.5"/>
+<circle r="2.7" cx="149" cy="238.99" stroke-width="2.5"/>
+<circle r="2.7" cx="167" cy="212.34" stroke-width="2.5"/>
+<circle r="2.7" cx="185" cy="186.80" stroke-width="2.5"/>
+<circle r="2.7" cx="203" cy="172.22" stroke-width="2.5"/>
+<circle r="2.7" cx="221" cy="170.41" stroke-width="2.5"/>
+<circle r="2.7" cx="239" cy="167.81" stroke-width="2.5"/>
+<circle r="2.7" cx="257" cy="165.75" stroke-width="2.5"/>
+<circle r="2.7" cx="275" cy="164.79" stroke-width="2.5"/>
+<circle r="2.7" cx="293" cy="163.72" stroke-width="2.5"/>
+<circle r="2.7" cx="311" cy="162.70" stroke-width="2.5"/>
+<circle r="2.7" cx="329" cy="163.83" stroke-width="2.5"/>
+<circle r="2.7" cx="347" cy="165.15" stroke-width="2.5"/>
+<circle r="2.7" cx="365" cy="164.83" stroke-width="2.5"/>
+<circle r="2.7" cx="383" cy="167.70" stroke-width="2.5"/>
+<circle r="2.7" cx="401" cy="170.61" stroke-width="2.5"/>
+<circle r="2.7" cx="419" cy="169.78" stroke-width="2.5"/>
+<circle r="2.7" cx="437" cy="168.15" stroke-width="2.5"/>
+<circle r="2.7" cx="455" cy="167.13" stroke-width="2.5"/>
+<circle r="2.7" cx="473" cy="166.32" stroke-width="2.5"/>
+<circle r="2.7" cx="491" cy="165.23" stroke-width="2.5"/>
+<circle r="2.7" cx="509" cy="164.22" stroke-width="2.5"/>
+<circle r="2.7" cx="527" cy="163.54" stroke-width="2.5"/>
+<circle r="2.7" cx="545" cy="163.26" stroke-width="2.5"/>
+<circle r="2.7" cx="563" cy="163.08" stroke-width="2.5"/>
+<circle r="2.7" cx="581" cy="162.77" stroke-width="2.5"/>
+<circle r="2.7" cx="599" cy="162.58" stroke-width="2.5"/>
+<circle r="4.6" cx="617" cy="162.33" stroke-width="2.5"/>
+</g>
+<text x="637" y="178.33" font-weight="700" fill="#ffbf75" font-size="22">245</text>
+<g stroke="#81e2c6" fill="#19242e"><polyline fill="none" points="95,307.73 113,277.37 131,251.01 149,225.40 167,198.72 185,172.56 203,155.84 221,152.38 239,151.14 257,150.24 275,149.28 293,149.68 311,149.05 329,147.83 347,147.37 365,146.59 383,146.50 401,146.39 419,146.28 437,146.14 455,146.06 473,145.98 491,145.87 509,145.83 527,145.76 545,145.72 563,145.94 581,145.93 599,145.86 617,145.81" stroke-width="3.5" stroke-linejoin="round"/>
+<circle r="2.7" cx="95" cy="307.73" stroke-width="2.5"/>
+<circle r="2.7" cx="113" cy="277.37" stroke-width="2.5"/>
+<circle r="2.7" cx="131" cy="251.01" stroke-width="2.5"/>
+<circle r="2.7" cx="149" cy="225.40" stroke-width="2.5"/>
+<circle r="2.7" cx="167" cy="198.72" stroke-width="2.5"/>
+<circle r="2.7" cx="185" cy="172.56" stroke-width="2.5"/>
+<circle r="2.7" cx="203" cy="155.84" stroke-width="2.5"/>
+<circle r="2.7" cx="221" cy="152.38" stroke-width="2.5"/>
+<circle r="2.7" cx="239" cy="151.14" stroke-width="2.5"/>
+<circle r="2.7" cx="257" cy="150.24" stroke-width="2.5"/>
+<circle r="2.7" cx="275" cy="149.28" stroke-width="2.5"/>
+<circle r="2.7" cx="293" cy="149.68" stroke-width="2.5"/>
+<circle r="2.7" cx="311" cy="149.05" stroke-width="2.5"/>
+<circle r="2.7" cx="329" cy="147.83" stroke-width="2.5"/>
+<circle r="2.7" cx="347" cy="147.37" stroke-width="2.5"/>
+<circle r="2.7" cx="365" cy="146.59" stroke-width="2.5"/>
+<circle r="2.7" cx="383" cy="146.50" stroke-width="2.5"/>
+<circle r="2.7" cx="401" cy="146.39" stroke-width="2.5"/>
+<circle r="2.7" cx="419" cy="146.28" stroke-width="2.5"/>
+<circle r="2.7" cx="437" cy="146.14" stroke-width="2.5"/>
+<circle r="2.7" cx="455" cy="146.06" stroke-width="2.5"/>
+<circle r="2.7" cx="473" cy="145.98" stroke-width="2.5"/>
+<circle r="2.7" cx="491" cy="145.87" stroke-width="2.5"/>
+<circle r="2.7" cx="509" cy="145.83" stroke-width="2.5"/>
+<circle r="2.7" cx="527" cy="145.76" stroke-width="2.5"/>
+<circle r="2.7" cx="545" cy="145.72" stroke-width="2.5"/>
+<circle r="2.7" cx="563" cy="145.94" stroke-width="2.5"/>
+<circle r="2.7" cx="581" cy="145.93" stroke-width="2.5"/>
+<circle r="2.7" cx="599" cy="145.86" stroke-width="2.5"/>
+<circle r="4.6" cx="617" cy="145.81" stroke-width="2.5"/>
+</g>
+<text x="637" y="143.81" font-weight="700" fill="#81e2c6" font-size="22">264</text>
+<rect class="hit" x="86" y="105" width="18" height="276"><title>0〜1分   開発者ツールなし 79.8 MiB   開発者ツールあり 71.0 MiB</title></rect>
+<rect class="hit" x="104" y="105" width="18" height="276"><title>1〜2分   開発者ツールなし 114.3 MiB   開発者ツールあり 102.8 MiB</title></rect>
+<rect class="hit" x="122" y="105" width="18" height="276"><title>2〜3分   開発者ツールなし 144.3 MiB   開発者ツールあり 129.2 MiB</title></rect>
+<rect class="hit" x="140" y="105" width="18" height="276"><title>3〜4分   開発者ツールなし 173.4 MiB   開発者ツールあり 158.0 MiB</title></rect>
+<rect class="hit" x="158" y="105" width="18" height="276"><title>4〜5分   開発者ツールなし 203.7 MiB   開発者ツールあり 188.2 MiB</title></rect>
+<rect class="hit" x="176" y="105" width="18" height="276"><title>5〜6分   開発者ツールなし 233.5 MiB   開発者ツールあり 217.3 MiB</title></rect>
+<rect class="hit" x="194" y="105" width="18" height="276"><title>6〜7分   開発者ツールなし 252.4 MiB   開発者ツールあり 233.8 MiB</title></rect>
+<rect class="hit" x="212" y="105" width="18" height="276"><title>7〜8分   開発者ツールなし 256.4 MiB   開発者ツールあり 235.9 MiB</title></rect>
+<rect class="hit" x="230" y="105" width="18" height="276"><title>8〜9分   開発者ツールなし 257.8 MiB   開発者ツールあり 238.8 MiB</title></rect>
+<rect class="hit" x="248" y="105" width="18" height="276"><title>9〜10分   開発者ツールなし 258.8 MiB   開発者ツールあり 241.2 MiB</title></rect>
+<rect class="hit" x="266" y="105" width="18" height="276"><title>10〜11分   開発者ツールなし 259.9 MiB   開発者ツールあり 242.3 MiB</title></rect>
+<rect class="hit" x="284" y="105" width="18" height="276"><title>11〜12分   開発者ツールなし 259.4 MiB   開発者ツールあり 243.5 MiB</title></rect>
+<rect class="hit" x="302" y="105" width="18" height="276"><title>12〜13分   開発者ツールなし 260.2 MiB   開発者ツールあり 244.7 MiB</title></rect>
+<rect class="hit" x="320" y="105" width="18" height="276"><title>13〜14分   開発者ツールなし 261.6 MiB   開発者ツールあり 243.4 MiB</title></rect>
+<rect class="hit" x="338" y="105" width="18" height="276"><title>14〜15分   開発者ツールなし 262.1 MiB   開発者ツールあり 241.9 MiB</title></rect>
+<rect class="hit" x="356" y="105" width="18" height="276"><title>15〜16分   開発者ツールなし 263.0 MiB   開発者ツールあり 242.2 MiB</title></rect>
+<rect class="hit" x="374" y="105" width="18" height="276"><title>16〜17分   開発者ツールなし 263.1 MiB   開発者ツールあり 239.0 MiB</title></rect>
+<rect class="hit" x="392" y="105" width="18" height="276"><title>17〜18分   開発者ツールなし 263.2 MiB   開発者ツールあり 235.7 MiB</title></rect>
+<rect class="hit" x="410" y="105" width="18" height="276"><title>18〜19分   開発者ツールなし 263.3 MiB   開発者ツールあり 236.6 MiB</title></rect>
+<rect class="hit" x="428" y="105" width="18" height="276"><title>19〜20分   開発者ツールなし 263.5 MiB   開発者ツールあり 238.5 MiB</title></rect>
+<rect class="hit" x="446" y="105" width="18" height="276"><title>20〜21分   開発者ツールなし 263.6 MiB   開発者ツールあり 239.6 MiB</title></rect>
+<rect class="hit" x="464" y="105" width="18" height="276"><title>21〜22分   開発者ツールなし 263.7 MiB   開発者ツールあり 240.6 MiB</title></rect>
+<rect class="hit" x="482" y="105" width="18" height="276"><title>22〜23分   開発者ツールなし 263.8 MiB   開発者ツールあり 241.8 MiB</title></rect>
+<rect class="hit" x="500" y="105" width="18" height="276"><title>23〜24分   開発者ツールなし 263.8 MiB   開発者ツールあり 242.9 MiB</title></rect>
+<rect class="hit" x="518" y="105" width="18" height="276"><title>24〜25分   開発者ツールなし 263.9 MiB   開発者ツールあり 243.7 MiB</title></rect>
+<rect class="hit" x="536" y="105" width="18" height="276"><title>25〜26分   開発者ツールなし 264.0 MiB   開発者ツールあり 244.0 MiB</title></rect>
+<rect class="hit" x="554" y="105" width="18" height="276"><title>26〜27分   開発者ツールなし 263.7 MiB   開発者ツールあり 244.2 MiB</title></rect>
+<rect class="hit" x="572" y="105" width="18" height="276"><title>27〜28分   開発者ツールなし 263.7 MiB   開発者ツールあり 244.6 MiB</title></rect>
+<rect class="hit" x="590" y="105" width="18" height="276"><title>28〜29分   開発者ツールなし 263.8 MiB   開発者ツールあり 244.8 MiB</title></rect>
+<rect class="hit" x="608" y="105" width="18" height="276"><title>29〜30分   開発者ツールなし 263.9 MiB   開発者ツールあり 245.1 MiB</title></rect>
+</svg>
+<div class="summary"><div>なし · 0〜1分<b>79.8 <small>MiB</small></b></div>
+<div>なし · 29〜30分<b>263.9 <small>MiB</small></b></div>
+<div>あり · 29〜30分<b>245.1 <small>MiB</small></b></div></div>
+<details><summary>1分ごとの平均値を見る</summary>
+<table><caption>単位はMiB。差は「なし」から「あり」を引いた値。</caption>
+<thead><tr><th scope="col">時間</th><th scope="col">なし</th><th scope="col">あり</th><th scope="col">差</th></tr></thead><tbody>
+<tr><th scope="row">0〜1分</th><td>79.8</td><td>71.0</td><td>+8.9</td></tr>
+<tr><th scope="row">1〜2分</th><td>114.3</td><td>102.8</td><td>+11.6</td></tr>
+<tr><th scope="row">2〜3分</th><td>144.3</td><td>129.2</td><td>+15.2</td></tr>
+<tr><th scope="row">3〜4分</th><td>173.4</td><td>158.0</td><td>+15.4</td></tr>
+<tr><th scope="row">4〜5分</th><td>203.7</td><td>188.2</td><td>+15.5</td></tr>
+<tr><th scope="row">5〜6分</th><td>233.5</td><td>217.3</td><td>+16.2</td></tr>
+<tr><th scope="row">6〜7分</th><td>252.4</td><td>233.8</td><td>+18.6</td></tr>
+<tr><th scope="row">7〜8分</th><td>256.4</td><td>235.9</td><td>+20.5</td></tr>
+<tr><th scope="row">8〜9分</th><td>257.8</td><td>238.8</td><td>+19.0</td></tr>
+<tr><th scope="row">9〜10分</th><td>258.8</td><td>241.2</td><td>+17.6</td></tr>
+<tr><th scope="row">10〜11分</th><td>259.9</td><td>242.3</td><td>+17.6</td></tr>
+<tr><th scope="row">11〜12分</th><td>259.4</td><td>243.5</td><td>+15.9</td></tr>
+<tr><th scope="row">12〜13分</th><td>260.2</td><td>244.7</td><td>+15.5</td></tr>
+<tr><th scope="row">13〜14分</th><td>261.6</td><td>243.4</td><td>+18.2</td></tr>
+<tr><th scope="row">14〜15分</th><td>262.1</td><td>241.9</td><td>+20.2</td></tr>
+<tr><th scope="row">15〜16分</th><td>263.0</td><td>242.2</td><td>+20.7</td></tr>
+<tr><th scope="row">16〜17分</th><td>263.1</td><td>239.0</td><td>+24.1</td></tr>
+<tr><th scope="row">17〜18分</th><td>263.2</td><td>235.7</td><td>+27.5</td></tr>
+<tr><th scope="row">18〜19分</th><td>263.3</td><td>236.6</td><td>+26.7</td></tr>
+<tr><th scope="row">19〜20分</th><td>263.5</td><td>238.5</td><td>+25.0</td></tr>
+<tr><th scope="row">20〜21分</th><td>263.6</td><td>239.6</td><td>+23.9</td></tr>
+<tr><th scope="row">21〜22分</th><td>263.7</td><td>240.6</td><td>+23.1</td></tr>
+<tr><th scope="row">22〜23分</th><td>263.8</td><td>241.8</td><td>+22.0</td></tr>
+<tr><th scope="row">23〜24分</th><td>263.8</td><td>242.9</td><td>+20.9</td></tr>
+<tr><th scope="row">24〜25分</th><td>263.9</td><td>243.7</td><td>+20.2</td></tr>
+<tr><th scope="row">25〜26分</th><td>264.0</td><td>244.0</td><td>+19.9</td></tr>
+<tr><th scope="row">26〜27分</th><td>263.7</td><td>244.2</td><td>+19.5</td></tr>
+<tr><th scope="row">27〜28分</th><td>263.7</td><td>244.6</td><td>+19.1</td></tr>
+<tr><th scope="row">28〜29分</th><td>263.8</td><td>244.8</td><td>+19.0</td></tr>
+<tr><th scope="row">29〜30分</th><td>263.9</td><td>245.1</td><td>+18.8</td></tr>
+</tbody></table></details></section>
+<section id="panel-render" class="plot srender" aria-label="ページ描画">
+<p>ページを描画する ladybird-render の全プロセスを合計しました。</p>
+<svg xmlns="http://www.w3.org/2000/svg" lang="ja" width="720" height="432" viewBox="0 0 720 432" role="img" aria-labelledby="title-render desc-render" font-family="system-ui, sans-serif" font-size="21" fill="#c9d6de">
+<title id="title-render">ページ描画 (MiB)</title><desc id="desc-render">29〜30分の平均は開発者ツールなしで507.3 MiB、ありで368.4 MiB。</desc>
+<rect x="1" y="1" width="718" height="430" rx="12" fill="#19242e" stroke="#3e505d" stroke-width="2"/>
+<text x="26" y="42" font-weight="650" font-size="26" fill="#f6f5ee">ページ描画 (MiB)</text>
+<text x="694" y="41" text-anchor="end" font-size="20">1分平均</text>
+<path d="M28 77h48" stroke="#81e2c6" stroke-width="4"/><text x="88" y="84" fill="#81e2c6" font-weight="600" font-size="22">開発者ツールなし</text>
+<path d="M373 77h48" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 6"/><text x="433" y="84" fill="#ffbf75" font-weight="600" font-size="22">開発者ツールあり</text>
+<path d="M86 378.00h540" stroke="#415360"/><text x="73" y="385.00" text-anchor="end">0</text>
+<path d="M86 334.00h540" stroke="#415360"/><text x="73" y="341.00" text-anchor="end">100</text>
+<path d="M86 290.00h540" stroke="#415360"/><text x="73" y="297.00" text-anchor="end">200</text>
+<path d="M86 246.00h540" stroke="#415360"/><text x="73" y="253.00" text-anchor="end">300</text>
+<path d="M86 202.00h540" stroke="#415360"/><text x="73" y="209.00" text-anchor="end">400</text>
+<path d="M86 158.00h540" stroke="#415360"/><text x="73" y="165.00" text-anchor="end">500</text>
+<path d="M86 114.00h540" stroke="#415360"/><text x="73" y="121.00" text-anchor="end">600</text>
+<path d="M86 378v6" stroke="#90a4b1"/><text x="86" y="411" text-anchor="middle">0</text>
+<path d="M176 378v6" stroke="#90a4b1"/><text x="176" y="411" text-anchor="middle">5</text>
+<path d="M266 378v6" stroke="#90a4b1"/><text x="266" y="411" text-anchor="middle">10</text>
+<path d="M356 378v6" stroke="#90a4b1"/><text x="356" y="411" text-anchor="middle">15</text>
+<path d="M446 378v6" stroke="#90a4b1"/><text x="446" y="411" text-anchor="middle">20</text>
+<path d="M536 378v6" stroke="#90a4b1"/><text x="536" y="411" text-anchor="middle">25</text>
+<path d="M626 378v6" stroke="#90a4b1"/><text x="626" y="411" text-anchor="middle">30分</text>
+<g stroke="#ffbf75" fill="#19242e"><polyline fill="none" points="95,205.45 113,206.41 131,218.74 149,219.94 167,218.83 185,218.33 203,217.94 221,218.34 239,217.84 257,217.56 275,217.98 293,217.37 311,217.88 329,216.94 347,216.53 365,218.05 383,213.90 401,222.00 419,223.08 437,224.33 455,222.26 473,219.75 491,220.31 509,219.33 527,218.89 545,217.22 563,216.90 581,217.04 599,215.36 617,215.92" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="9 6"/>
+<circle r="2.7" cx="95" cy="205.45" stroke-width="2.5"/>
+<circle r="2.7" cx="113" cy="206.41" stroke-width="2.5"/>
+<circle r="2.7" cx="131" cy="218.74" stroke-width="2.5"/>
+<circle r="2.7" cx="149" cy="219.94" stroke-width="2.5"/>
+<circle r="2.7" cx="167" cy="218.83" stroke-width="2.5"/>
+<circle r="2.7" cx="185" cy="218.33" stroke-width="2.5"/>
+<circle r="2.7" cx="203" cy="217.94" stroke-width="2.5"/>
+<circle r="2.7" cx="221" cy="218.34" stroke-width="2.5"/>
+<circle r="2.7" cx="239" cy="217.84" stroke-width="2.5"/>
+<circle r="2.7" cx="257" cy="217.56" stroke-width="2.5"/>
+<circle r="2.7" cx="275" cy="217.98" stroke-width="2.5"/>
+<circle r="2.7" cx="293" cy="217.37" stroke-width="2.5"/>
+<circle r="2.7" cx="311" cy="217.88" stroke-width="2.5"/>
+<circle r="2.7" cx="329" cy="216.94" stroke-width="2.5"/>
+<circle r="2.7" cx="347" cy="216.53" stroke-width="2.5"/>
+<circle r="2.7" cx="365" cy="218.05" stroke-width="2.5"/>
+<circle r="2.7" cx="383" cy="213.90" stroke-width="2.5"/>
+<circle r="2.7" cx="401" cy="222.00" stroke-width="2.5"/>
+<circle r="2.7" cx="419" cy="223.08" stroke-width="2.5"/>
+<circle r="2.7" cx="437" cy="224.33" stroke-width="2.5"/>
+<circle r="2.7" cx="455" cy="222.26" stroke-width="2.5"/>
+<circle r="2.7" cx="473" cy="219.75" stroke-width="2.5"/>
+<circle r="2.7" cx="491" cy="220.31" stroke-width="2.5"/>
+<circle r="2.7" cx="509" cy="219.33" stroke-width="2.5"/>
+<circle r="2.7" cx="527" cy="218.89" stroke-width="2.5"/>
+<circle r="2.7" cx="545" cy="217.22" stroke-width="2.5"/>
+<circle r="2.7" cx="563" cy="216.90" stroke-width="2.5"/>
+<circle r="2.7" cx="581" cy="217.04" stroke-width="2.5"/>
+<circle r="2.7" cx="599" cy="215.36" stroke-width="2.5"/>
+<circle r="4.6" cx="617" cy="215.92" stroke-width="2.5"/>
+</g>
+<text x="637" y="222.92" font-weight="700" fill="#ffbf75" font-size="22">368</text>
+<g stroke="#81e2c6" fill="#19242e"><polyline fill="none" points="95,165.58 113,163.60 131,160.72 149,162.56 167,160.53 185,161.77 203,161.06 221,161.51 239,162.19 257,158.00 275,161.67 293,162.99 311,161.32 329,162.37 347,161.30 365,161.40 383,161.64 401,160.97 419,160.57 437,160.41 455,161.08 473,161.88 491,160.86 509,161.89 527,159.65 545,161.01 563,160.74 581,159.47 599,161.66 617,154.77" stroke-width="3.5" stroke-linejoin="round"/>
+<circle r="2.7" cx="95" cy="165.58" stroke-width="2.5"/>
+<circle r="2.7" cx="113" cy="163.60" stroke-width="2.5"/>
+<circle r="2.7" cx="131" cy="160.72" stroke-width="2.5"/>
+<circle r="2.7" cx="149" cy="162.56" stroke-width="2.5"/>
+<circle r="2.7" cx="167" cy="160.53" stroke-width="2.5"/>
+<circle r="2.7" cx="185" cy="161.77" stroke-width="2.5"/>
+<circle r="2.7" cx="203" cy="161.06" stroke-width="2.5"/>
+<circle r="2.7" cx="221" cy="161.51" stroke-width="2.5"/>
+<circle r="2.7" cx="239" cy="162.19" stroke-width="2.5"/>
+<circle r="2.7" cx="257" cy="158.00" stroke-width="2.5"/>
+<circle r="2.7" cx="275" cy="161.67" stroke-width="2.5"/>
+<circle r="2.7" cx="293" cy="162.99" stroke-width="2.5"/>
+<circle r="2.7" cx="311" cy="161.32" stroke-width="2.5"/>
+<circle r="2.7" cx="329" cy="162.37" stroke-width="2.5"/>
+<circle r="2.7" cx="347" cy="161.30" stroke-width="2.5"/>
+<circle r="2.7" cx="365" cy="161.40" stroke-width="2.5"/>
+<circle r="2.7" cx="383" cy="161.64" stroke-width="2.5"/>
+<circle r="2.7" cx="401" cy="160.97" stroke-width="2.5"/>
+<circle r="2.7" cx="419" cy="160.57" stroke-width="2.5"/>
+<circle r="2.7" cx="437" cy="160.41" stroke-width="2.5"/>
+<circle r="2.7" cx="455" cy="161.08" stroke-width="2.5"/>
+<circle r="2.7" cx="473" cy="161.88" stroke-width="2.5"/>
+<circle r="2.7" cx="491" cy="160.86" stroke-width="2.5"/>
+<circle r="2.7" cx="509" cy="161.89" stroke-width="2.5"/>
+<circle r="2.7" cx="527" cy="159.65" stroke-width="2.5"/>
+<circle r="2.7" cx="545" cy="161.01" stroke-width="2.5"/>
+<circle r="2.7" cx="563" cy="160.74" stroke-width="2.5"/>
+<circle r="2.7" cx="581" cy="159.47" stroke-width="2.5"/>
+<circle r="2.7" cx="599" cy="161.66" stroke-width="2.5"/>
+<circle r="4.6" cx="617" cy="154.77" stroke-width="2.5"/>
+</g>
+<text x="637" y="161.77" font-weight="700" fill="#81e2c6" font-size="22">507</text>
+<rect class="hit" x="86" y="105" width="18" height="276"><title>0〜1分   開発者ツールなし 482.8 MiB   開発者ツールあり 392.2 MiB</title></rect>
+<rect class="hit" x="104" y="105" width="18" height="276"><title>1〜2分   開発者ツールなし 487.3 MiB   開発者ツールあり 390.0 MiB</title></rect>
+<rect class="hit" x="122" y="105" width="18" height="276"><title>2〜3分   開発者ツールなし 493.8 MiB   開発者ツールあり 362.0 MiB</title></rect>
+<rect class="hit" x="140" y="105" width="18" height="276"><title>3〜4分   開発者ツールなし 489.6 MiB   開発者ツールあり 359.2 MiB</title></rect>
+<rect class="hit" x="158" y="105" width="18" height="276"><title>4〜5分   開発者ツールなし 494.2 MiB   開発者ツールあり 361.8 MiB</title></rect>
+<rect class="hit" x="176" y="105" width="18" height="276"><title>5〜6分   開発者ツールなし 491.4 MiB   開発者ツールあり 362.9 MiB</title></rect>
+<rect class="hit" x="194" y="105" width="18" height="276"><title>6〜7分   開発者ツールなし 493.1 MiB   開発者ツールあり 363.8 MiB</title></rect>
+<rect class="hit" x="212" y="105" width="18" height="276"><title>7〜8分   開発者ツールなし 492.0 MiB   開発者ツールあり 362.9 MiB</title></rect>
+<rect class="hit" x="230" y="105" width="18" height="276"><title>8〜9分   開発者ツールなし 490.5 MiB   開発者ツールあり 364.0 MiB</title></rect>
+<rect class="hit" x="248" y="105" width="18" height="276"><title>9〜10分   開発者ツールなし 500.0 MiB   開発者ツールあり 364.6 MiB</title></rect>
+<rect class="hit" x="266" y="105" width="18" height="276"><title>10〜11分   開発者ツールなし 491.6 MiB   開発者ツールあり 363.7 MiB</title></rect>
+<rect class="hit" x="284" y="105" width="18" height="276"><title>11〜12分   開発者ツールなし 488.6 MiB   開発者ツールあり 365.1 MiB</title></rect>
+<rect class="hit" x="302" y="105" width="18" height="276"><title>12〜13分   開発者ツールなし 492.4 MiB   開発者ツールあり 363.9 MiB</title></rect>
+<rect class="hit" x="320" y="105" width="18" height="276"><title>13〜14分   開発者ツールなし 490.1 MiB   開発者ツールあり 366.1 MiB</title></rect>
+<rect class="hit" x="338" y="105" width="18" height="276"><title>14〜15分   開発者ツールなし 492.5 MiB   開発者ツールあり 367.0 MiB</title></rect>
+<rect class="hit" x="356" y="105" width="18" height="276"><title>15〜16分   開発者ツールなし 492.3 MiB   開発者ツールあり 363.5 MiB</title></rect>
+<rect class="hit" x="374" y="105" width="18" height="276"><title>16〜17分   開発者ツールなし 491.7 MiB   開発者ツールあり 373.0 MiB</title></rect>
+<rect class="hit" x="392" y="105" width="18" height="276"><title>17〜18分   開発者ツールなし 493.3 MiB   開発者ツールあり 354.5 MiB</title></rect>
+<rect class="hit" x="410" y="105" width="18" height="276"><title>18〜19分   開発者ツールなし 494.1 MiB   開発者ツールあり 352.1 MiB</title></rect>
+<rect class="hit" x="428" y="105" width="18" height="276"><title>19〜20分   開発者ツールなし 494.5 MiB   開発者ツールあり 349.2 MiB</title></rect>
+<rect class="hit" x="446" y="105" width="18" height="276"><title>20〜21分   開発者ツールなし 493.0 MiB   開発者ツールあり 354.0 MiB</title></rect>
+<rect class="hit" x="464" y="105" width="18" height="276"><title>21〜22分   開発者ツールなし 491.2 MiB   開発者ツールあり 359.7 MiB</title></rect>
+<rect class="hit" x="482" y="105" width="18" height="276"><title>22〜23分   開発者ツールなし 493.5 MiB   開発者ツールあり 358.4 MiB</title></rect>
+<rect class="hit" x="500" y="105" width="18" height="276"><title>23〜24分   開発者ツールなし 491.2 MiB   開発者ツールあり 360.6 MiB</title></rect>
+<rect class="hit" x="518" y="105" width="18" height="276"><title>24〜25分   開発者ツールなし 496.2 MiB   開発者ツールあり 361.6 MiB</title></rect>
+<rect class="hit" x="536" y="105" width="18" height="276"><title>25〜26分   開発者ツールなし 493.1 MiB   開発者ツールあり 365.4 MiB</title></rect>
+<rect class="hit" x="554" y="105" width="18" height="276"><title>26〜27分   開発者ツールなし 493.8 MiB   開発者ツールあり 366.1 MiB</title></rect>
+<rect class="hit" x="572" y="105" width="18" height="276"><title>27〜28分   開発者ツールなし 496.7 MiB   開発者ツールあり 365.8 MiB</title></rect>
+<rect class="hit" x="590" y="105" width="18" height="276"><title>28〜29分   開発者ツールなし 491.7 MiB   開発者ツールあり 369.6 MiB</title></rect>
+<rect class="hit" x="608" y="105" width="18" height="276"><title>29〜30分   開発者ツールなし 507.3 MiB   開発者ツールあり 368.4 MiB</title></rect>
+</svg>
+<div class="summary"><div>なし · 0〜1分<b>482.8 <small>MiB</small></b></div>
+<div>なし · 29〜30分<b>507.3 <small>MiB</small></b></div>
+<div>あり · 29〜30分<b>368.4 <small>MiB</small></b></div></div>
+<details><summary>1分ごとの平均値を見る</summary>
+<table><caption>単位はMiB。差は「なし」から「あり」を引いた値。</caption>
+<thead><tr><th scope="col">時間</th><th scope="col">なし</th><th scope="col">あり</th><th scope="col">差</th></tr></thead><tbody>
+<tr><th scope="row">0〜1分</th><td>482.8</td><td>392.2</td><td>+90.6</td></tr>
+<tr><th scope="row">1〜2分</th><td>487.3</td><td>390.0</td><td>+97.3</td></tr>
+<tr><th scope="row">2〜3分</th><td>493.8</td><td>362.0</td><td>+131.9</td></tr>
+<tr><th scope="row">3〜4分</th><td>489.6</td><td>359.2</td><td>+130.4</td></tr>
+<tr><th scope="row">4〜5分</th><td>494.2</td><td>361.8</td><td>+132.5</td></tr>
+<tr><th scope="row">5〜6分</th><td>491.4</td><td>362.9</td><td>+128.6</td></tr>
+<tr><th scope="row">6〜7分</th><td>493.1</td><td>363.8</td><td>+129.3</td></tr>
+<tr><th scope="row">7〜8分</th><td>492.0</td><td>362.9</td><td>+129.1</td></tr>
+<tr><th scope="row">8〜9分</th><td>490.5</td><td>364.0</td><td>+126.5</td></tr>
+<tr><th scope="row">9〜10分</th><td>500.0</td><td>364.6</td><td>+135.4</td></tr>
+<tr><th scope="row">10〜11分</th><td>491.6</td><td>363.7</td><td>+128.0</td></tr>
+<tr><th scope="row">11〜12分</th><td>488.6</td><td>365.1</td><td>+123.6</td></tr>
+<tr><th scope="row">12〜13分</th><td>492.4</td><td>363.9</td><td>+128.6</td></tr>
+<tr><th scope="row">13〜14分</th><td>490.1</td><td>366.1</td><td>+124.0</td></tr>
+<tr><th scope="row">14〜15分</th><td>492.5</td><td>367.0</td><td>+125.5</td></tr>
+<tr><th scope="row">15〜16分</th><td>492.3</td><td>363.5</td><td>+128.7</td></tr>
+<tr><th scope="row">16〜17分</th><td>491.7</td><td>373.0</td><td>+118.8</td></tr>
+<tr><th scope="row">17〜18分</th><td>493.3</td><td>354.5</td><td>+138.7</td></tr>
+<tr><th scope="row">18〜19分</th><td>494.1</td><td>352.1</td><td>+142.0</td></tr>
+<tr><th scope="row">19〜20分</th><td>494.5</td><td>349.2</td><td>+145.3</td></tr>
+<tr><th scope="row">20〜21分</th><td>493.0</td><td>354.0</td><td>+139.0</td></tr>
+<tr><th scope="row">21〜22分</th><td>491.2</td><td>359.7</td><td>+131.5</td></tr>
+<tr><th scope="row">22〜23分</th><td>493.5</td><td>358.4</td><td>+135.1</td></tr>
+<tr><th scope="row">23〜24分</th><td>491.2</td><td>360.6</td><td>+130.6</td></tr>
+<tr><th scope="row">24〜25分</th><td>496.2</td><td>361.6</td><td>+134.6</td></tr>
+<tr><th scope="row">25〜26分</th><td>493.1</td><td>365.4</td><td>+127.7</td></tr>
+<tr><th scope="row">26〜27分</th><td>493.8</td><td>366.1</td><td>+127.6</td></tr>
+<tr><th scope="row">27〜28分</th><td>496.7</td><td>365.8</td><td>+130.9</td></tr>
+<tr><th scope="row">28〜29分</th><td>491.7</td><td>369.6</td><td>+122.1</td></tr>
+<tr><th scope="row">29〜30分</th><td>507.3</td><td>368.4</td><td>+139.0</td></tr>
+</tbody></table></details></section>
+<section id="panel-gpu" class="plot sgpu" aria-label="GPU描画">
+<p>ladybird-gpu が使うメインメモリです。グラフィックスメモリ（VRAM）は含みません。</p>
+<svg xmlns="http://www.w3.org/2000/svg" lang="ja" width="720" height="432" viewBox="0 0 720 432" role="img" aria-labelledby="title-gpu desc-gpu" font-family="system-ui, sans-serif" font-size="21" fill="#c9d6de">
+<title id="title-gpu">GPU描画用の主記憶 (MiB)</title><desc id="desc-gpu">29〜30分の平均は開発者ツールなしで91.8 MiB、ありで81.3 MiB。</desc>
+<rect x="1" y="1" width="718" height="430" rx="12" fill="#19242e" stroke="#3e505d" stroke-width="2"/>
+<text x="26" y="42" font-weight="650" font-size="26" fill="#f6f5ee">GPU描画用の主記憶 (MiB)</text>
+<text x="694" y="41" text-anchor="end" font-size="20">1分平均</text>
+<path d="M28 77h48" stroke="#81e2c6" stroke-width="4"/><text x="88" y="84" fill="#81e2c6" font-weight="600" font-size="22">開発者ツールなし</text>
+<path d="M373 77h48" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 6"/><text x="433" y="84" fill="#ffbf75" font-weight="600" font-size="22">開発者ツールあり</text>
+<path d="M86 378.00h540" stroke="#415360"/><text x="73" y="385.00" text-anchor="end">0</text>
+<path d="M86 334.00h540" stroke="#415360"/><text x="73" y="341.00" text-anchor="end">20</text>
+<path d="M86 290.00h540" stroke="#415360"/><text x="73" y="297.00" text-anchor="end">40</text>
+<path d="M86 246.00h540" stroke="#415360"/><text x="73" y="253.00" text-anchor="end">60</text>
+<path d="M86 202.00h540" stroke="#415360"/><text x="73" y="209.00" text-anchor="end">80</text>
+<path d="M86 158.00h540" stroke="#415360"/><text x="73" y="165.00" text-anchor="end">100</text>
+<path d="M86 114.00h540" stroke="#415360"/><text x="73" y="121.00" text-anchor="end">120</text>
+<path d="M86 378v6" stroke="#90a4b1"/><text x="86" y="411" text-anchor="middle">0</text>
+<path d="M176 378v6" stroke="#90a4b1"/><text x="176" y="411" text-anchor="middle">5</text>
+<path d="M266 378v6" stroke="#90a4b1"/><text x="266" y="411" text-anchor="middle">10</text>
+<path d="M356 378v6" stroke="#90a4b1"/><text x="356" y="411" text-anchor="middle">15</text>
+<path d="M446 378v6" stroke="#90a4b1"/><text x="446" y="411" text-anchor="middle">20</text>
+<path d="M536 378v6" stroke="#90a4b1"/><text x="536" y="411" text-anchor="middle">25</text>
+<path d="M626 378v6" stroke="#90a4b1"/><text x="626" y="411" text-anchor="middle">30分</text>
+<g stroke="#ffbf75" fill="#19242e"><polyline fill="none" points="95,195.20 113,196.94 131,198.68 149,198.68 167,198.68 185,198.68 203,198.68 221,198.68 239,198.68 257,198.68 275,198.70 293,198.74 311,199.03 329,199.45 347,199.49 365,199.60 383,198.39 401,197.84 419,197.84 437,197.84 455,197.84 473,197.84 491,197.84 509,197.84 527,197.84 545,197.84 563,199.10 581,199.16 599,199.16 617,199.16" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="9 6"/>
+<circle r="2.7" cx="95" cy="195.20" stroke-width="2.5"/>
+<circle r="2.7" cx="113" cy="196.94" stroke-width="2.5"/>
+<circle r="2.7" cx="131" cy="198.68" stroke-width="2.5"/>
+<circle r="2.7" cx="149" cy="198.68" stroke-width="2.5"/>
+<circle r="2.7" cx="167" cy="198.68" stroke-width="2.5"/>
+<circle r="2.7" cx="185" cy="198.68" stroke-width="2.5"/>
+<circle r="2.7" cx="203" cy="198.68" stroke-width="2.5"/>
+<circle r="2.7" cx="221" cy="198.68" stroke-width="2.5"/>
+<circle r="2.7" cx="239" cy="198.68" stroke-width="2.5"/>
+<circle r="2.7" cx="257" cy="198.68" stroke-width="2.5"/>
+<circle r="2.7" cx="275" cy="198.70" stroke-width="2.5"/>
+<circle r="2.7" cx="293" cy="198.74" stroke-width="2.5"/>
+<circle r="2.7" cx="311" cy="199.03" stroke-width="2.5"/>
+<circle r="2.7" cx="329" cy="199.45" stroke-width="2.5"/>
+<circle r="2.7" cx="347" cy="199.49" stroke-width="2.5"/>
+<circle r="2.7" cx="365" cy="199.60" stroke-width="2.5"/>
+<circle r="2.7" cx="383" cy="198.39" stroke-width="2.5"/>
+<circle r="2.7" cx="401" cy="197.84" stroke-width="2.5"/>
+<circle r="2.7" cx="419" cy="197.84" stroke-width="2.5"/>
+<circle r="2.7" cx="437" cy="197.84" stroke-width="2.5"/>
+<circle r="2.7" cx="455" cy="197.84" stroke-width="2.5"/>
+<circle r="2.7" cx="473" cy="197.84" stroke-width="2.5"/>
+<circle r="2.7" cx="491" cy="197.84" stroke-width="2.5"/>
+<circle r="2.7" cx="509" cy="197.84" stroke-width="2.5"/>
+<circle r="2.7" cx="527" cy="197.84" stroke-width="2.5"/>
+<circle r="2.7" cx="545" cy="197.84" stroke-width="2.5"/>
+<circle r="2.7" cx="563" cy="199.10" stroke-width="2.5"/>
+<circle r="2.7" cx="581" cy="199.16" stroke-width="2.5"/>
+<circle r="2.7" cx="599" cy="199.16" stroke-width="2.5"/>
+<circle r="4.6" cx="617" cy="199.16" stroke-width="2.5"/>
+</g>
+<text x="637" y="215.16" font-weight="700" fill="#ffbf75" font-size="22">81</text>
+<g stroke="#81e2c6" fill="#19242e"><polyline fill="none" points="95,179.19 113,179.12 131,179.12 149,179.12 167,179.12 185,179.12 203,179.10 221,179.08 239,179.08 257,179.08 275,179.08 293,179.08 311,179.08 329,179.08 347,179.08 365,179.08 383,176.24 401,176.06 419,176.06 437,176.06 455,176.06 473,176.06 491,176.06 509,176.06 527,176.06 545,176.06 563,176.06 581,176.06 599,176.06 617,176.06" stroke-width="3.5" stroke-linejoin="round"/>
+<circle r="2.7" cx="95" cy="179.19" stroke-width="2.5"/>
+<circle r="2.7" cx="113" cy="179.12" stroke-width="2.5"/>
+<circle r="2.7" cx="131" cy="179.12" stroke-width="2.5"/>
+<circle r="2.7" cx="149" cy="179.12" stroke-width="2.5"/>
+<circle r="2.7" cx="167" cy="179.12" stroke-width="2.5"/>
+<circle r="2.7" cx="185" cy="179.12" stroke-width="2.5"/>
+<circle r="2.7" cx="203" cy="179.10" stroke-width="2.5"/>
+<circle r="2.7" cx="221" cy="179.08" stroke-width="2.5"/>
+<circle r="2.7" cx="239" cy="179.08" stroke-width="2.5"/>
+<circle r="2.7" cx="257" cy="179.08" stroke-width="2.5"/>
+<circle r="2.7" cx="275" cy="179.08" stroke-width="2.5"/>
+<circle r="2.7" cx="293" cy="179.08" stroke-width="2.5"/>
+<circle r="2.7" cx="311" cy="179.08" stroke-width="2.5"/>
+<circle r="2.7" cx="329" cy="179.08" stroke-width="2.5"/>
+<circle r="2.7" cx="347" cy="179.08" stroke-width="2.5"/>
+<circle r="2.7" cx="365" cy="179.08" stroke-width="2.5"/>
+<circle r="2.7" cx="383" cy="176.24" stroke-width="2.5"/>
+<circle r="2.7" cx="401" cy="176.06" stroke-width="2.5"/>
+<circle r="2.7" cx="419" cy="176.06" stroke-width="2.5"/>
+<circle r="2.7" cx="437" cy="176.06" stroke-width="2.5"/>
+<circle r="2.7" cx="455" cy="176.06" stroke-width="2.5"/>
+<circle r="2.7" cx="473" cy="176.06" stroke-width="2.5"/>
+<circle r="2.7" cx="491" cy="176.06" stroke-width="2.5"/>
+<circle r="2.7" cx="509" cy="176.06" stroke-width="2.5"/>
+<circle r="2.7" cx="527" cy="176.06" stroke-width="2.5"/>
+<circle r="2.7" cx="545" cy="176.06" stroke-width="2.5"/>
+<circle r="2.7" cx="563" cy="176.06" stroke-width="2.5"/>
+<circle r="2.7" cx="581" cy="176.06" stroke-width="2.5"/>
+<circle r="2.7" cx="599" cy="176.06" stroke-width="2.5"/>
+<circle r="4.6" cx="617" cy="176.06" stroke-width="2.5"/>
+</g>
+<text x="637" y="174.06" font-weight="700" fill="#81e2c6" font-size="22">92</text>
+<rect class="hit" x="86" y="105" width="18" height="276"><title>0〜1分   開発者ツールなし 90.4 MiB   開発者ツールあり 83.1 MiB</title></rect>
+<rect class="hit" x="104" y="105" width="18" height="276"><title>1〜2分   開発者ツールなし 90.4 MiB   開発者ツールあり 82.3 MiB</title></rect>
+<rect class="hit" x="122" y="105" width="18" height="276"><title>2〜3分   開発者ツールなし 90.4 MiB   開発者ツールあり 81.5 MiB</title></rect>
+<rect class="hit" x="140" y="105" width="18" height="276"><title>3〜4分   開発者ツールなし 90.4 MiB   開発者ツールあり 81.5 MiB</title></rect>
+<rect class="hit" x="158" y="105" width="18" height="276"><title>4〜5分   開発者ツールなし 90.4 MiB   開発者ツールあり 81.5 MiB</title></rect>
+<rect class="hit" x="176" y="105" width="18" height="276"><title>5〜6分   開発者ツールなし 90.4 MiB   開発者ツールあり 81.5 MiB</title></rect>
+<rect class="hit" x="194" y="105" width="18" height="276"><title>6〜7分   開発者ツールなし 90.4 MiB   開発者ツールあり 81.5 MiB</title></rect>
+<rect class="hit" x="212" y="105" width="18" height="276"><title>7〜8分   開発者ツールなし 90.4 MiB   開発者ツールあり 81.5 MiB</title></rect>
+<rect class="hit" x="230" y="105" width="18" height="276"><title>8〜9分   開発者ツールなし 90.4 MiB   開発者ツールあり 81.5 MiB</title></rect>
+<rect class="hit" x="248" y="105" width="18" height="276"><title>9〜10分   開発者ツールなし 90.4 MiB   開発者ツールあり 81.5 MiB</title></rect>
+<rect class="hit" x="266" y="105" width="18" height="276"><title>10〜11分   開発者ツールなし 90.4 MiB   開発者ツールあり 81.5 MiB</title></rect>
+<rect class="hit" x="284" y="105" width="18" height="276"><title>11〜12分   開発者ツールなし 90.4 MiB   開発者ツールあり 81.5 MiB</title></rect>
+<rect class="hit" x="302" y="105" width="18" height="276"><title>12〜13分   開発者ツールなし 90.4 MiB   開発者ツールあり 81.3 MiB</title></rect>
+<rect class="hit" x="320" y="105" width="18" height="276"><title>13〜14分   開発者ツールなし 90.4 MiB   開発者ツールあり 81.2 MiB</title></rect>
+<rect class="hit" x="338" y="105" width="18" height="276"><title>14〜15分   開発者ツールなし 90.4 MiB   開発者ツールあり 81.1 MiB</title></rect>
+<rect class="hit" x="356" y="105" width="18" height="276"><title>15〜16分   開発者ツールなし 90.4 MiB   開発者ツールあり 81.1 MiB</title></rect>
+<rect class="hit" x="374" y="105" width="18" height="276"><title>16〜17分   開発者ツールなし 91.7 MiB   開発者ツールあり 81.6 MiB</title></rect>
+<rect class="hit" x="392" y="105" width="18" height="276"><title>17〜18分   開発者ツールなし 91.8 MiB   開発者ツールあり 81.9 MiB</title></rect>
+<rect class="hit" x="410" y="105" width="18" height="276"><title>18〜19分   開発者ツールなし 91.8 MiB   開発者ツールあり 81.9 MiB</title></rect>
+<rect class="hit" x="428" y="105" width="18" height="276"><title>19〜20分   開発者ツールなし 91.8 MiB   開発者ツールあり 81.9 MiB</title></rect>
+<rect class="hit" x="446" y="105" width="18" height="276"><title>20〜21分   開発者ツールなし 91.8 MiB   開発者ツールあり 81.9 MiB</title></rect>
+<rect class="hit" x="464" y="105" width="18" height="276"><title>21〜22分   開発者ツールなし 91.8 MiB   開発者ツールあり 81.9 MiB</title></rect>
+<rect class="hit" x="482" y="105" width="18" height="276"><title>22〜23分   開発者ツールなし 91.8 MiB   開発者ツールあり 81.9 MiB</title></rect>
+<rect class="hit" x="500" y="105" width="18" height="276"><title>23〜24分   開発者ツールなし 91.8 MiB   開発者ツールあり 81.9 MiB</title></rect>
+<rect class="hit" x="518" y="105" width="18" height="276"><title>24〜25分   開発者ツールなし 91.8 MiB   開発者ツールあり 81.9 MiB</title></rect>
+<rect class="hit" x="536" y="105" width="18" height="276"><title>25〜26分   開発者ツールなし 91.8 MiB   開発者ツールあり 81.9 MiB</title></rect>
+<rect class="hit" x="554" y="105" width="18" height="276"><title>26〜27分   開発者ツールなし 91.8 MiB   開発者ツールあり 81.3 MiB</title></rect>
+<rect class="hit" x="572" y="105" width="18" height="276"><title>27〜28分   開発者ツールなし 91.8 MiB   開発者ツールあり 81.3 MiB</title></rect>
+<rect class="hit" x="590" y="105" width="18" height="276"><title>28〜29分   開発者ツールなし 91.8 MiB   開発者ツールあり 81.3 MiB</title></rect>
+<rect class="hit" x="608" y="105" width="18" height="276"><title>29〜30分   開発者ツールなし 91.8 MiB   開発者ツールあり 81.3 MiB</title></rect>
+</svg>
+<div class="summary"><div>なし · 0〜1分<b>90.4 <small>MiB</small></b></div>
+<div>なし · 29〜30分<b>91.8 <small>MiB</small></b></div>
+<div>あり · 29〜30分<b>81.3 <small>MiB</small></b></div></div>
+<details><summary>1分ごとの平均値を見る</summary>
+<table><caption>単位はMiB。差は「なし」から「あり」を引いた値。</caption>
+<thead><tr><th scope="col">時間</th><th scope="col">なし</th><th scope="col">あり</th><th scope="col">差</th></tr></thead><tbody>
+<tr><th scope="row">0〜1分</th><td>90.4</td><td>83.1</td><td>+7.3</td></tr>
+<tr><th scope="row">1〜2分</th><td>90.4</td><td>82.3</td><td>+8.1</td></tr>
+<tr><th scope="row">2〜3分</th><td>90.4</td><td>81.5</td><td>+8.9</td></tr>
+<tr><th scope="row">3〜4分</th><td>90.4</td><td>81.5</td><td>+8.9</td></tr>
+<tr><th scope="row">4〜5分</th><td>90.4</td><td>81.5</td><td>+8.9</td></tr>
+<tr><th scope="row">5〜6分</th><td>90.4</td><td>81.5</td><td>+8.9</td></tr>
+<tr><th scope="row">6〜7分</th><td>90.4</td><td>81.5</td><td>+8.9</td></tr>
+<tr><th scope="row">7〜8分</th><td>90.4</td><td>81.5</td><td>+8.9</td></tr>
+<tr><th scope="row">8〜9分</th><td>90.4</td><td>81.5</td><td>+8.9</td></tr>
+<tr><th scope="row">9〜10分</th><td>90.4</td><td>81.5</td><td>+8.9</td></tr>
+<tr><th scope="row">10〜11分</th><td>90.4</td><td>81.5</td><td>+8.9</td></tr>
+<tr><th scope="row">11〜12分</th><td>90.4</td><td>81.5</td><td>+8.9</td></tr>
+<tr><th scope="row">12〜13分</th><td>90.4</td><td>81.3</td><td>+9.1</td></tr>
+<tr><th scope="row">13〜14分</th><td>90.4</td><td>81.2</td><td>+9.3</td></tr>
+<tr><th scope="row">14〜15分</th><td>90.4</td><td>81.1</td><td>+9.3</td></tr>
+<tr><th scope="row">15〜16分</th><td>90.4</td><td>81.1</td><td>+9.3</td></tr>
+<tr><th scope="row">16〜17分</th><td>91.7</td><td>81.6</td><td>+10.1</td></tr>
+<tr><th scope="row">17〜18分</th><td>91.8</td><td>81.9</td><td>+9.9</td></tr>
+<tr><th scope="row">18〜19分</th><td>91.8</td><td>81.9</td><td>+9.9</td></tr>
+<tr><th scope="row">19〜20分</th><td>91.8</td><td>81.9</td><td>+9.9</td></tr>
+<tr><th scope="row">20〜21分</th><td>91.8</td><td>81.9</td><td>+9.9</td></tr>
+<tr><th scope="row">21〜22分</th><td>91.8</td><td>81.9</td><td>+9.9</td></tr>
+<tr><th scope="row">22〜23分</th><td>91.8</td><td>81.9</td><td>+9.9</td></tr>
+<tr><th scope="row">23〜24分</th><td>91.8</td><td>81.9</td><td>+9.9</td></tr>
+<tr><th scope="row">24〜25分</th><td>91.8</td><td>81.9</td><td>+9.9</td></tr>
+<tr><th scope="row">25〜26分</th><td>91.8</td><td>81.9</td><td>+9.9</td></tr>
+<tr><th scope="row">26〜27分</th><td>91.8</td><td>81.3</td><td>+10.5</td></tr>
+<tr><th scope="row">27〜28分</th><td>91.8</td><td>81.3</td><td>+10.5</td></tr>
+<tr><th scope="row">28〜29分</th><td>91.8</td><td>81.3</td><td>+10.5</td></tr>
+<tr><th scope="row">29〜30分</th><td>91.8</td><td>81.3</td><td>+10.5</td></tr>
+</tbody></table></details></section>
+<section id="panel-all_Pss" class="plot sall_Pss" aria-label="RAMのみ">
+<p>Ladybird全体のPSSです。スワップに移った分は除きます。</p>
+<svg xmlns="http://www.w3.org/2000/svg" lang="ja" width="720" height="432" viewBox="0 0 720 432" role="img" aria-labelledby="title-all_Pss desc-all_Pss" font-family="system-ui, sans-serif" font-size="21" fill="#c9d6de">
+<title id="title-all_Pss">LadybirdのRAM使用量 (MiB)</title><desc id="desc-all_Pss">29〜30分の平均は開発者ツールなしで1,061.7 MiB、ありで1,500.3 MiB。</desc>
+<rect x="1" y="1" width="718" height="430" rx="12" fill="#19242e" stroke="#3e505d" stroke-width="2"/>
+<text x="26" y="42" font-weight="650" font-size="26" fill="#f6f5ee">LadybirdのRAM使用量 (MiB)</text>
+<text x="694" y="41" text-anchor="end" font-size="20">1分平均</text>
+<path d="M28 77h48" stroke="#81e2c6" stroke-width="4"/><text x="88" y="84" fill="#81e2c6" font-weight="600" font-size="22">開発者ツールなし</text>
+<path d="M373 77h48" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 6"/><text x="433" y="84" fill="#ffbf75" font-weight="600" font-size="22">開発者ツールあり</text>
+<path d="M86 378.00h540" stroke="#415360"/><text x="73" y="385.00" text-anchor="end">0</text>
+<path d="M86 334.00h540" stroke="#415360"/><text x="73" y="341.00" text-anchor="end">300</text>
+<path d="M86 290.00h540" stroke="#415360"/><text x="73" y="297.00" text-anchor="end">600</text>
+<path d="M86 246.00h540" stroke="#415360"/><text x="73" y="253.00" text-anchor="end">900</text>
+<path d="M86 202.00h540" stroke="#415360"/><text x="73" y="209.00" text-anchor="end">1,200</text>
+<path d="M86 158.00h540" stroke="#415360"/><text x="73" y="165.00" text-anchor="end">1,500</text>
+<path d="M86 114.00h540" stroke="#415360"/><text x="73" y="121.00" text-anchor="end">1,800</text>
+<path d="M86 378v6" stroke="#90a4b1"/><text x="86" y="411" text-anchor="middle">0</text>
+<path d="M176 378v6" stroke="#90a4b1"/><text x="176" y="411" text-anchor="middle">5</text>
+<path d="M266 378v6" stroke="#90a4b1"/><text x="266" y="411" text-anchor="middle">10</text>
+<path d="M356 378v6" stroke="#90a4b1"/><text x="356" y="411" text-anchor="middle">15</text>
+<path d="M446 378v6" stroke="#90a4b1"/><text x="446" y="411" text-anchor="middle">20</text>
+<path d="M536 378v6" stroke="#90a4b1"/><text x="536" y="411" text-anchor="middle">25</text>
+<path d="M626 378v6" stroke="#90a4b1"/><text x="626" y="411" text-anchor="middle">30分</text>
+<g stroke="#ffbf75" fill="#19242e"><polyline fill="none" points="95,259.74 113,253.91 131,252.17 149,244.68 167,236.43 185,228.75 203,221.64 221,217.65 239,213.74 257,210.07 275,206.80 293,202.92 311,200.46 329,201.25 347,200.16 365,197.42 383,193.21 401,194.24 419,190.50 437,187.53 455,182.58 473,179.13 491,176.44 509,172.09 527,169.44 545,168.29 563,166.44 581,164.64 599,160.57 617,157.95" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="9 6"/>
+<circle r="2.7" cx="95" cy="259.74" stroke-width="2.5"/>
+<circle r="2.7" cx="113" cy="253.91" stroke-width="2.5"/>
+<circle r="2.7" cx="131" cy="252.17" stroke-width="2.5"/>
+<circle r="2.7" cx="149" cy="244.68" stroke-width="2.5"/>
+<circle r="2.7" cx="167" cy="236.43" stroke-width="2.5"/>
+<circle r="2.7" cx="185" cy="228.75" stroke-width="2.5"/>
+<circle r="2.7" cx="203" cy="221.64" stroke-width="2.5"/>
+<circle r="2.7" cx="221" cy="217.65" stroke-width="2.5"/>
+<circle r="2.7" cx="239" cy="213.74" stroke-width="2.5"/>
+<circle r="2.7" cx="257" cy="210.07" stroke-width="2.5"/>
+<circle r="2.7" cx="275" cy="206.80" stroke-width="2.5"/>
+<circle r="2.7" cx="293" cy="202.92" stroke-width="2.5"/>
+<circle r="2.7" cx="311" cy="200.46" stroke-width="2.5"/>
+<circle r="2.7" cx="329" cy="201.25" stroke-width="2.5"/>
+<circle r="2.7" cx="347" cy="200.16" stroke-width="2.5"/>
+<circle r="2.7" cx="365" cy="197.42" stroke-width="2.5"/>
+<circle r="2.7" cx="383" cy="193.21" stroke-width="2.5"/>
+<circle r="2.7" cx="401" cy="194.24" stroke-width="2.5"/>
+<circle r="2.7" cx="419" cy="190.50" stroke-width="2.5"/>
+<circle r="2.7" cx="437" cy="187.53" stroke-width="2.5"/>
+<circle r="2.7" cx="455" cy="182.58" stroke-width="2.5"/>
+<circle r="2.7" cx="473" cy="179.13" stroke-width="2.5"/>
+<circle r="2.7" cx="491" cy="176.44" stroke-width="2.5"/>
+<circle r="2.7" cx="509" cy="172.09" stroke-width="2.5"/>
+<circle r="2.7" cx="527" cy="169.44" stroke-width="2.5"/>
+<circle r="2.7" cx="545" cy="168.29" stroke-width="2.5"/>
+<circle r="2.7" cx="563" cy="166.44" stroke-width="2.5"/>
+<circle r="2.7" cx="581" cy="164.64" stroke-width="2.5"/>
+<circle r="2.7" cx="599" cy="160.57" stroke-width="2.5"/>
+<circle r="4.6" cx="617" cy="157.95" stroke-width="2.5"/>
+</g>
+<text x="637" y="164.95" font-weight="700" fill="#ffbf75" font-size="22">1,500</text>
+<g stroke="#81e2c6" fill="#19242e"><polyline fill="none" points="95,252.65 113,247.52 131,242.12 149,238.44 167,233.40 185,229.42 203,226.24 221,225.90 239,225.86 257,224.37 275,225.35 293,225.80 311,225.28 329,225.31 347,224.90 365,224.84 383,224.24 401,224.51 419,224.36 437,224.17 455,224.47 473,224.69 491,224.37 509,224.67 527,223.94 545,224.33 563,224.28 581,223.90 599,224.54 617,222.29" stroke-width="3.5" stroke-linejoin="round"/>
+<circle r="2.7" cx="95" cy="252.65" stroke-width="2.5"/>
+<circle r="2.7" cx="113" cy="247.52" stroke-width="2.5"/>
+<circle r="2.7" cx="131" cy="242.12" stroke-width="2.5"/>
+<circle r="2.7" cx="149" cy="238.44" stroke-width="2.5"/>
+<circle r="2.7" cx="167" cy="233.40" stroke-width="2.5"/>
+<circle r="2.7" cx="185" cy="229.42" stroke-width="2.5"/>
+<circle r="2.7" cx="203" cy="226.24" stroke-width="2.5"/>
+<circle r="2.7" cx="221" cy="225.90" stroke-width="2.5"/>
+<circle r="2.7" cx="239" cy="225.86" stroke-width="2.5"/>
+<circle r="2.7" cx="257" cy="224.37" stroke-width="2.5"/>
+<circle r="2.7" cx="275" cy="225.35" stroke-width="2.5"/>
+<circle r="2.7" cx="293" cy="225.80" stroke-width="2.5"/>
+<circle r="2.7" cx="311" cy="225.28" stroke-width="2.5"/>
+<circle r="2.7" cx="329" cy="225.31" stroke-width="2.5"/>
+<circle r="2.7" cx="347" cy="224.90" stroke-width="2.5"/>
+<circle r="2.7" cx="365" cy="224.84" stroke-width="2.5"/>
+<circle r="2.7" cx="383" cy="224.24" stroke-width="2.5"/>
+<circle r="2.7" cx="401" cy="224.51" stroke-width="2.5"/>
+<circle r="2.7" cx="419" cy="224.36" stroke-width="2.5"/>
+<circle r="2.7" cx="437" cy="224.17" stroke-width="2.5"/>
+<circle r="2.7" cx="455" cy="224.47" stroke-width="2.5"/>
+<circle r="2.7" cx="473" cy="224.69" stroke-width="2.5"/>
+<circle r="2.7" cx="491" cy="224.37" stroke-width="2.5"/>
+<circle r="2.7" cx="509" cy="224.67" stroke-width="2.5"/>
+<circle r="2.7" cx="527" cy="223.94" stroke-width="2.5"/>
+<circle r="2.7" cx="545" cy="224.33" stroke-width="2.5"/>
+<circle r="2.7" cx="563" cy="224.28" stroke-width="2.5"/>
+<circle r="2.7" cx="581" cy="223.90" stroke-width="2.5"/>
+<circle r="2.7" cx="599" cy="224.54" stroke-width="2.5"/>
+<circle r="4.6" cx="617" cy="222.29" stroke-width="2.5"/>
+</g>
+<text x="637" y="229.29" font-weight="700" fill="#81e2c6" font-size="22">1,062</text>
+<rect class="hit" x="86" y="105" width="18" height="276"><title>0〜1分   開発者ツールなし 854.7 MiB   開発者ツールあり 806.3 MiB</title></rect>
+<rect class="hit" x="104" y="105" width="18" height="276"><title>1〜2分   開発者ツールなし 889.7 MiB   開発者ツールあり 846.0 MiB</title></rect>
+<rect class="hit" x="122" y="105" width="18" height="276"><title>2〜3分   開発者ツールなし 926.5 MiB   開発者ツールあり 857.9 MiB</title></rect>
+<rect class="hit" x="140" y="105" width="18" height="276"><title>3〜4分   開発者ツールなし 951.5 MiB   開発者ツールあり 909.0 MiB</title></rect>
+<rect class="hit" x="158" y="105" width="18" height="276"><title>4〜5分   開発者ツールなし 985.9 MiB   開発者ツールあり 965.2 MiB</title></rect>
+<rect class="hit" x="176" y="105" width="18" height="276"><title>5〜6分   開発者ツールなし 1,013.1 MiB   開発者ツールあり 1,017.6 MiB</title></rect>
+<rect class="hit" x="194" y="105" width="18" height="276"><title>6〜7分   開発者ツールなし 1,034.7 MiB   開発者ツールあり 1,066.1 MiB</title></rect>
+<rect class="hit" x="212" y="105" width="18" height="276"><title>7〜8分   開発者ツールなし 1,037.0 MiB   開発者ツールあり 1,093.3 MiB</title></rect>
+<rect class="hit" x="230" y="105" width="18" height="276"><title>8〜9分   開発者ツールなし 1,037.3 MiB   開発者ツールあり 1,120.0 MiB</title></rect>
+<rect class="hit" x="248" y="105" width="18" height="276"><title>9〜10分   開発者ツールなし 1,047.5 MiB   開発者ツールあり 1,145.0 MiB</title></rect>
+<rect class="hit" x="266" y="105" width="18" height="276"><title>10〜11分   開発者ツールなし 1,040.8 MiB   開発者ツールあり 1,167.3 MiB</title></rect>
+<rect class="hit" x="284" y="105" width="18" height="276"><title>11〜12分   開発者ツールなし 1,037.8 MiB   開発者ツールあり 1,193.7 MiB</title></rect>
+<rect class="hit" x="302" y="105" width="18" height="276"><title>12〜13分   開発者ツールなし 1,041.3 MiB   開発者ツールあり 1,210.5 MiB</title></rect>
+<rect class="hit" x="320" y="105" width="18" height="276"><title>13〜14分   開発者ツールなし 1,041.1 MiB   開発者ツールあり 1,205.1 MiB</title></rect>
+<rect class="hit" x="338" y="105" width="18" height="276"><title>14〜15分   開発者ツールなし 1,043.8 MiB   開発者ツールあり 1,212.5 MiB</title></rect>
+<rect class="hit" x="356" y="105" width="18" height="276"><title>15〜16分   開発者ツールなし 1,044.3 MiB   開発者ツールあり 1,231.2 MiB</title></rect>
+<rect class="hit" x="374" y="105" width="18" height="276"><title>16〜17分   開発者ツールなし 1,048.4 MiB   開発者ツールあり 1,260.0 MiB</title></rect>
+<rect class="hit" x="392" y="105" width="18" height="276"><title>17〜18分   開発者ツールなし 1,046.5 MiB   開発者ツールあり 1,252.9 MiB</title></rect>
+<rect class="hit" x="410" y="105" width="18" height="276"><title>18〜19分   開発者ツールなし 1,047.5 MiB   開発者ツールあり 1,278.4 MiB</title></rect>
+<rect class="hit" x="428" y="105" width="18" height="276"><title>19〜20分   開発者ツールなし 1,048.8 MiB   開発者ツールあり 1,298.6 MiB</title></rect>
+<rect class="hit" x="446" y="105" width="18" height="276"><title>20〜21分   開発者ツールなし 1,046.8 MiB   開発者ツールあり 1,332.4 MiB</title></rect>
+<rect class="hit" x="464" y="105" width="18" height="276"><title>21〜22分   開発者ツールなし 1,045.3 MiB   開発者ツールあり 1,356.0 MiB</title></rect>
+<rect class="hit" x="482" y="105" width="18" height="276"><title>22〜23分   開発者ツールなし 1,047.5 MiB   開発者ツールあり 1,374.3 MiB</title></rect>
+<rect class="hit" x="500" y="105" width="18" height="276"><title>23〜24分   開発者ツールなし 1,045.5 MiB   開発者ツールあり 1,404.0 MiB</title></rect>
+<rect class="hit" x="518" y="105" width="18" height="276"><title>24〜25分   開発者ツールなし 1,050.4 MiB   開発者ツールあり 1,422.0 MiB</title></rect>
+<rect class="hit" x="536" y="105" width="18" height="276"><title>25〜26分   開発者ツールなし 1,047.8 MiB   開発者ツールあり 1,429.8 MiB</title></rect>
+<rect class="hit" x="554" y="105" width="18" height="276"><title>26〜27分   開発者ツールなし 1,048.1 MiB   開発者ツールあり 1,442.4 MiB</title></rect>
+<rect class="hit" x="572" y="105" width="18" height="276"><title>27〜28分   開発者ツールなし 1,050.7 MiB   開発者ツールあり 1,454.8 MiB</title></rect>
+<rect class="hit" x="590" y="105" width="18" height="276"><title>28〜29分   開発者ツールなし 1,046.3 MiB   開発者ツールあり 1,482.5 MiB</title></rect>
+<rect class="hit" x="608" y="105" width="18" height="276"><title>29〜30分   開発者ツールなし 1,061.7 MiB   開発者ツールあり 1,500.3 MiB</title></rect>
+</svg>
+<div class="summary"><div>なし · 0〜1分<b>854.7 <small>MiB</small></b></div>
+<div>なし · 29〜30分<b>1,061.7 <small>MiB</small></b></div>
+<div>あり · 29〜30分<b>1,500.3 <small>MiB</small></b></div></div>
+<details><summary>1分ごとの平均値を見る</summary>
+<table><caption>単位はMiB。差は「なし」から「あり」を引いた値。</caption>
+<thead><tr><th scope="col">時間</th><th scope="col">なし</th><th scope="col">あり</th><th scope="col">差</th></tr></thead><tbody>
+<tr><th scope="row">0〜1分</th><td>854.7</td><td>806.3</td><td>+48.3</td></tr>
+<tr><th scope="row">1〜2分</th><td>889.7</td><td>846.0</td><td>+43.6</td></tr>
+<tr><th scope="row">2〜3分</th><td>926.5</td><td>857.9</td><td>+68.5</td></tr>
+<tr><th scope="row">3〜4分</th><td>951.5</td><td>909.0</td><td>+42.5</td></tr>
+<tr><th scope="row">4〜5分</th><td>985.9</td><td>965.2</td><td>+20.7</td></tr>
+<tr><th scope="row">5〜6分</th><td>1,013.1</td><td>1,017.6</td><td>-4.6</td></tr>
+<tr><th scope="row">6〜7分</th><td>1,034.7</td><td>1,066.1</td><td>-31.4</td></tr>
+<tr><th scope="row">7〜8分</th><td>1,037.0</td><td>1,093.3</td><td>-56.2</td></tr>
+<tr><th scope="row">8〜9分</th><td>1,037.3</td><td>1,120.0</td><td>-82.7</td></tr>
+<tr><th scope="row">9〜10分</th><td>1,047.5</td><td>1,145.0</td><td>-97.5</td></tr>
+<tr><th scope="row">10〜11分</th><td>1,040.8</td><td>1,167.3</td><td>-126.5</td></tr>
+<tr><th scope="row">11〜12分</th><td>1,037.8</td><td>1,193.7</td><td>-156.0</td></tr>
+<tr><th scope="row">12〜13分</th><td>1,041.3</td><td>1,210.5</td><td>-169.2</td></tr>
+<tr><th scope="row">13〜14分</th><td>1,041.1</td><td>1,205.1</td><td>-164.1</td></tr>
+<tr><th scope="row">14〜15分</th><td>1,043.8</td><td>1,212.5</td><td>-168.7</td></tr>
+<tr><th scope="row">15〜16分</th><td>1,044.3</td><td>1,231.2</td><td>-187.0</td></tr>
+<tr><th scope="row">16〜17分</th><td>1,048.4</td><td>1,260.0</td><td>-211.6</td></tr>
+<tr><th scope="row">17〜18分</th><td>1,046.5</td><td>1,252.9</td><td>-206.4</td></tr>
+<tr><th scope="row">18〜19分</th><td>1,047.5</td><td>1,278.4</td><td>-230.9</td></tr>
+<tr><th scope="row">19〜20分</th><td>1,048.8</td><td>1,298.6</td><td>-249.8</td></tr>
+<tr><th scope="row">20〜21分</th><td>1,046.8</td><td>1,332.4</td><td>-285.6</td></tr>
+<tr><th scope="row">21〜22分</th><td>1,045.3</td><td>1,356.0</td><td>-310.7</td></tr>
+<tr><th scope="row">22〜23分</th><td>1,047.5</td><td>1,374.3</td><td>-326.8</td></tr>
+<tr><th scope="row">23〜24分</th><td>1,045.5</td><td>1,404.0</td><td>-358.5</td></tr>
+<tr><th scope="row">24〜25分</th><td>1,050.4</td><td>1,422.0</td><td>-371.6</td></tr>
+<tr><th scope="row">25〜26分</th><td>1,047.8</td><td>1,429.8</td><td>-382.1</td></tr>
+<tr><th scope="row">26〜27分</th><td>1,048.1</td><td>1,442.4</td><td>-394.3</td></tr>
+<tr><th scope="row">27〜28分</th><td>1,050.7</td><td>1,454.8</td><td>-404.1</td></tr>
+<tr><th scope="row">28〜29分</th><td>1,046.3</td><td>1,482.5</td><td>-436.2</td></tr>
+<tr><th scope="row">29〜30分</th><td>1,061.7</td><td>1,500.3</td><td>-438.7</td></tr>
+</tbody></table></details></section>
+</fieldset>
+<footer>
+<p>Linuxで各プロセスを3秒ごとに測り、20回分を平均して1点とした。PSSは共有メモリを各プロセスに按分した値。「RAMのみ」以外はスワップに移った分（SwapPss）を足した。項目ごとに縦軸の目盛りは異なる。</p>
+<p>開発者ツールありの29〜30分の平均は1,602 MiB。本文の1,608 MiBは、その約5秒後に計測を終えた時点での直近1分の平均だ。</p>
+<p>2回の試験では起動方法、画質の選び方、再生開始位置も少し違う。差のすべてが開発者ツールの影響かどうかはわからない。</p>
+</footer></main></body></html>
