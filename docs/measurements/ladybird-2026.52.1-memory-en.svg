@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" lang="en" viewBox="0 0 720 486" width="720" height="486" role="img" aria-labelledby="t-all d-all" font-family="system-ui,sans-serif" font-size="21" fill="#c9d6de">
+<title id="t-all">Ladybird memory use (MiB)</title><desc id="d-all">From minute 25 to 30, the average was 1,060.2 MiB on December 29 and 1,050.9 MiB on December 25.</desc>
+<rect x="1" y="1" width="718" height="484" rx="14" fill="#19242e" stroke="#3e505d" stroke-width="2"/>
+<text x="26" y="43" fill="#f6f5ee" font-weight="650" font-size="26">Ladybird memory use (MiB)</text>
+<text x="693" y="42" text-anchor="end" font-size="20">1-min averages</text>
+<rect x="578.0" y="114" width="98" height="244" fill="#81e2c6" opacity=".10"/>
+<path d="M28 77h49" stroke="#81e2c6" stroke-width="4"/><text x="90" y="84" font-size="22" fill="#81e2c6" font-weight="600">Dec 29  ·  2026.52.1</text>
+<path d="M372 77h49" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 6"/><text x="434" y="84" font-size="22" fill="#ffbf75" font-weight="600">Dec 25  ·  2026.52.0</text>
+<path d="M88 358.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="365.00">800</text>
+<path d="M88 317.33h588" stroke="#425664"/><text text-anchor="end" x="74" y="324.33">850</text>
+<path d="M88 276.67h588" stroke="#425664"/><text text-anchor="end" x="74" y="283.67">900</text>
+<path d="M88 236.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="243.00">950</text>
+<path d="M88 195.33h588" stroke="#425664"/><text text-anchor="end" x="74" y="202.33">1,000</text>
+<path d="M88 154.67h588" stroke="#425664"/><text text-anchor="end" x="74" y="161.67">1,050</text>
+<path d="M88 114.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="121.00">1,100</text>
+<path d="M88.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="88.0" y="391">0</text>
+<path d="M186.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="186.0" y="391">5</text>
+<path d="M284.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="284.0" y="391">10</text>
+<path d="M382.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="382.0" y="391">15</text>
+<path d="M480.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="480.0" y="391">20</text>
+<path d="M578.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="578.0" y="391">25</text>
+<path d="M676.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="676.0" y="391">30 min</text>
+<g stroke="#ffbf75" fill="#19242e"><polyline fill="none" stroke-width="3.6" points="97.8,313.54 117.4,285.08 137.0,255.15 156.6,234.75 176.2,206.79 195.8,184.71 215.4,167.09 235.0,165.20 254.6,164.99 274.2,156.72 293.8,162.14 313.4,164.63 333.0,161.75 352.6,161.92 372.2,159.67 391.8,159.30 411.4,155.98 431.0,157.52 450.6,156.68 470.2,155.60 489.8,157.26 509.4,158.50 529.0,156.69 548.6,158.37 568.2,154.33 587.8,156.49 607.4,156.20 627.0,154.13 646.6,157.65 666.2,145.19" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<circle r="2.6" cx="97.8" cy="313.54" stroke-width="2"/>
+<circle r="2.6" cx="117.4" cy="285.08" stroke-width="2"/>
+<circle r="2.6" cx="137.0" cy="255.15" stroke-width="2"/>
+<circle r="2.6" cx="156.6" cy="234.75" stroke-width="2"/>
+<circle r="2.6" cx="176.2" cy="206.79" stroke-width="2"/>
+<circle r="2.6" cx="195.8" cy="184.71" stroke-width="2"/>
+<circle r="2.6" cx="215.4" cy="167.09" stroke-width="2"/>
+<circle r="2.6" cx="235.0" cy="165.20" stroke-width="2"/>
+<circle r="2.6" cx="254.6" cy="164.99" stroke-width="2"/>
+<circle r="2.6" cx="274.2" cy="156.72" stroke-width="2"/>
+<circle r="2.6" cx="293.8" cy="162.14" stroke-width="2"/>
+<circle r="2.6" cx="313.4" cy="164.63" stroke-width="2"/>
+<circle r="2.6" cx="333.0" cy="161.75" stroke-width="2"/>
+<circle r="2.6" cx="352.6" cy="161.92" stroke-width="2"/>
+<circle r="2.6" cx="372.2" cy="159.67" stroke-width="2"/>
+<circle r="2.6" cx="391.8" cy="159.30" stroke-width="2"/>
+<circle r="2.6" cx="411.4" cy="155.98" stroke-width="2"/>
+<circle r="2.6" cx="431.0" cy="157.52" stroke-width="2"/>
+<circle r="2.6" cx="450.6" cy="156.68" stroke-width="2"/>
+<circle r="2.6" cx="470.2" cy="155.60" stroke-width="2"/>
+<circle r="2.6" cx="489.8" cy="157.26" stroke-width="2"/>
+<circle r="2.6" cx="509.4" cy="158.50" stroke-width="2"/>
+<circle r="2.6" cx="529.0" cy="156.69" stroke-width="2"/>
+<circle r="2.6" cx="548.6" cy="158.37" stroke-width="2"/>
+<circle r="2.6" cx="568.2" cy="154.33" stroke-width="2"/>
+<circle r="2.6" cx="587.8" cy="156.49" stroke-width="2"/>
+<circle r="2.6" cx="607.4" cy="156.20" stroke-width="2"/>
+<circle r="2.6" cx="627.0" cy="154.13" stroke-width="2"/>
+<circle r="2.6" cx="646.6" cy="157.65" stroke-width="2"/>
+<circle r="4.1" cx="666.2" cy="145.19" stroke-width="2"/>
+</g>
+<g stroke="#81e2c6" fill="#19242e"><polyline fill="none" stroke-width="3.6" points="97.8,307.48 117.4,277.72 137.0,248.52 156.6,228.49 176.2,202.46 195.8,180.19 215.4,167.66 235.0,161.96 254.6,163.56 274.2,162.04 293.8,159.65 313.4,157.16 333.0,158.59 352.6,155.98 372.2,156.32 391.8,155.06 411.4,147.89 431.0,151.86 450.6,149.89 470.2,151.85 489.8,148.66 509.4,152.62 529.0,149.92 548.6,148.25 568.2,153.21 587.8,148.99 607.4,151.49 627.0,146.05 646.6,146.47 666.2,138.98" stroke-linejoin="round"/>
+<circle r="2.6" cx="97.8" cy="307.48" stroke-width="2"/>
+<circle r="2.6" cx="117.4" cy="277.72" stroke-width="2"/>
+<circle r="2.6" cx="137.0" cy="248.52" stroke-width="2"/>
+<circle r="2.6" cx="156.6" cy="228.49" stroke-width="2"/>
+<circle r="2.6" cx="176.2" cy="202.46" stroke-width="2"/>
+<circle r="2.6" cx="195.8" cy="180.19" stroke-width="2"/>
+<circle r="2.6" cx="215.4" cy="167.66" stroke-width="2"/>
+<circle r="2.6" cx="235.0" cy="161.96" stroke-width="2"/>
+<circle r="2.6" cx="254.6" cy="163.56" stroke-width="2"/>
+<circle r="2.6" cx="274.2" cy="162.04" stroke-width="2"/>
+<circle r="2.6" cx="293.8" cy="159.65" stroke-width="2"/>
+<circle r="2.6" cx="313.4" cy="157.16" stroke-width="2"/>
+<circle r="2.6" cx="333.0" cy="158.59" stroke-width="2"/>
+<circle r="2.6" cx="352.6" cy="155.98" stroke-width="2"/>
+<circle r="2.6" cx="372.2" cy="156.32" stroke-width="2"/>
+<circle r="2.6" cx="391.8" cy="155.06" stroke-width="2"/>
+<circle r="2.6" cx="411.4" cy="147.89" stroke-width="2"/>
+<circle r="2.6" cx="431.0" cy="151.86" stroke-width="2"/>
+<circle r="2.6" cx="450.6" cy="149.89" stroke-width="2"/>
+<circle r="2.6" cx="470.2" cy="151.85" stroke-width="2"/>
+<circle r="2.6" cx="489.8" cy="148.66" stroke-width="2"/>
+<circle r="2.6" cx="509.4" cy="152.62" stroke-width="2"/>
+<circle r="2.6" cx="529.0" cy="149.92" stroke-width="2"/>
+<circle r="2.6" cx="548.6" cy="148.25" stroke-width="2"/>
+<circle r="2.6" cx="568.2" cy="153.21" stroke-width="2"/>
+<circle r="2.6" cx="587.8" cy="148.99" stroke-width="2"/>
+<circle r="2.6" cx="607.4" cy="151.49" stroke-width="2"/>
+<circle r="2.6" cx="627.0" cy="146.05" stroke-width="2"/>
+<circle r="2.6" cx="646.6" cy="146.47" stroke-width="2"/>
+<circle r="4.1" cx="666.2" cy="138.98" stroke-width="2"/>
+</g>
+<path d="M26 411H694" stroke="#425664"/><text x="27" y="456" font-weight="600" font-size="21">Mean, 25–30 min</text>
+<path d="M246 447h36" stroke="#81e2c6" stroke-width="4"/><text x="294" y="456" font-weight="700" fill="#81e2c6" font-size="24">1,060.2 MiB</text>
+<path d="M482 447h36" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 5"/><text x="530" y="456" font-weight="700" fill="#ffbf75" font-size="24">1,050.9 MiB</text>
+</svg>

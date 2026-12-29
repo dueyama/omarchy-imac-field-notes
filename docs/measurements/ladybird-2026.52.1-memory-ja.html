@@ -1,0 +1,1287 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LadybirdでYouTubeを30分再生 · 2026.52.1 / 2026.52.0</title><style>:root{color-scheme:dark;--mint:#81e2c6;--amber:#ffbf75;--muted:#c9d6de;--line:#3e505d;--bg:#10161e;--panel:#19242e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f6f5ee;font:16px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:856px;margin:auto;padding:28px 24px}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;color:var(--muted);font-size:14px}
+a,summary{color:var(--mint);text-underline-offset:.25em}
+h1{font-size:clamp(23px,4vw,32px);line-height:1.35;letter-spacing:-.02em;margin:22px 0 10px;text-wrap:balance}
+p{color:var(--muted);margin:.65rem 0 1rem}
+fieldset{border:0;min-width:0;margin:0;padding:0}
+legend{font-weight:650;margin-bottom:.5rem;padding:0}
+input{position:absolute;opacity:0;height:1px;width:1px}
+label{display:inline-block;cursor:pointer;border-radius:6px;padding:8px 12px;margin:0 1px 6px 0;background:var(--panel);color:var(--muted);font-size:15px}
+label:hover{background:#2c414e}
+input:checked+label{background:var(--mint);color:var(--bg);font-weight:600}
+input:focus-visible+label,summary:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.plot{display:none}
+.plot p{font-size:15px;margin:.35rem 0 .8rem}
+svg{display:block;width:100%;height:auto}
+.hit{fill:var(--mint);fill-opacity:0}.hit:hover{fill-opacity:.09}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;margin:18px 0;gap:6px;color:var(--muted);font-size:14px;text-align:center}
+b{display:block;color:var(--mint);font-size:clamp(17px,3vw,24px)}
+.summary div:last-child b{color:var(--amber)}
+small{font-size:12px}
+summary{cursor:pointer;padding:10px 0}
+table{width:100%;text-align:right;border-collapse:collapse;font-size:15px}
+caption{color:var(--muted);text-align:left;padding-bottom:8px}
+th,td{padding:5px 10px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+td:nth-child(2){color:var(--mint)}td:nth-child(3){color:var(--amber)}
+tbody tr:hover{background:var(--panel)}
+footer{border-top:1px solid var(--line);margin-top:8px;padding:8px 0;font-size:14px}
+@media(max-width:620px){
+ main{padding:18px 12px}
+ label{padding:8px 10px;font-size:14px}
+ .summary{font-size:12px}
+ small{display:block}
+ th,td{padding:6px 2px}
+ table{font-size:13px}
+}
+@media(max-width:620px){.summary span{display:block}}
+
+header nav{display:flex;flex-wrap:wrap;gap:8px 22px}
+label{line-height:1.45}
+.plot .summary{margin:9px 0 6px}
+.summary div:last-child b{color:var(--mint)}
+.summary div:nth-child(2) b{color:var(--amber)}
+figcaption{font-size:14px;color:var(--muted);margin-top:.5rem}
+figure{margin:0}
+@media(max-width:400px){th,td{font-size:12px;padding:5px 2px}label{font-size:13px;padding:9px}.summary{font-size:11px}.summary b{font-size:16px}}
+#gall:checked ~ .sall{display:block}#gmedia:checked ~ .smedia{display:block}#grender:checked ~ .srender{display:block}#ghub:checked ~ .shub{display:block}#ggpu:checked ~ .sgpu{display:block}#gvideo:checked ~ .svideo{display:block}#gvram:checked ~ .svram{display:block}#gmem_available:checked ~ .smem_available{display:block}</style></head>
+<body><main><header><nav><a href="../ja.html#ladybird-521-memory">← 12月29日の日記に戻る</a>
+<a lang="en" hreflang="en" href="ladybird-2026.52.1-memory-en.html">English</a></nav><span>iMac10,1 · Radeon HD 4670</span></header>
+<h1>LadybirdでYouTubeを30分再生</h1><p>2009年のiMacで同じ動画を1080p、全画面、無音で再生。どちらもRadeonで描画と復号を行い、開発者ツールは接続していない。グラフ右端の帯は最後の5分間。</p>
+<fieldset><legend>比べたい項目を選ぶ</legend>
+<input type="radio" name="metric" id="gall" aria-controls="panel-all" checked><label for="gall">合計</label>
+<input type="radio" name="metric" id="gmedia" aria-controls="panel-media" ><label for="gmedia">動画処理</label>
+<input type="radio" name="metric" id="grender" aria-controls="panel-render" ><label for="grender">ページ</label>
+<input type="radio" name="metric" id="ghub" aria-controls="panel-hub" ><label for="ghub">通信管理</label>
+<input type="radio" name="metric" id="ggpu" aria-controls="panel-gpu" ><label for="ggpu">GPU描画</label>
+<input type="radio" name="metric" id="gvideo" aria-controls="panel-video" ><label for="gvideo">動画復号</label>
+<input type="radio" name="metric" id="gvram" aria-controls="panel-vram" ><label for="gvram">VRAM</label>
+<input type="radio" name="metric" id="gmem_available" aria-controls="panel-mem_available" ><label for="gmem_available">利用可能なRAM</label>
+<section id="panel-all" class="plot sall" aria-label="合計">
+<figure><svg xmlns="http://www.w3.org/2000/svg" lang="ja" viewBox="0 0 720 486" width="720" height="486" role="img" aria-labelledby="t-all d-all" font-family="system-ui,sans-serif" font-size="21" fill="#c9d6de">
+<title id="t-all">Ladybirdのメモリ使用量 (MiB)</title><desc id="d-all">25〜30分の平均は12月29日が1,060.2 MiB、12月25日が1,050.9 MiB。</desc>
+<rect x="1" y="1" width="718" height="484" rx="14" fill="#19242e" stroke="#3e505d" stroke-width="2"/>
+<text x="26" y="43" fill="#f6f5ee" font-weight="650" font-size="26">Ladybirdのメモリ使用量 (MiB)</text>
+<text x="693" y="42" text-anchor="end" font-size="20">1分平均</text>
+<rect x="578.0" y="114" width="98" height="244" fill="#81e2c6" opacity=".10"/>
+<path d="M28 77h49" stroke="#81e2c6" stroke-width="4"/><text x="90" y="84" font-size="22" fill="#81e2c6" font-weight="600">12月29日  ·  2026.52.1</text>
+<path d="M372 77h49" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 6"/><text x="434" y="84" font-size="22" fill="#ffbf75" font-weight="600">12月25日  ·  2026.52.0</text>
+<path d="M88 358.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="365.00">800</text>
+<path d="M88 317.33h588" stroke="#425664"/><text text-anchor="end" x="74" y="324.33">850</text>
+<path d="M88 276.67h588" stroke="#425664"/><text text-anchor="end" x="74" y="283.67">900</text>
+<path d="M88 236.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="243.00">950</text>
+<path d="M88 195.33h588" stroke="#425664"/><text text-anchor="end" x="74" y="202.33">1,000</text>
+<path d="M88 154.67h588" stroke="#425664"/><text text-anchor="end" x="74" y="161.67">1,050</text>
+<path d="M88 114.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="121.00">1,100</text>
+<path d="M88.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="88.0" y="391">0</text>
+<path d="M186.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="186.0" y="391">5</text>
+<path d="M284.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="284.0" y="391">10</text>
+<path d="M382.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="382.0" y="391">15</text>
+<path d="M480.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="480.0" y="391">20</text>
+<path d="M578.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="578.0" y="391">25</text>
+<path d="M676.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="676.0" y="391">30分</text>
+<g stroke="#ffbf75" fill="#19242e"><polyline fill="none" stroke-width="3.6" points="97.8,313.54 117.4,285.08 137.0,255.15 156.6,234.75 176.2,206.79 195.8,184.71 215.4,167.09 235.0,165.20 254.6,164.99 274.2,156.72 293.8,162.14 313.4,164.63 333.0,161.75 352.6,161.92 372.2,159.67 391.8,159.30 411.4,155.98 431.0,157.52 450.6,156.68 470.2,155.60 489.8,157.26 509.4,158.50 529.0,156.69 548.6,158.37 568.2,154.33 587.8,156.49 607.4,156.20 627.0,154.13 646.6,157.65 666.2,145.19" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<circle r="2.6" cx="97.8" cy="313.54" stroke-width="2"/>
+<circle r="2.6" cx="117.4" cy="285.08" stroke-width="2"/>
+<circle r="2.6" cx="137.0" cy="255.15" stroke-width="2"/>
+<circle r="2.6" cx="156.6" cy="234.75" stroke-width="2"/>
+<circle r="2.6" cx="176.2" cy="206.79" stroke-width="2"/>
+<circle r="2.6" cx="195.8" cy="184.71" stroke-width="2"/>
+<circle r="2.6" cx="215.4" cy="167.09" stroke-width="2"/>
+<circle r="2.6" cx="235.0" cy="165.20" stroke-width="2"/>
+<circle r="2.6" cx="254.6" cy="164.99" stroke-width="2"/>
+<circle r="2.6" cx="274.2" cy="156.72" stroke-width="2"/>
+<circle r="2.6" cx="293.8" cy="162.14" stroke-width="2"/>
+<circle r="2.6" cx="313.4" cy="164.63" stroke-width="2"/>
+<circle r="2.6" cx="333.0" cy="161.75" stroke-width="2"/>
+<circle r="2.6" cx="352.6" cy="161.92" stroke-width="2"/>
+<circle r="2.6" cx="372.2" cy="159.67" stroke-width="2"/>
+<circle r="2.6" cx="391.8" cy="159.30" stroke-width="2"/>
+<circle r="2.6" cx="411.4" cy="155.98" stroke-width="2"/>
+<circle r="2.6" cx="431.0" cy="157.52" stroke-width="2"/>
+<circle r="2.6" cx="450.6" cy="156.68" stroke-width="2"/>
+<circle r="2.6" cx="470.2" cy="155.60" stroke-width="2"/>
+<circle r="2.6" cx="489.8" cy="157.26" stroke-width="2"/>
+<circle r="2.6" cx="509.4" cy="158.50" stroke-width="2"/>
+<circle r="2.6" cx="529.0" cy="156.69" stroke-width="2"/>
+<circle r="2.6" cx="548.6" cy="158.37" stroke-width="2"/>
+<circle r="2.6" cx="568.2" cy="154.33" stroke-width="2"/>
+<circle r="2.6" cx="587.8" cy="156.49" stroke-width="2"/>
+<circle r="2.6" cx="607.4" cy="156.20" stroke-width="2"/>
+<circle r="2.6" cx="627.0" cy="154.13" stroke-width="2"/>
+<circle r="2.6" cx="646.6" cy="157.65" stroke-width="2"/>
+<circle r="4.1" cx="666.2" cy="145.19" stroke-width="2"/>
+</g>
+<g stroke="#81e2c6" fill="#19242e"><polyline fill="none" stroke-width="3.6" points="97.8,307.48 117.4,277.72 137.0,248.52 156.6,228.49 176.2,202.46 195.8,180.19 215.4,167.66 235.0,161.96 254.6,163.56 274.2,162.04 293.8,159.65 313.4,157.16 333.0,158.59 352.6,155.98 372.2,156.32 391.8,155.06 411.4,147.89 431.0,151.86 450.6,149.89 470.2,151.85 489.8,148.66 509.4,152.62 529.0,149.92 548.6,148.25 568.2,153.21 587.8,148.99 607.4,151.49 627.0,146.05 646.6,146.47 666.2,138.98" stroke-linejoin="round"/>
+<circle r="2.6" cx="97.8" cy="307.48" stroke-width="2"/>
+<circle r="2.6" cx="117.4" cy="277.72" stroke-width="2"/>
+<circle r="2.6" cx="137.0" cy="248.52" stroke-width="2"/>
+<circle r="2.6" cx="156.6" cy="228.49" stroke-width="2"/>
+<circle r="2.6" cx="176.2" cy="202.46" stroke-width="2"/>
+<circle r="2.6" cx="195.8" cy="180.19" stroke-width="2"/>
+<circle r="2.6" cx="215.4" cy="167.66" stroke-width="2"/>
+<circle r="2.6" cx="235.0" cy="161.96" stroke-width="2"/>
+<circle r="2.6" cx="254.6" cy="163.56" stroke-width="2"/>
+<circle r="2.6" cx="274.2" cy="162.04" stroke-width="2"/>
+<circle r="2.6" cx="293.8" cy="159.65" stroke-width="2"/>
+<circle r="2.6" cx="313.4" cy="157.16" stroke-width="2"/>
+<circle r="2.6" cx="333.0" cy="158.59" stroke-width="2"/>
+<circle r="2.6" cx="352.6" cy="155.98" stroke-width="2"/>
+<circle r="2.6" cx="372.2" cy="156.32" stroke-width="2"/>
+<circle r="2.6" cx="391.8" cy="155.06" stroke-width="2"/>
+<circle r="2.6" cx="411.4" cy="147.89" stroke-width="2"/>
+<circle r="2.6" cx="431.0" cy="151.86" stroke-width="2"/>
+<circle r="2.6" cx="450.6" cy="149.89" stroke-width="2"/>
+<circle r="2.6" cx="470.2" cy="151.85" stroke-width="2"/>
+<circle r="2.6" cx="489.8" cy="148.66" stroke-width="2"/>
+<circle r="2.6" cx="509.4" cy="152.62" stroke-width="2"/>
+<circle r="2.6" cx="529.0" cy="149.92" stroke-width="2"/>
+<circle r="2.6" cx="548.6" cy="148.25" stroke-width="2"/>
+<circle r="2.6" cx="568.2" cy="153.21" stroke-width="2"/>
+<circle r="2.6" cx="587.8" cy="148.99" stroke-width="2"/>
+<circle r="2.6" cx="607.4" cy="151.49" stroke-width="2"/>
+<circle r="2.6" cx="627.0" cy="146.05" stroke-width="2"/>
+<circle r="2.6" cx="646.6" cy="146.47" stroke-width="2"/>
+<circle r="4.1" cx="666.2" cy="138.98" stroke-width="2"/>
+</g>
+<path d="M26 411H694" stroke="#425664"/><text x="27" y="456" font-weight="600" font-size="21">25〜30分の平均</text>
+<path d="M246 447h36" stroke="#81e2c6" stroke-width="4"/><text x="294" y="456" font-weight="700" fill="#81e2c6" font-size="24">1,060.2 MiB</text>
+<path d="M482 447h36" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 5"/><text x="530" y="456" font-weight="700" fill="#ffbf75" font-size="24">1,050.9 MiB</text>
+<rect class="hit" x="88.00" y="111" width="19.6" height="248"><title>0〜1分   2026.52.1   862.1 MiB   /   2026.52.0   854.7 MiB</title></rect>
+<rect class="hit" x="107.60" y="111" width="19.6" height="248"><title>1〜2分   2026.52.1   898.7 MiB   /   2026.52.0   889.7 MiB</title></rect>
+<rect class="hit" x="127.20" y="111" width="19.6" height="248"><title>2〜3分   2026.52.1   934.6 MiB   /   2026.52.0   926.5 MiB</title></rect>
+<rect class="hit" x="146.80" y="111" width="19.6" height="248"><title>3〜4分   2026.52.1   959.2 MiB   /   2026.52.0   951.5 MiB</title></rect>
+<rect class="hit" x="166.40" y="111" width="19.6" height="248"><title>4〜5分   2026.52.1   991.2 MiB   /   2026.52.0   985.9 MiB</title></rect>
+<rect class="hit" x="186.00" y="111" width="19.6" height="248"><title>5〜6分   2026.52.1   1,018.6 MiB   /   2026.52.0   1,013.1 MiB</title></rect>
+<rect class="hit" x="205.60" y="111" width="19.6" height="248"><title>6〜7分   2026.52.1   1,034.0 MiB   /   2026.52.0   1,034.7 MiB</title></rect>
+<rect class="hit" x="225.20" y="111" width="19.6" height="248"><title>7〜8分   2026.52.1   1,041.0 MiB   /   2026.52.0   1,037.0 MiB</title></rect>
+<rect class="hit" x="244.80" y="111" width="19.6" height="248"><title>8〜9分   2026.52.1   1,039.1 MiB   /   2026.52.0   1,037.3 MiB</title></rect>
+<rect class="hit" x="264.40" y="111" width="19.6" height="248"><title>9〜10分   2026.52.1   1,040.9 MiB   /   2026.52.0   1,047.5 MiB</title></rect>
+<rect class="hit" x="284.00" y="111" width="19.6" height="248"><title>10〜11分   2026.52.1   1,043.9 MiB   /   2026.52.0   1,040.8 MiB</title></rect>
+<rect class="hit" x="303.60" y="111" width="19.6" height="248"><title>11〜12分   2026.52.1   1,046.9 MiB   /   2026.52.0   1,037.8 MiB</title></rect>
+<rect class="hit" x="323.20" y="111" width="19.6" height="248"><title>12〜13分   2026.52.1   1,045.2 MiB   /   2026.52.0   1,041.3 MiB</title></rect>
+<rect class="hit" x="342.80" y="111" width="19.6" height="248"><title>13〜14分   2026.52.1   1,048.4 MiB   /   2026.52.0   1,041.1 MiB</title></rect>
+<rect class="hit" x="362.40" y="111" width="19.6" height="248"><title>14〜15分   2026.52.1   1,048.0 MiB   /   2026.52.0   1,043.8 MiB</title></rect>
+<rect class="hit" x="382.00" y="111" width="19.6" height="248"><title>15〜16分   2026.52.1   1,049.5 MiB   /   2026.52.0   1,044.3 MiB</title></rect>
+<rect class="hit" x="401.60" y="111" width="19.6" height="248"><title>16〜17分   2026.52.1   1,058.3 MiB   /   2026.52.0   1,048.4 MiB</title></rect>
+<rect class="hit" x="421.20" y="111" width="19.6" height="248"><title>17〜18分   2026.52.1   1,053.5 MiB   /   2026.52.0   1,046.5 MiB</title></rect>
+<rect class="hit" x="440.80" y="111" width="19.6" height="248"><title>18〜19分   2026.52.1   1,055.9 MiB   /   2026.52.0   1,047.5 MiB</title></rect>
+<rect class="hit" x="460.40" y="111" width="19.6" height="248"><title>19〜20分   2026.52.1   1,053.5 MiB   /   2026.52.0   1,048.8 MiB</title></rect>
+<rect class="hit" x="480.00" y="111" width="19.6" height="248"><title>20〜21分   2026.52.1   1,057.4 MiB   /   2026.52.0   1,046.8 MiB</title></rect>
+<rect class="hit" x="499.60" y="111" width="19.6" height="248"><title>21〜22分   2026.52.1   1,052.5 MiB   /   2026.52.0   1,045.3 MiB</title></rect>
+<rect class="hit" x="519.20" y="111" width="19.6" height="248"><title>22〜23分   2026.52.1   1,055.8 MiB   /   2026.52.0   1,047.5 MiB</title></rect>
+<rect class="hit" x="538.80" y="111" width="19.6" height="248"><title>23〜24分   2026.52.1   1,057.9 MiB   /   2026.52.0   1,045.5 MiB</title></rect>
+<rect class="hit" x="558.40" y="111" width="19.6" height="248"><title>24〜25分   2026.52.1   1,051.8 MiB   /   2026.52.0   1,050.4 MiB</title></rect>
+<rect class="hit" x="578.00" y="111" width="19.6" height="248"><title>25〜26分   2026.52.1   1,057.0 MiB   /   2026.52.0   1,047.8 MiB</title></rect>
+<rect class="hit" x="597.60" y="111" width="19.6" height="248"><title>26〜27分   2026.52.1   1,053.9 MiB   /   2026.52.0   1,048.1 MiB</title></rect>
+<rect class="hit" x="617.20" y="111" width="19.6" height="248"><title>27〜28分   2026.52.1   1,060.6 MiB   /   2026.52.0   1,050.7 MiB</title></rect>
+<rect class="hit" x="636.80" y="111" width="19.6" height="248"><title>28〜29分   2026.52.1   1,060.1 MiB   /   2026.52.0   1,046.3 MiB</title></rect>
+<rect class="hit" x="656.40" y="111" width="19.6" height="248"><title>29〜30分   2026.52.1   1,069.3 MiB   /   2026.52.0   1,061.7 MiB</title></rect>
+</svg><figcaption>ブラウザ全体。最初の約7分で大きく増えた。最後の5分は前回より9.3 MiB多い。</figcaption></figure>
+<details><summary>1分ごとの平均値を表示</summary>
+<table><caption>単位はMiB。差は12月29日から25日の値を引き、丸めて表示した。</caption>
+<thead><tr><th scope="col">時間</th><th scope="col">2026.52.1</th><th scope="col">2026.52.0</th><th scope="col">差</th></tr></thead><tbody><tr><th scope="row">0〜1分</th><td>862.1</td><td>854.7</td><td>+7.5</td></tr>
+<tr><th scope="row">1〜2分</th><td>898.7</td><td>889.7</td><td>+9.0</td></tr>
+<tr><th scope="row">2〜3分</th><td>934.6</td><td>926.5</td><td>+8.2</td></tr>
+<tr><th scope="row">3〜4分</th><td>959.2</td><td>951.5</td><td>+7.7</td></tr>
+<tr><th scope="row">4〜5分</th><td>991.2</td><td>985.9</td><td>+5.3</td></tr>
+<tr><th scope="row">5〜6分</th><td>1,018.6</td><td>1,013.1</td><td>+5.6</td></tr>
+<tr><th scope="row">6〜7分</th><td>1,034.0</td><td>1,034.7</td><td>-0.7</td></tr>
+<tr><th scope="row">7〜8分</th><td>1,041.0</td><td>1,037.0</td><td>+4.0</td></tr>
+<tr><th scope="row">8〜9分</th><td>1,039.1</td><td>1,037.3</td><td>+1.8</td></tr>
+<tr><th scope="row">9〜10分</th><td>1,040.9</td><td>1,047.5</td><td>-6.5</td></tr>
+<tr><th scope="row">10〜11分</th><td>1,043.9</td><td>1,040.8</td><td>+3.1</td></tr>
+<tr><th scope="row">11〜12分</th><td>1,046.9</td><td>1,037.8</td><td>+9.2</td></tr>
+<tr><th scope="row">12〜13分</th><td>1,045.2</td><td>1,041.3</td><td>+3.9</td></tr>
+<tr><th scope="row">13〜14分</th><td>1,048.4</td><td>1,041.1</td><td>+7.3</td></tr>
+<tr><th scope="row">14〜15分</th><td>1,048.0</td><td>1,043.8</td><td>+4.1</td></tr>
+<tr><th scope="row">15〜16分</th><td>1,049.5</td><td>1,044.3</td><td>+5.2</td></tr>
+<tr><th scope="row">16〜17分</th><td>1,058.3</td><td>1,048.4</td><td>+9.9</td></tr>
+<tr><th scope="row">17〜18分</th><td>1,053.5</td><td>1,046.5</td><td>+7.0</td></tr>
+<tr><th scope="row">18〜19分</th><td>1,055.9</td><td>1,047.5</td><td>+8.3</td></tr>
+<tr><th scope="row">19〜20分</th><td>1,053.5</td><td>1,048.8</td><td>+4.6</td></tr>
+<tr><th scope="row">20〜21分</th><td>1,057.4</td><td>1,046.8</td><td>+10.6</td></tr>
+<tr><th scope="row">21〜22分</th><td>1,052.5</td><td>1,045.3</td><td>+7.2</td></tr>
+<tr><th scope="row">22〜23分</th><td>1,055.8</td><td>1,047.5</td><td>+8.3</td></tr>
+<tr><th scope="row">23〜24分</th><td>1,057.9</td><td>1,045.5</td><td>+12.4</td></tr>
+<tr><th scope="row">24〜25分</th><td>1,051.8</td><td>1,050.4</td><td>+1.4</td></tr>
+<tr><th scope="row">25〜26分</th><td>1,057.0</td><td>1,047.8</td><td>+9.2</td></tr>
+<tr><th scope="row">26〜27分</th><td>1,053.9</td><td>1,048.1</td><td>+5.8</td></tr>
+<tr><th scope="row">27〜28分</th><td>1,060.6</td><td>1,050.7</td><td>+9.9</td></tr>
+<tr><th scope="row">28〜29分</th><td>1,060.1</td><td>1,046.3</td><td>+13.8</td></tr>
+<tr><th scope="row">29〜30分</th><td>1,069.3</td><td>1,061.7</td><td>+7.6</td></tr></tbody></table></details></section>
+<section id="panel-media" class="plot smedia" aria-label="動画処理">
+<figure><svg xmlns="http://www.w3.org/2000/svg" lang="ja" viewBox="0 0 720 486" width="720" height="486" role="img" aria-labelledby="t-media d-media" font-family="system-ui,sans-serif" font-size="21" fill="#c9d6de">
+<title id="t-media">動画処理 (MiB)</title><desc id="d-media">25〜30分の平均は12月29日が261.7 MiB、12月25日が263.8 MiB。</desc>
+<rect x="1" y="1" width="718" height="484" rx="14" fill="#19242e" stroke="#3e505d" stroke-width="2"/>
+<text x="26" y="43" fill="#f6f5ee" font-weight="650" font-size="26">動画処理 (MiB)</text>
+<text x="693" y="42" text-anchor="end" font-size="20">1分平均</text>
+<rect x="578.0" y="114" width="98" height="244" fill="#81e2c6" opacity=".10"/>
+<path d="M28 77h49" stroke="#81e2c6" stroke-width="4"/><text x="90" y="84" font-size="22" fill="#81e2c6" font-weight="600">12月29日  ·  2026.52.1</text>
+<path d="M372 77h49" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 6"/><text x="434" y="84" font-size="22" fill="#ffbf75" font-weight="600">12月25日  ·  2026.52.0</text>
+<path d="M88 358.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="365.00">50</text>
+<path d="M88 309.20h588" stroke="#425664"/><text text-anchor="end" x="74" y="316.20">100</text>
+<path d="M88 260.40h588" stroke="#425664"/><text text-anchor="end" x="74" y="267.40">150</text>
+<path d="M88 211.60h588" stroke="#425664"/><text text-anchor="end" x="74" y="218.60">200</text>
+<path d="M88 162.80h588" stroke="#425664"/><text text-anchor="end" x="74" y="169.80">250</text>
+<path d="M88 114.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="121.00">300</text>
+<path d="M88.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="88.0" y="391">0</text>
+<path d="M186.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="186.0" y="391">5</text>
+<path d="M284.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="284.0" y="391">10</text>
+<path d="M382.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="382.0" y="391">15</text>
+<path d="M480.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="480.0" y="391">20</text>
+<path d="M578.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="578.0" y="391">25</text>
+<path d="M676.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="676.0" y="391">30分</text>
+<g stroke="#ffbf75" fill="#19242e"><polyline fill="none" stroke-width="3.6" points="97.8,328.87 117.4,295.19 137.0,265.95 156.6,237.55 176.2,207.96 195.8,178.94 215.4,160.41 235.0,156.56 254.6,155.19 274.2,154.19 293.8,153.13 313.4,153.58 333.0,152.87 352.6,151.52 372.2,151.01 391.8,150.14 411.4,150.04 431.0,149.93 450.6,149.80 470.2,149.64 489.8,149.56 509.4,149.47 529.0,149.35 548.6,149.30 568.2,149.22 587.8,149.18 607.4,149.43 627.0,149.41 646.6,149.33 666.2,149.28" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<circle r="2.6" cx="97.8" cy="328.87" stroke-width="2"/>
+<circle r="2.6" cx="117.4" cy="295.19" stroke-width="2"/>
+<circle r="2.6" cx="137.0" cy="265.95" stroke-width="2"/>
+<circle r="2.6" cx="156.6" cy="237.55" stroke-width="2"/>
+<circle r="2.6" cx="176.2" cy="207.96" stroke-width="2"/>
+<circle r="2.6" cx="195.8" cy="178.94" stroke-width="2"/>
+<circle r="2.6" cx="215.4" cy="160.41" stroke-width="2"/>
+<circle r="2.6" cx="235.0" cy="156.56" stroke-width="2"/>
+<circle r="2.6" cx="254.6" cy="155.19" stroke-width="2"/>
+<circle r="2.6" cx="274.2" cy="154.19" stroke-width="2"/>
+<circle r="2.6" cx="293.8" cy="153.13" stroke-width="2"/>
+<circle r="2.6" cx="313.4" cy="153.58" stroke-width="2"/>
+<circle r="2.6" cx="333.0" cy="152.87" stroke-width="2"/>
+<circle r="2.6" cx="352.6" cy="151.52" stroke-width="2"/>
+<circle r="2.6" cx="372.2" cy="151.01" stroke-width="2"/>
+<circle r="2.6" cx="391.8" cy="150.14" stroke-width="2"/>
+<circle r="2.6" cx="411.4" cy="150.04" stroke-width="2"/>
+<circle r="2.6" cx="431.0" cy="149.93" stroke-width="2"/>
+<circle r="2.6" cx="450.6" cy="149.80" stroke-width="2"/>
+<circle r="2.6" cx="470.2" cy="149.64" stroke-width="2"/>
+<circle r="2.6" cx="489.8" cy="149.56" stroke-width="2"/>
+<circle r="2.6" cx="509.4" cy="149.47" stroke-width="2"/>
+<circle r="2.6" cx="529.0" cy="149.35" stroke-width="2"/>
+<circle r="2.6" cx="548.6" cy="149.30" stroke-width="2"/>
+<circle r="2.6" cx="568.2" cy="149.22" stroke-width="2"/>
+<circle r="2.6" cx="587.8" cy="149.18" stroke-width="2"/>
+<circle r="2.6" cx="607.4" cy="149.43" stroke-width="2"/>
+<circle r="2.6" cx="627.0" cy="149.41" stroke-width="2"/>
+<circle r="2.6" cx="646.6" cy="149.33" stroke-width="2"/>
+<circle r="4.1" cx="666.2" cy="149.28" stroke-width="2"/>
+</g>
+<g stroke="#81e2c6" fill="#19242e"><polyline fill="none" stroke-width="3.6" points="97.8,326.48 117.4,293.88 137.0,263.60 156.6,235.58 176.2,205.63 195.8,178.02 215.4,161.48 235.0,159.13 254.6,157.33 274.2,156.09 293.8,155.01 313.4,154.09 333.0,152.85 352.6,152.43 372.2,152.36 391.8,152.18 411.4,152.02 431.0,151.89 450.6,151.77 470.2,151.68 489.8,151.62 509.4,151.62 529.0,151.59 548.6,151.56 568.2,151.51 587.8,151.46 607.4,151.43 627.0,151.43 646.6,151.41 666.2,151.38" stroke-linejoin="round"/>
+<circle r="2.6" cx="97.8" cy="326.48" stroke-width="2"/>
+<circle r="2.6" cx="117.4" cy="293.88" stroke-width="2"/>
+<circle r="2.6" cx="137.0" cy="263.60" stroke-width="2"/>
+<circle r="2.6" cx="156.6" cy="235.58" stroke-width="2"/>
+<circle r="2.6" cx="176.2" cy="205.63" stroke-width="2"/>
+<circle r="2.6" cx="195.8" cy="178.02" stroke-width="2"/>
+<circle r="2.6" cx="215.4" cy="161.48" stroke-width="2"/>
+<circle r="2.6" cx="235.0" cy="159.13" stroke-width="2"/>
+<circle r="2.6" cx="254.6" cy="157.33" stroke-width="2"/>
+<circle r="2.6" cx="274.2" cy="156.09" stroke-width="2"/>
+<circle r="2.6" cx="293.8" cy="155.01" stroke-width="2"/>
+<circle r="2.6" cx="313.4" cy="154.09" stroke-width="2"/>
+<circle r="2.6" cx="333.0" cy="152.85" stroke-width="2"/>
+<circle r="2.6" cx="352.6" cy="152.43" stroke-width="2"/>
+<circle r="2.6" cx="372.2" cy="152.36" stroke-width="2"/>
+<circle r="2.6" cx="391.8" cy="152.18" stroke-width="2"/>
+<circle r="2.6" cx="411.4" cy="152.02" stroke-width="2"/>
+<circle r="2.6" cx="431.0" cy="151.89" stroke-width="2"/>
+<circle r="2.6" cx="450.6" cy="151.77" stroke-width="2"/>
+<circle r="2.6" cx="470.2" cy="151.68" stroke-width="2"/>
+<circle r="2.6" cx="489.8" cy="151.62" stroke-width="2"/>
+<circle r="2.6" cx="509.4" cy="151.62" stroke-width="2"/>
+<circle r="2.6" cx="529.0" cy="151.59" stroke-width="2"/>
+<circle r="2.6" cx="548.6" cy="151.56" stroke-width="2"/>
+<circle r="2.6" cx="568.2" cy="151.51" stroke-width="2"/>
+<circle r="2.6" cx="587.8" cy="151.46" stroke-width="2"/>
+<circle r="2.6" cx="607.4" cy="151.43" stroke-width="2"/>
+<circle r="2.6" cx="627.0" cy="151.43" stroke-width="2"/>
+<circle r="2.6" cx="646.6" cy="151.41" stroke-width="2"/>
+<circle r="4.1" cx="666.2" cy="151.38" stroke-width="2"/>
+</g>
+<path d="M26 411H694" stroke="#425664"/><text x="27" y="456" font-weight="600" font-size="21">25〜30分の平均</text>
+<path d="M246 447h36" stroke="#81e2c6" stroke-width="4"/><text x="294" y="456" font-weight="700" fill="#81e2c6" font-size="24">261.7 MiB</text>
+<path d="M482 447h36" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 5"/><text x="530" y="456" font-weight="700" fill="#ffbf75" font-size="24">263.8 MiB</text>
+<rect class="hit" x="88.00" y="111" width="19.6" height="248"><title>0〜1分   2026.52.1   82.3 MiB   /   2026.52.0   79.8 MiB</title></rect>
+<rect class="hit" x="107.60" y="111" width="19.6" height="248"><title>1〜2分   2026.52.1   115.7 MiB   /   2026.52.0   114.3 MiB</title></rect>
+<rect class="hit" x="127.20" y="111" width="19.6" height="248"><title>2〜3分   2026.52.1   146.7 MiB   /   2026.52.0   144.3 MiB</title></rect>
+<rect class="hit" x="146.80" y="111" width="19.6" height="248"><title>3〜4分   2026.52.1   175.4 MiB   /   2026.52.0   173.4 MiB</title></rect>
+<rect class="hit" x="166.40" y="111" width="19.6" height="248"><title>4〜5分   2026.52.1   206.1 MiB   /   2026.52.0   203.7 MiB</title></rect>
+<rect class="hit" x="186.00" y="111" width="19.6" height="248"><title>5〜6分   2026.52.1   234.4 MiB   /   2026.52.0   233.5 MiB</title></rect>
+<rect class="hit" x="205.60" y="111" width="19.6" height="248"><title>6〜7分   2026.52.1   251.3 MiB   /   2026.52.0   252.4 MiB</title></rect>
+<rect class="hit" x="225.20" y="111" width="19.6" height="248"><title>7〜8分   2026.52.1   253.8 MiB   /   2026.52.0   256.4 MiB</title></rect>
+<rect class="hit" x="244.80" y="111" width="19.6" height="248"><title>8〜9分   2026.52.1   255.6 MiB   /   2026.52.0   257.8 MiB</title></rect>
+<rect class="hit" x="264.40" y="111" width="19.6" height="248"><title>9〜10分   2026.52.1   256.9 MiB   /   2026.52.0   258.8 MiB</title></rect>
+<rect class="hit" x="284.00" y="111" width="19.6" height="248"><title>10〜11分   2026.52.1   258.0 MiB   /   2026.52.0   259.9 MiB</title></rect>
+<rect class="hit" x="303.60" y="111" width="19.6" height="248"><title>11〜12分   2026.52.1   258.9 MiB   /   2026.52.0   259.4 MiB</title></rect>
+<rect class="hit" x="323.20" y="111" width="19.6" height="248"><title>12〜13分   2026.52.1   260.2 MiB   /   2026.52.0   260.2 MiB</title></rect>
+<rect class="hit" x="342.80" y="111" width="19.6" height="248"><title>13〜14分   2026.52.1   260.6 MiB   /   2026.52.0   261.6 MiB</title></rect>
+<rect class="hit" x="362.40" y="111" width="19.6" height="248"><title>14〜15分   2026.52.1   260.7 MiB   /   2026.52.0   262.1 MiB</title></rect>
+<rect class="hit" x="382.00" y="111" width="19.6" height="248"><title>15〜16分   2026.52.1   260.9 MiB   /   2026.52.0   263.0 MiB</title></rect>
+<rect class="hit" x="401.60" y="111" width="19.6" height="248"><title>16〜17分   2026.52.1   261.1 MiB   /   2026.52.0   263.1 MiB</title></rect>
+<rect class="hit" x="421.20" y="111" width="19.6" height="248"><title>17〜18分   2026.52.1   261.2 MiB   /   2026.52.0   263.2 MiB</title></rect>
+<rect class="hit" x="440.80" y="111" width="19.6" height="248"><title>18〜19分   2026.52.1   261.3 MiB   /   2026.52.0   263.3 MiB</title></rect>
+<rect class="hit" x="460.40" y="111" width="19.6" height="248"><title>19〜20分   2026.52.1   261.4 MiB   /   2026.52.0   263.5 MiB</title></rect>
+<rect class="hit" x="480.00" y="111" width="19.6" height="248"><title>20〜21分   2026.52.1   261.4 MiB   /   2026.52.0   263.6 MiB</title></rect>
+<rect class="hit" x="499.60" y="111" width="19.6" height="248"><title>21〜22分   2026.52.1   261.5 MiB   /   2026.52.0   263.7 MiB</title></rect>
+<rect class="hit" x="519.20" y="111" width="19.6" height="248"><title>22〜23分   2026.52.1   261.5 MiB   /   2026.52.0   263.8 MiB</title></rect>
+<rect class="hit" x="538.80" y="111" width="19.6" height="248"><title>23〜24分   2026.52.1   261.5 MiB   /   2026.52.0   263.8 MiB</title></rect>
+<rect class="hit" x="558.40" y="111" width="19.6" height="248"><title>24〜25分   2026.52.1   261.6 MiB   /   2026.52.0   263.9 MiB</title></rect>
+<rect class="hit" x="578.00" y="111" width="19.6" height="248"><title>25〜26分   2026.52.1   261.6 MiB   /   2026.52.0   264.0 MiB</title></rect>
+<rect class="hit" x="597.60" y="111" width="19.6" height="248"><title>26〜27分   2026.52.1   261.6 MiB   /   2026.52.0   263.7 MiB</title></rect>
+<rect class="hit" x="617.20" y="111" width="19.6" height="248"><title>27〜28分   2026.52.1   261.6 MiB   /   2026.52.0   263.7 MiB</title></rect>
+<rect class="hit" x="636.80" y="111" width="19.6" height="248"><title>28〜29分   2026.52.1   261.7 MiB   /   2026.52.0   263.8 MiB</title></rect>
+<rect class="hit" x="656.40" y="111" width="19.6" height="248"><title>29〜30分   2026.52.1   261.7 MiB   /   2026.52.0   263.9 MiB</title></rect>
+</svg><figcaption>圧縮された動画データを保持するプロセス。新版は最初の1分が82.3 MiB、7分目が251.3 MiB。</figcaption></figure>
+<details><summary>1分ごとの平均値を表示</summary>
+<table><caption>単位はMiB。差は12月29日から25日の値を引き、丸めて表示した。</caption>
+<thead><tr><th scope="col">時間</th><th scope="col">2026.52.1</th><th scope="col">2026.52.0</th><th scope="col">差</th></tr></thead><tbody><tr><th scope="row">0〜1分</th><td>82.3</td><td>79.8</td><td>+2.4</td></tr>
+<tr><th scope="row">1〜2分</th><td>115.7</td><td>114.3</td><td>+1.4</td></tr>
+<tr><th scope="row">2〜3分</th><td>146.7</td><td>144.3</td><td>+2.4</td></tr>
+<tr><th scope="row">3〜4分</th><td>175.4</td><td>173.4</td><td>+2.0</td></tr>
+<tr><th scope="row">4〜5分</th><td>206.1</td><td>203.7</td><td>+2.4</td></tr>
+<tr><th scope="row">5〜6分</th><td>234.4</td><td>233.5</td><td>+0.9</td></tr>
+<tr><th scope="row">6〜7分</th><td>251.3</td><td>252.4</td><td>-1.1</td></tr>
+<tr><th scope="row">7〜8分</th><td>253.8</td><td>256.4</td><td>-2.6</td></tr>
+<tr><th scope="row">8〜9分</th><td>255.6</td><td>257.8</td><td>-2.2</td></tr>
+<tr><th scope="row">9〜10分</th><td>256.9</td><td>258.8</td><td>-1.9</td></tr>
+<tr><th scope="row">10〜11分</th><td>258.0</td><td>259.9</td><td>-1.9</td></tr>
+<tr><th scope="row">11〜12分</th><td>258.9</td><td>259.4</td><td>-0.5</td></tr>
+<tr><th scope="row">12〜13分</th><td>260.2</td><td>260.2</td><td>+0.0</td></tr>
+<tr><th scope="row">13〜14分</th><td>260.6</td><td>261.6</td><td>-0.9</td></tr>
+<tr><th scope="row">14〜15分</th><td>260.7</td><td>262.1</td><td>-1.4</td></tr>
+<tr><th scope="row">15〜16分</th><td>260.9</td><td>263.0</td><td>-2.1</td></tr>
+<tr><th scope="row">16〜17分</th><td>261.1</td><td>263.1</td><td>-2.0</td></tr>
+<tr><th scope="row">17〜18分</th><td>261.2</td><td>263.2</td><td>-2.0</td></tr>
+<tr><th scope="row">18〜19分</th><td>261.3</td><td>263.3</td><td>-2.0</td></tr>
+<tr><th scope="row">19〜20分</th><td>261.4</td><td>263.5</td><td>-2.1</td></tr>
+<tr><th scope="row">20〜21分</th><td>261.4</td><td>263.6</td><td>-2.1</td></tr>
+<tr><th scope="row">21〜22分</th><td>261.5</td><td>263.7</td><td>-2.2</td></tr>
+<tr><th scope="row">22〜23分</th><td>261.5</td><td>263.8</td><td>-2.3</td></tr>
+<tr><th scope="row">23〜24分</th><td>261.5</td><td>263.8</td><td>-2.3</td></tr>
+<tr><th scope="row">24〜25分</th><td>261.6</td><td>263.9</td><td>-2.3</td></tr>
+<tr><th scope="row">25〜26分</th><td>261.6</td><td>264.0</td><td>-2.3</td></tr>
+<tr><th scope="row">26〜27分</th><td>261.6</td><td>263.7</td><td>-2.1</td></tr>
+<tr><th scope="row">27〜28分</th><td>261.6</td><td>263.7</td><td>-2.1</td></tr>
+<tr><th scope="row">28〜29分</th><td>261.7</td><td>263.8</td><td>-2.1</td></tr>
+<tr><th scope="row">29〜30分</th><td>261.7</td><td>263.9</td><td>-2.2</td></tr></tbody></table></details></section>
+<section id="panel-render" class="plot srender" aria-label="ページ">
+<figure><svg xmlns="http://www.w3.org/2000/svg" lang="ja" viewBox="0 0 720 486" width="720" height="486" role="img" aria-labelledby="t-render d-render" font-family="system-ui,sans-serif" font-size="21" fill="#c9d6de">
+<title id="t-render">ページ処理 (MiB)</title><desc id="d-render">25〜30分の平均は12月29日が510.4 MiB、12月25日が496.5 MiB。</desc>
+<rect x="1" y="1" width="718" height="484" rx="14" fill="#19242e" stroke="#3e505d" stroke-width="2"/>
+<text x="26" y="43" fill="#f6f5ee" font-weight="650" font-size="26">ページ処理 (MiB)</text>
+<text x="693" y="42" text-anchor="end" font-size="20">1分平均</text>
+<rect x="578.0" y="114" width="98" height="244" fill="#81e2c6" opacity=".10"/>
+<path d="M28 77h49" stroke="#81e2c6" stroke-width="4"/><text x="90" y="84" font-size="22" fill="#81e2c6" font-weight="600">12月29日  ·  2026.52.1</text>
+<path d="M372 77h49" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 6"/><text x="434" y="84" font-size="22" fill="#ffbf75" font-weight="600">12月25日  ·  2026.52.0</text>
+<path d="M88 358.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="365.00">470</text>
+<path d="M88 317.33h588" stroke="#425664"/><text text-anchor="end" x="74" y="324.33">480</text>
+<path d="M88 276.67h588" stroke="#425664"/><text text-anchor="end" x="74" y="283.67">490</text>
+<path d="M88 236.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="243.00">500</text>
+<path d="M88 195.33h588" stroke="#425664"/><text text-anchor="end" x="74" y="202.33">510</text>
+<path d="M88 154.67h588" stroke="#425664"/><text text-anchor="end" x="74" y="161.67">520</text>
+<path d="M88 114.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="121.00">530</text>
+<path d="M88.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="88.0" y="391">0</text>
+<path d="M186.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="186.0" y="391">5</text>
+<path d="M284.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="284.0" y="391">10</text>
+<path d="M382.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="382.0" y="391">15</text>
+<path d="M480.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="480.0" y="391">20</text>
+<path d="M578.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="578.0" y="391">25</text>
+<path d="M676.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="676.0" y="391">30分</text>
+<g stroke="#ffbf75" fill="#19242e"><polyline fill="none" stroke-width="3.6" points="97.8,306.07 117.4,287.77 137.0,261.17 156.6,278.17 176.2,259.42 195.8,270.81 215.4,264.26 235.0,268.45 254.6,274.71 274.2,236.00 293.8,269.96 313.4,282.16 333.0,266.70 352.6,276.42 372.2,266.46 391.8,267.44 411.4,269.67 431.0,263.41 450.6,259.79 470.2,258.29 489.8,264.51 509.4,271.83 529.0,262.47 548.6,271.91 568.2,251.29 587.8,263.86 607.4,261.34 627.0,249.54 646.6,269.79 666.2,206.15" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<circle r="2.6" cx="97.8" cy="306.07" stroke-width="2"/>
+<circle r="2.6" cx="117.4" cy="287.77" stroke-width="2"/>
+<circle r="2.6" cx="137.0" cy="261.17" stroke-width="2"/>
+<circle r="2.6" cx="156.6" cy="278.17" stroke-width="2"/>
+<circle r="2.6" cx="176.2" cy="259.42" stroke-width="2"/>
+<circle r="2.6" cx="195.8" cy="270.81" stroke-width="2"/>
+<circle r="2.6" cx="215.4" cy="264.26" stroke-width="2"/>
+<circle r="2.6" cx="235.0" cy="268.45" stroke-width="2"/>
+<circle r="2.6" cx="254.6" cy="274.71" stroke-width="2"/>
+<circle r="2.6" cx="274.2" cy="236.00" stroke-width="2"/>
+<circle r="2.6" cx="293.8" cy="269.96" stroke-width="2"/>
+<circle r="2.6" cx="313.4" cy="282.16" stroke-width="2"/>
+<circle r="2.6" cx="333.0" cy="266.70" stroke-width="2"/>
+<circle r="2.6" cx="352.6" cy="276.42" stroke-width="2"/>
+<circle r="2.6" cx="372.2" cy="266.46" stroke-width="2"/>
+<circle r="2.6" cx="391.8" cy="267.44" stroke-width="2"/>
+<circle r="2.6" cx="411.4" cy="269.67" stroke-width="2"/>
+<circle r="2.6" cx="431.0" cy="263.41" stroke-width="2"/>
+<circle r="2.6" cx="450.6" cy="259.79" stroke-width="2"/>
+<circle r="2.6" cx="470.2" cy="258.29" stroke-width="2"/>
+<circle r="2.6" cx="489.8" cy="264.51" stroke-width="2"/>
+<circle r="2.6" cx="509.4" cy="271.83" stroke-width="2"/>
+<circle r="2.6" cx="529.0" cy="262.47" stroke-width="2"/>
+<circle r="2.6" cx="548.6" cy="271.91" stroke-width="2"/>
+<circle r="2.6" cx="568.2" cy="251.29" stroke-width="2"/>
+<circle r="2.6" cx="587.8" cy="263.86" stroke-width="2"/>
+<circle r="2.6" cx="607.4" cy="261.34" stroke-width="2"/>
+<circle r="2.6" cx="627.0" cy="249.54" stroke-width="2"/>
+<circle r="2.6" cx="646.6" cy="269.79" stroke-width="2"/>
+<circle r="4.1" cx="666.2" cy="206.15" stroke-width="2"/>
+</g>
+<g stroke="#81e2c6" fill="#19242e"><polyline fill="none" stroke-width="3.6" points="97.8,276.67 117.4,251.13 137.0,234.05 156.6,248.32 176.2,243.04 195.8,246.74 215.4,251.45 235.0,236.49 254.6,253.41 274.2,251.90 293.8,246.17 313.4,235.92 333.0,248.08 352.6,236.12 372.2,237.46 391.8,242.34 411.4,202.17 431.0,219.12 450.6,211.40 470.2,220.75 489.8,203.43 509.4,223.27 529.0,209.93 548.6,200.90 568.2,226.69 587.8,205.78 607.4,219.25 627.0,192.81 646.6,194.24 666.2,156.09" stroke-linejoin="round"/>
+<circle r="2.6" cx="97.8" cy="276.67" stroke-width="2"/>
+<circle r="2.6" cx="117.4" cy="251.13" stroke-width="2"/>
+<circle r="2.6" cx="137.0" cy="234.05" stroke-width="2"/>
+<circle r="2.6" cx="156.6" cy="248.32" stroke-width="2"/>
+<circle r="2.6" cx="176.2" cy="243.04" stroke-width="2"/>
+<circle r="2.6" cx="195.8" cy="246.74" stroke-width="2"/>
+<circle r="2.6" cx="215.4" cy="251.45" stroke-width="2"/>
+<circle r="2.6" cx="235.0" cy="236.49" stroke-width="2"/>
+<circle r="2.6" cx="254.6" cy="253.41" stroke-width="2"/>
+<circle r="2.6" cx="274.2" cy="251.90" stroke-width="2"/>
+<circle r="2.6" cx="293.8" cy="246.17" stroke-width="2"/>
+<circle r="2.6" cx="313.4" cy="235.92" stroke-width="2"/>
+<circle r="2.6" cx="333.0" cy="248.08" stroke-width="2"/>
+<circle r="2.6" cx="352.6" cy="236.12" stroke-width="2"/>
+<circle r="2.6" cx="372.2" cy="237.46" stroke-width="2"/>
+<circle r="2.6" cx="391.8" cy="242.34" stroke-width="2"/>
+<circle r="2.6" cx="411.4" cy="202.17" stroke-width="2"/>
+<circle r="2.6" cx="431.0" cy="219.12" stroke-width="2"/>
+<circle r="2.6" cx="450.6" cy="211.40" stroke-width="2"/>
+<circle r="2.6" cx="470.2" cy="220.75" stroke-width="2"/>
+<circle r="2.6" cx="489.8" cy="203.43" stroke-width="2"/>
+<circle r="2.6" cx="509.4" cy="223.27" stroke-width="2"/>
+<circle r="2.6" cx="529.0" cy="209.93" stroke-width="2"/>
+<circle r="2.6" cx="548.6" cy="200.90" stroke-width="2"/>
+<circle r="2.6" cx="568.2" cy="226.69" stroke-width="2"/>
+<circle r="2.6" cx="587.8" cy="205.78" stroke-width="2"/>
+<circle r="2.6" cx="607.4" cy="219.25" stroke-width="2"/>
+<circle r="2.6" cx="627.0" cy="192.81" stroke-width="2"/>
+<circle r="2.6" cx="646.6" cy="194.24" stroke-width="2"/>
+<circle r="4.1" cx="666.2" cy="156.09" stroke-width="2"/>
+</g>
+<path d="M26 411H694" stroke="#425664"/><text x="27" y="456" font-weight="600" font-size="21">25〜30分の平均</text>
+<path d="M246 447h36" stroke="#81e2c6" stroke-width="4"/><text x="294" y="456" font-weight="700" fill="#81e2c6" font-size="24">510.4 MiB</text>
+<path d="M482 447h36" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 5"/><text x="530" y="456" font-weight="700" fill="#ffbf75" font-size="24">496.5 MiB</text>
+<rect class="hit" x="88.00" y="111" width="19.6" height="248"><title>0〜1分   2026.52.1   490.0 MiB   /   2026.52.0   482.8 MiB</title></rect>
+<rect class="hit" x="107.60" y="111" width="19.6" height="248"><title>1〜2分   2026.52.1   496.3 MiB   /   2026.52.0   487.3 MiB</title></rect>
+<rect class="hit" x="127.20" y="111" width="19.6" height="248"><title>2〜3分   2026.52.1   500.5 MiB   /   2026.52.0   493.8 MiB</title></rect>
+<rect class="hit" x="146.80" y="111" width="19.6" height="248"><title>3〜4分   2026.52.1   497.0 MiB   /   2026.52.0   489.6 MiB</title></rect>
+<rect class="hit" x="166.40" y="111" width="19.6" height="248"><title>4〜5分   2026.52.1   498.3 MiB   /   2026.52.0   494.2 MiB</title></rect>
+<rect class="hit" x="186.00" y="111" width="19.6" height="248"><title>5〜6分   2026.52.1   497.4 MiB   /   2026.52.0   491.4 MiB</title></rect>
+<rect class="hit" x="205.60" y="111" width="19.6" height="248"><title>6〜7分   2026.52.1   496.2 MiB   /   2026.52.0   493.1 MiB</title></rect>
+<rect class="hit" x="225.20" y="111" width="19.6" height="248"><title>7〜8分   2026.52.1   499.9 MiB   /   2026.52.0   492.0 MiB</title></rect>
+<rect class="hit" x="244.80" y="111" width="19.6" height="248"><title>8〜9分   2026.52.1   495.7 MiB   /   2026.52.0   490.5 MiB</title></rect>
+<rect class="hit" x="264.40" y="111" width="19.6" height="248"><title>9〜10分   2026.52.1   496.1 MiB   /   2026.52.0   500.0 MiB</title></rect>
+<rect class="hit" x="284.00" y="111" width="19.6" height="248"><title>10〜11分   2026.52.1   497.5 MiB   /   2026.52.0   491.6 MiB</title></rect>
+<rect class="hit" x="303.60" y="111" width="19.6" height="248"><title>11〜12分   2026.52.1   500.0 MiB   /   2026.52.0   488.6 MiB</title></rect>
+<rect class="hit" x="323.20" y="111" width="19.6" height="248"><title>12〜13分   2026.52.1   497.0 MiB   /   2026.52.0   492.4 MiB</title></rect>
+<rect class="hit" x="342.80" y="111" width="19.6" height="248"><title>13〜14分   2026.52.1   500.0 MiB   /   2026.52.0   490.1 MiB</title></rect>
+<rect class="hit" x="362.40" y="111" width="19.6" height="248"><title>14〜15分   2026.52.1   499.6 MiB   /   2026.52.0   492.5 MiB</title></rect>
+<rect class="hit" x="382.00" y="111" width="19.6" height="248"><title>15〜16分   2026.52.1   498.4 MiB   /   2026.52.0   492.3 MiB</title></rect>
+<rect class="hit" x="401.60" y="111" width="19.6" height="248"><title>16〜17分   2026.52.1   508.3 MiB   /   2026.52.0   491.7 MiB</title></rect>
+<rect class="hit" x="421.20" y="111" width="19.6" height="248"><title>17〜18分   2026.52.1   504.1 MiB   /   2026.52.0   493.3 MiB</title></rect>
+<rect class="hit" x="440.80" y="111" width="19.6" height="248"><title>18〜19分   2026.52.1   506.1 MiB   /   2026.52.0   494.1 MiB</title></rect>
+<rect class="hit" x="460.40" y="111" width="19.6" height="248"><title>19〜20分   2026.52.1   503.8 MiB   /   2026.52.0   494.5 MiB</title></rect>
+<rect class="hit" x="480.00" y="111" width="19.6" height="248"><title>20〜21分   2026.52.1   508.0 MiB   /   2026.52.0   493.0 MiB</title></rect>
+<rect class="hit" x="499.60" y="111" width="19.6" height="248"><title>21〜22分   2026.52.1   503.1 MiB   /   2026.52.0   491.2 MiB</title></rect>
+<rect class="hit" x="519.20" y="111" width="19.6" height="248"><title>22〜23分   2026.52.1   506.4 MiB   /   2026.52.0   493.5 MiB</title></rect>
+<rect class="hit" x="538.80" y="111" width="19.6" height="248"><title>23〜24分   2026.52.1   508.6 MiB   /   2026.52.0   491.2 MiB</title></rect>
+<rect class="hit" x="558.40" y="111" width="19.6" height="248"><title>24〜25分   2026.52.1   502.3 MiB   /   2026.52.0   496.2 MiB</title></rect>
+<rect class="hit" x="578.00" y="111" width="19.6" height="248"><title>25〜26分   2026.52.1   507.4 MiB   /   2026.52.0   493.1 MiB</title></rect>
+<rect class="hit" x="597.60" y="111" width="19.6" height="248"><title>26〜27分   2026.52.1   504.1 MiB   /   2026.52.0   493.8 MiB</title></rect>
+<rect class="hit" x="617.20" y="111" width="19.6" height="248"><title>27〜28分   2026.52.1   510.6 MiB   /   2026.52.0   496.7 MiB</title></rect>
+<rect class="hit" x="636.80" y="111" width="19.6" height="248"><title>28〜29分   2026.52.1   510.3 MiB   /   2026.52.0   491.7 MiB</title></rect>
+<rect class="hit" x="656.40" y="111" width="19.6" height="248"><title>29〜30分   2026.52.1   519.6 MiB   /   2026.52.0   507.3 MiB</title></rect>
+</svg><figcaption>Webページを処理するプロセスの合計。新版では最後の10分に毎分約1.04 MiBの上昇傾向があった。</figcaption></figure>
+<details><summary>1分ごとの平均値を表示</summary>
+<table><caption>単位はMiB。差は12月29日から25日の値を引き、丸めて表示した。</caption>
+<thead><tr><th scope="col">時間</th><th scope="col">2026.52.1</th><th scope="col">2026.52.0</th><th scope="col">差</th></tr></thead><tbody><tr><th scope="row">0〜1分</th><td>490.0</td><td>482.8</td><td>+7.2</td></tr>
+<tr><th scope="row">1〜2分</th><td>496.3</td><td>487.3</td><td>+9.0</td></tr>
+<tr><th scope="row">2〜3分</th><td>500.5</td><td>493.8</td><td>+6.7</td></tr>
+<tr><th scope="row">3〜4分</th><td>497.0</td><td>489.6</td><td>+7.3</td></tr>
+<tr><th scope="row">4〜5分</th><td>498.3</td><td>494.2</td><td>+4.0</td></tr>
+<tr><th scope="row">5〜6分</th><td>497.4</td><td>491.4</td><td>+5.9</td></tr>
+<tr><th scope="row">6〜7分</th><td>496.2</td><td>493.1</td><td>+3.1</td></tr>
+<tr><th scope="row">7〜8分</th><td>499.9</td><td>492.0</td><td>+7.9</td></tr>
+<tr><th scope="row">8〜9分</th><td>495.7</td><td>490.5</td><td>+5.2</td></tr>
+<tr><th scope="row">9〜10分</th><td>496.1</td><td>500.0</td><td>-3.9</td></tr>
+<tr><th scope="row">10〜11分</th><td>497.5</td><td>491.6</td><td>+5.9</td></tr>
+<tr><th scope="row">11〜12分</th><td>500.0</td><td>488.6</td><td>+11.4</td></tr>
+<tr><th scope="row">12〜13分</th><td>497.0</td><td>492.4</td><td>+4.6</td></tr>
+<tr><th scope="row">13〜14分</th><td>500.0</td><td>490.1</td><td>+9.9</td></tr>
+<tr><th scope="row">14〜15分</th><td>499.6</td><td>492.5</td><td>+7.1</td></tr>
+<tr><th scope="row">15〜16分</th><td>498.4</td><td>492.3</td><td>+6.2</td></tr>
+<tr><th scope="row">16〜17分</th><td>508.3</td><td>491.7</td><td>+16.6</td></tr>
+<tr><th scope="row">17〜18分</th><td>504.1</td><td>493.3</td><td>+10.9</td></tr>
+<tr><th scope="row">18〜19分</th><td>506.1</td><td>494.1</td><td>+11.9</td></tr>
+<tr><th scope="row">19〜20分</th><td>503.8</td><td>494.5</td><td>+9.2</td></tr>
+<tr><th scope="row">20〜21分</th><td>508.0</td><td>493.0</td><td>+15.0</td></tr>
+<tr><th scope="row">21〜22分</th><td>503.1</td><td>491.2</td><td>+11.9</td></tr>
+<tr><th scope="row">22〜23分</th><td>506.4</td><td>493.5</td><td>+12.9</td></tr>
+<tr><th scope="row">23〜24分</th><td>508.6</td><td>491.2</td><td>+17.5</td></tr>
+<tr><th scope="row">24〜25分</th><td>502.3</td><td>496.2</td><td>+6.1</td></tr>
+<tr><th scope="row">25〜26分</th><td>507.4</td><td>493.1</td><td>+14.3</td></tr>
+<tr><th scope="row">26〜27分</th><td>504.1</td><td>493.8</td><td>+10.4</td></tr>
+<tr><th scope="row">27〜28分</th><td>510.6</td><td>496.7</td><td>+13.9</td></tr>
+<tr><th scope="row">28〜29分</th><td>510.3</td><td>491.7</td><td>+18.6</td></tr>
+<tr><th scope="row">29〜30分</th><td>519.6</td><td>507.3</td><td>+12.3</td></tr></tbody></table></details></section>
+<section id="panel-hub" class="plot shub" aria-label="通信管理">
+<figure><svg xmlns="http://www.w3.org/2000/svg" lang="ja" viewBox="0 0 720 486" width="720" height="486" role="img" aria-labelledby="t-hub d-hub" font-family="system-ui,sans-serif" font-size="21" fill="#c9d6de">
+<title id="t-hub">通信管理 (MiB)</title><desc id="d-hub">25〜30分の平均は12月29日が50.4 MiB、12月25日が49.9 MiB。</desc>
+<rect x="1" y="1" width="718" height="484" rx="14" fill="#19242e" stroke="#3e505d" stroke-width="2"/>
+<text x="26" y="43" fill="#f6f5ee" font-weight="650" font-size="26">通信管理 (MiB)</text>
+<text x="693" y="42" text-anchor="end" font-size="20">1分平均</text>
+<rect x="578.0" y="114" width="98" height="244" fill="#81e2c6" opacity=".10"/>
+<path d="M28 77h49" stroke="#81e2c6" stroke-width="4"/><text x="90" y="84" font-size="22" fill="#81e2c6" font-weight="600">12月29日  ·  2026.52.1</text>
+<path d="M372 77h49" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 6"/><text x="434" y="84" font-size="22" fill="#ffbf75" font-weight="600">12月25日  ·  2026.52.0</text>
+<path d="M88 358.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="365.00">48</text>
+<path d="M88 297.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="304.00">49</text>
+<path d="M88 236.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="243.00">50</text>
+<path d="M88 175.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="182.00">51</text>
+<path d="M88 114.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="121.00">52</text>
+<path d="M88.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="88.0" y="391">0</text>
+<path d="M186.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="186.0" y="391">5</text>
+<path d="M284.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="284.0" y="391">10</text>
+<path d="M382.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="382.0" y="391">15</text>
+<path d="M480.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="480.0" y="391">20</text>
+<path d="M578.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="578.0" y="391">25</text>
+<path d="M676.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="676.0" y="391">30分</text>
+<g stroke="#ffbf75" fill="#19242e"><polyline fill="none" stroke-width="3.6" points="97.8,273.21 117.4,270.16 137.0,270.16 156.6,269.55 176.2,269.55 195.8,268.33 215.4,242.71 235.0,242.71 254.6,242.71 274.2,241.49 293.8,241.49 313.4,241.49 333.0,241.49 352.6,241.49 372.2,241.49 391.8,241.49 411.4,242.10 431.0,240.88 450.6,240.88 470.2,240.88 489.8,240.88 509.4,240.88 529.0,240.88 548.6,240.88 568.2,240.88 587.8,240.27 607.4,240.27 627.0,240.27 646.6,240.27 666.2,240.27" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<circle r="2.6" cx="97.8" cy="273.21" stroke-width="2"/>
+<circle r="2.6" cx="117.4" cy="270.16" stroke-width="2"/>
+<circle r="2.6" cx="137.0" cy="270.16" stroke-width="2"/>
+<circle r="2.6" cx="156.6" cy="269.55" stroke-width="2"/>
+<circle r="2.6" cx="176.2" cy="269.55" stroke-width="2"/>
+<circle r="2.6" cx="195.8" cy="268.33" stroke-width="2"/>
+<circle r="2.6" cx="215.4" cy="242.71" stroke-width="2"/>
+<circle r="2.6" cx="235.0" cy="242.71" stroke-width="2"/>
+<circle r="2.6" cx="254.6" cy="242.71" stroke-width="2"/>
+<circle r="2.6" cx="274.2" cy="241.49" stroke-width="2"/>
+<circle r="2.6" cx="293.8" cy="241.49" stroke-width="2"/>
+<circle r="2.6" cx="313.4" cy="241.49" stroke-width="2"/>
+<circle r="2.6" cx="333.0" cy="241.49" stroke-width="2"/>
+<circle r="2.6" cx="352.6" cy="241.49" stroke-width="2"/>
+<circle r="2.6" cx="372.2" cy="241.49" stroke-width="2"/>
+<circle r="2.6" cx="391.8" cy="241.49" stroke-width="2"/>
+<circle r="2.6" cx="411.4" cy="242.10" stroke-width="2"/>
+<circle r="2.6" cx="431.0" cy="240.88" stroke-width="2"/>
+<circle r="2.6" cx="450.6" cy="240.88" stroke-width="2"/>
+<circle r="2.6" cx="470.2" cy="240.88" stroke-width="2"/>
+<circle r="2.6" cx="489.8" cy="240.88" stroke-width="2"/>
+<circle r="2.6" cx="509.4" cy="240.88" stroke-width="2"/>
+<circle r="2.6" cx="529.0" cy="240.88" stroke-width="2"/>
+<circle r="2.6" cx="548.6" cy="240.88" stroke-width="2"/>
+<circle r="2.6" cx="568.2" cy="240.88" stroke-width="2"/>
+<circle r="2.6" cx="587.8" cy="240.27" stroke-width="2"/>
+<circle r="2.6" cx="607.4" cy="240.27" stroke-width="2"/>
+<circle r="2.6" cx="627.0" cy="240.27" stroke-width="2"/>
+<circle r="2.6" cx="646.6" cy="240.27" stroke-width="2"/>
+<circle r="4.1" cx="666.2" cy="240.27" stroke-width="2"/>
+</g>
+<g stroke="#81e2c6" fill="#19242e"><polyline fill="none" stroke-width="3.6" points="97.8,243.32 117.4,240.27 137.0,240.27 156.6,240.27 176.2,240.27 195.8,239.66 215.4,240.27 235.0,224.41 254.6,214.04 274.2,213.43 293.8,212.82 313.4,212.82 333.0,214.65 352.6,212.82 372.2,212.82 391.8,213.43 411.4,213.43 431.0,212.82 450.6,212.82 470.2,212.82 489.8,212.82 509.4,212.82 529.0,212.82 548.6,212.82 568.2,212.82 587.8,212.82 607.4,212.82 627.0,214.04 646.6,212.82 666.2,212.82" stroke-linejoin="round"/>
+<circle r="2.6" cx="97.8" cy="243.32" stroke-width="2"/>
+<circle r="2.6" cx="117.4" cy="240.27" stroke-width="2"/>
+<circle r="2.6" cx="137.0" cy="240.27" stroke-width="2"/>
+<circle r="2.6" cx="156.6" cy="240.27" stroke-width="2"/>
+<circle r="2.6" cx="176.2" cy="240.27" stroke-width="2"/>
+<circle r="2.6" cx="195.8" cy="239.66" stroke-width="2"/>
+<circle r="2.6" cx="215.4" cy="240.27" stroke-width="2"/>
+<circle r="2.6" cx="235.0" cy="224.41" stroke-width="2"/>
+<circle r="2.6" cx="254.6" cy="214.04" stroke-width="2"/>
+<circle r="2.6" cx="274.2" cy="213.43" stroke-width="2"/>
+<circle r="2.6" cx="293.8" cy="212.82" stroke-width="2"/>
+<circle r="2.6" cx="313.4" cy="212.82" stroke-width="2"/>
+<circle r="2.6" cx="333.0" cy="214.65" stroke-width="2"/>
+<circle r="2.6" cx="352.6" cy="212.82" stroke-width="2"/>
+<circle r="2.6" cx="372.2" cy="212.82" stroke-width="2"/>
+<circle r="2.6" cx="391.8" cy="213.43" stroke-width="2"/>
+<circle r="2.6" cx="411.4" cy="213.43" stroke-width="2"/>
+<circle r="2.6" cx="431.0" cy="212.82" stroke-width="2"/>
+<circle r="2.6" cx="450.6" cy="212.82" stroke-width="2"/>
+<circle r="2.6" cx="470.2" cy="212.82" stroke-width="2"/>
+<circle r="2.6" cx="489.8" cy="212.82" stroke-width="2"/>
+<circle r="2.6" cx="509.4" cy="212.82" stroke-width="2"/>
+<circle r="2.6" cx="529.0" cy="212.82" stroke-width="2"/>
+<circle r="2.6" cx="548.6" cy="212.82" stroke-width="2"/>
+<circle r="2.6" cx="568.2" cy="212.82" stroke-width="2"/>
+<circle r="2.6" cx="587.8" cy="212.82" stroke-width="2"/>
+<circle r="2.6" cx="607.4" cy="212.82" stroke-width="2"/>
+<circle r="2.6" cx="627.0" cy="214.04" stroke-width="2"/>
+<circle r="2.6" cx="646.6" cy="212.82" stroke-width="2"/>
+<circle r="4.1" cx="666.2" cy="212.82" stroke-width="2"/>
+</g>
+<path d="M26 411H694" stroke="#425664"/><text x="27" y="456" font-weight="600" font-size="21">25〜30分の平均</text>
+<path d="M246 447h36" stroke="#81e2c6" stroke-width="4"/><text x="294" y="456" font-weight="700" fill="#81e2c6" font-size="24">50.4 MiB</text>
+<path d="M482 447h36" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 5"/><text x="530" y="456" font-weight="700" fill="#ffbf75" font-size="24">49.9 MiB</text>
+<rect class="hit" x="88.00" y="111" width="19.6" height="248"><title>0〜1分   2026.52.1   49.9 MiB   /   2026.52.0   49.4 MiB</title></rect>
+<rect class="hit" x="107.60" y="111" width="19.6" height="248"><title>1〜2分   2026.52.1   49.9 MiB   /   2026.52.0   49.4 MiB</title></rect>
+<rect class="hit" x="127.20" y="111" width="19.6" height="248"><title>2〜3分   2026.52.1   49.9 MiB   /   2026.52.0   49.4 MiB</title></rect>
+<rect class="hit" x="146.80" y="111" width="19.6" height="248"><title>3〜4分   2026.52.1   49.9 MiB   /   2026.52.0   49.5 MiB</title></rect>
+<rect class="hit" x="166.40" y="111" width="19.6" height="248"><title>4〜5分   2026.52.1   49.9 MiB   /   2026.52.0   49.5 MiB</title></rect>
+<rect class="hit" x="186.00" y="111" width="19.6" height="248"><title>5〜6分   2026.52.1   49.9 MiB   /   2026.52.0   49.5 MiB</title></rect>
+<rect class="hit" x="205.60" y="111" width="19.6" height="248"><title>6〜7分   2026.52.1   49.9 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="225.20" y="111" width="19.6" height="248"><title>7〜8分   2026.52.1   50.2 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="244.80" y="111" width="19.6" height="248"><title>8〜9分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="264.40" y="111" width="19.6" height="248"><title>9〜10分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="284.00" y="111" width="19.6" height="248"><title>10〜11分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="303.60" y="111" width="19.6" height="248"><title>11〜12分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="323.20" y="111" width="19.6" height="248"><title>12〜13分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="342.80" y="111" width="19.6" height="248"><title>13〜14分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="362.40" y="111" width="19.6" height="248"><title>14〜15分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="382.00" y="111" width="19.6" height="248"><title>15〜16分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="401.60" y="111" width="19.6" height="248"><title>16〜17分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="421.20" y="111" width="19.6" height="248"><title>17〜18分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="440.80" y="111" width="19.6" height="248"><title>18〜19分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="460.40" y="111" width="19.6" height="248"><title>19〜20分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="480.00" y="111" width="19.6" height="248"><title>20〜21分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="499.60" y="111" width="19.6" height="248"><title>21〜22分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="519.20" y="111" width="19.6" height="248"><title>22〜23分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="538.80" y="111" width="19.6" height="248"><title>23〜24分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="558.40" y="111" width="19.6" height="248"><title>24〜25分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="578.00" y="111" width="19.6" height="248"><title>25〜26分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="597.60" y="111" width="19.6" height="248"><title>26〜27分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="617.20" y="111" width="19.6" height="248"><title>27〜28分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="636.80" y="111" width="19.6" height="248"><title>28〜29分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+<rect class="hit" x="656.40" y="111" width="19.6" height="248"><title>29〜30分   2026.52.1   50.4 MiB   /   2026.52.0   49.9 MiB</title></rect>
+</svg><figcaption>開発者ツールの通信記録も扱う。両日とも開発者ツールは接続せず、およそ50 MiBで推移した。</figcaption></figure>
+<details><summary>1分ごとの平均値を表示</summary>
+<table><caption>単位はMiB。差は12月29日から25日の値を引き、丸めて表示した。</caption>
+<thead><tr><th scope="col">時間</th><th scope="col">2026.52.1</th><th scope="col">2026.52.0</th><th scope="col">差</th></tr></thead><tbody><tr><th scope="row">0〜1分</th><td>49.9</td><td>49.4</td><td>+0.5</td></tr>
+<tr><th scope="row">1〜2分</th><td>49.9</td><td>49.4</td><td>+0.5</td></tr>
+<tr><th scope="row">2〜3分</th><td>49.9</td><td>49.4</td><td>+0.5</td></tr>
+<tr><th scope="row">3〜4分</th><td>49.9</td><td>49.5</td><td>+0.5</td></tr>
+<tr><th scope="row">4〜5分</th><td>49.9</td><td>49.5</td><td>+0.5</td></tr>
+<tr><th scope="row">5〜6分</th><td>49.9</td><td>49.5</td><td>+0.5</td></tr>
+<tr><th scope="row">6〜7分</th><td>49.9</td><td>49.9</td><td>+0.0</td></tr>
+<tr><th scope="row">7〜8分</th><td>50.2</td><td>49.9</td><td>+0.3</td></tr>
+<tr><th scope="row">8〜9分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr>
+<tr><th scope="row">9〜10分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr>
+<tr><th scope="row">10〜11分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr>
+<tr><th scope="row">11〜12分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr>
+<tr><th scope="row">12〜13分</th><td>50.4</td><td>49.9</td><td>+0.4</td></tr>
+<tr><th scope="row">13〜14分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr>
+<tr><th scope="row">14〜15分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr>
+<tr><th scope="row">15〜16分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr>
+<tr><th scope="row">16〜17分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr>
+<tr><th scope="row">17〜18分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr>
+<tr><th scope="row">18〜19分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr>
+<tr><th scope="row">19〜20分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr>
+<tr><th scope="row">20〜21分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr>
+<tr><th scope="row">21〜22分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr>
+<tr><th scope="row">22〜23分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr>
+<tr><th scope="row">23〜24分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr>
+<tr><th scope="row">24〜25分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr>
+<tr><th scope="row">25〜26分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr>
+<tr><th scope="row">26〜27分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr>
+<tr><th scope="row">27〜28分</th><td>50.4</td><td>49.9</td><td>+0.4</td></tr>
+<tr><th scope="row">28〜29分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr>
+<tr><th scope="row">29〜30分</th><td>50.4</td><td>49.9</td><td>+0.5</td></tr></tbody></table></details></section>
+<section id="panel-gpu" class="plot sgpu" aria-label="GPU描画">
+<figure><svg xmlns="http://www.w3.org/2000/svg" lang="ja" viewBox="0 0 720 486" width="720" height="486" role="img" aria-labelledby="t-gpu d-gpu" font-family="system-ui,sans-serif" font-size="21" fill="#c9d6de">
+<title id="t-gpu">GPU描画用のRAM (MiB)</title><desc id="d-gpu">25〜30分の平均は12月29日が88.2 MiB、12月25日が91.8 MiB。</desc>
+<rect x="1" y="1" width="718" height="484" rx="14" fill="#19242e" stroke="#3e505d" stroke-width="2"/>
+<text x="26" y="43" fill="#f6f5ee" font-weight="650" font-size="26">GPU描画用のRAM (MiB)</text>
+<text x="693" y="42" text-anchor="end" font-size="20">1分平均</text>
+<rect x="578.0" y="114" width="98" height="244" fill="#81e2c6" opacity=".10"/>
+<path d="M28 77h49" stroke="#81e2c6" stroke-width="4"/><text x="90" y="84" font-size="22" fill="#81e2c6" font-weight="600">12月29日  ·  2026.52.1</text>
+<path d="M372 77h49" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 6"/><text x="434" y="84" font-size="22" fill="#ffbf75" font-weight="600">12月25日  ·  2026.52.0</text>
+<path d="M88 358.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="365.00">86</text>
+<path d="M88 297.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="304.00">88</text>
+<path d="M88 236.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="243.00">90</text>
+<path d="M88 175.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="182.00">92</text>
+<path d="M88 114.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="121.00">94</text>
+<path d="M88.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="88.0" y="391">0</text>
+<path d="M186.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="186.0" y="391">5</text>
+<path d="M284.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="284.0" y="391">10</text>
+<path d="M382.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="382.0" y="391">15</text>
+<path d="M480.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="480.0" y="391">20</text>
+<path d="M578.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="578.0" y="391">25</text>
+<path d="M676.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="676.0" y="391">30分</text>
+<g stroke="#ffbf75" fill="#19242e"><polyline fill="none" stroke-width="3.6" points="97.8,224.71 117.4,223.80 137.0,223.80 156.6,223.80 176.2,223.80 195.8,223.80 215.4,223.50 235.0,223.19 254.6,223.19 274.2,223.19 293.8,223.19 313.4,223.19 333.0,223.19 352.6,223.19 372.2,223.19 391.8,223.19 411.4,183.85 431.0,181.40 450.6,181.40 470.2,181.40 489.8,181.40 509.4,181.40 529.0,181.40 548.6,181.40 568.2,181.40 587.8,181.40 607.4,181.40 627.0,181.40 646.6,181.40 666.2,181.40" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<circle r="2.6" cx="97.8" cy="224.71" stroke-width="2"/>
+<circle r="2.6" cx="117.4" cy="223.80" stroke-width="2"/>
+<circle r="2.6" cx="137.0" cy="223.80" stroke-width="2"/>
+<circle r="2.6" cx="156.6" cy="223.80" stroke-width="2"/>
+<circle r="2.6" cx="176.2" cy="223.80" stroke-width="2"/>
+<circle r="2.6" cx="195.8" cy="223.80" stroke-width="2"/>
+<circle r="2.6" cx="215.4" cy="223.50" stroke-width="2"/>
+<circle r="2.6" cx="235.0" cy="223.19" stroke-width="2"/>
+<circle r="2.6" cx="254.6" cy="223.19" stroke-width="2"/>
+<circle r="2.6" cx="274.2" cy="223.19" stroke-width="2"/>
+<circle r="2.6" cx="293.8" cy="223.19" stroke-width="2"/>
+<circle r="2.6" cx="313.4" cy="223.19" stroke-width="2"/>
+<circle r="2.6" cx="333.0" cy="223.19" stroke-width="2"/>
+<circle r="2.6" cx="352.6" cy="223.19" stroke-width="2"/>
+<circle r="2.6" cx="372.2" cy="223.19" stroke-width="2"/>
+<circle r="2.6" cx="391.8" cy="223.19" stroke-width="2"/>
+<circle r="2.6" cx="411.4" cy="183.85" stroke-width="2"/>
+<circle r="2.6" cx="431.0" cy="181.40" stroke-width="2"/>
+<circle r="2.6" cx="450.6" cy="181.40" stroke-width="2"/>
+<circle r="2.6" cx="470.2" cy="181.40" stroke-width="2"/>
+<circle r="2.6" cx="489.8" cy="181.40" stroke-width="2"/>
+<circle r="2.6" cx="509.4" cy="181.40" stroke-width="2"/>
+<circle r="2.6" cx="529.0" cy="181.40" stroke-width="2"/>
+<circle r="2.6" cx="548.6" cy="181.40" stroke-width="2"/>
+<circle r="2.6" cx="568.2" cy="181.40" stroke-width="2"/>
+<circle r="2.6" cx="587.8" cy="181.40" stroke-width="2"/>
+<circle r="2.6" cx="607.4" cy="181.40" stroke-width="2"/>
+<circle r="2.6" cx="627.0" cy="181.40" stroke-width="2"/>
+<circle r="2.6" cx="646.6" cy="181.40" stroke-width="2"/>
+<circle r="4.1" cx="666.2" cy="181.40" stroke-width="2"/>
+</g>
+<g stroke="#81e2c6" fill="#19242e"><polyline fill="none" stroke-width="3.6" points="97.8,291.21 117.4,290.90 137.0,290.90 156.6,290.60 176.2,290.60 195.8,290.60 215.4,290.60 235.0,290.29 254.6,289.98 274.2,289.98 293.8,289.98 313.4,289.98 333.0,289.98 352.6,289.98 372.2,289.98 391.8,290.29 411.4,289.98 431.0,289.98 450.6,289.98 470.2,289.68 489.8,289.68 509.4,289.68 529.0,289.68 548.6,289.68 568.2,289.68 587.8,289.68 607.4,289.68 627.0,289.68 646.6,289.68 666.2,289.68" stroke-linejoin="round"/>
+<circle r="2.6" cx="97.8" cy="291.21" stroke-width="2"/>
+<circle r="2.6" cx="117.4" cy="290.90" stroke-width="2"/>
+<circle r="2.6" cx="137.0" cy="290.90" stroke-width="2"/>
+<circle r="2.6" cx="156.6" cy="290.60" stroke-width="2"/>
+<circle r="2.6" cx="176.2" cy="290.60" stroke-width="2"/>
+<circle r="2.6" cx="195.8" cy="290.60" stroke-width="2"/>
+<circle r="2.6" cx="215.4" cy="290.60" stroke-width="2"/>
+<circle r="2.6" cx="235.0" cy="290.29" stroke-width="2"/>
+<circle r="2.6" cx="254.6" cy="289.98" stroke-width="2"/>
+<circle r="2.6" cx="274.2" cy="289.98" stroke-width="2"/>
+<circle r="2.6" cx="293.8" cy="289.98" stroke-width="2"/>
+<circle r="2.6" cx="313.4" cy="289.98" stroke-width="2"/>
+<circle r="2.6" cx="333.0" cy="289.98" stroke-width="2"/>
+<circle r="2.6" cx="352.6" cy="289.98" stroke-width="2"/>
+<circle r="2.6" cx="372.2" cy="289.98" stroke-width="2"/>
+<circle r="2.6" cx="391.8" cy="290.29" stroke-width="2"/>
+<circle r="2.6" cx="411.4" cy="289.98" stroke-width="2"/>
+<circle r="2.6" cx="431.0" cy="289.98" stroke-width="2"/>
+<circle r="2.6" cx="450.6" cy="289.98" stroke-width="2"/>
+<circle r="2.6" cx="470.2" cy="289.68" stroke-width="2"/>
+<circle r="2.6" cx="489.8" cy="289.68" stroke-width="2"/>
+<circle r="2.6" cx="509.4" cy="289.68" stroke-width="2"/>
+<circle r="2.6" cx="529.0" cy="289.68" stroke-width="2"/>
+<circle r="2.6" cx="548.6" cy="289.68" stroke-width="2"/>
+<circle r="2.6" cx="568.2" cy="289.68" stroke-width="2"/>
+<circle r="2.6" cx="587.8" cy="289.68" stroke-width="2"/>
+<circle r="2.6" cx="607.4" cy="289.68" stroke-width="2"/>
+<circle r="2.6" cx="627.0" cy="289.68" stroke-width="2"/>
+<circle r="2.6" cx="646.6" cy="289.68" stroke-width="2"/>
+<circle r="4.1" cx="666.2" cy="289.68" stroke-width="2"/>
+</g>
+<path d="M26 411H694" stroke="#425664"/><text x="27" y="456" font-weight="600" font-size="21">25〜30分の平均</text>
+<path d="M246 447h36" stroke="#81e2c6" stroke-width="4"/><text x="294" y="456" font-weight="700" fill="#81e2c6" font-size="24">88.2 MiB</text>
+<path d="M482 447h36" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 5"/><text x="530" y="456" font-weight="700" fill="#ffbf75" font-size="24">91.8 MiB</text>
+<rect class="hit" x="88.00" y="111" width="19.6" height="248"><title>0〜1分   2026.52.1   88.2 MiB   /   2026.52.0   90.4 MiB</title></rect>
+<rect class="hit" x="107.60" y="111" width="19.6" height="248"><title>1〜2分   2026.52.1   88.2 MiB   /   2026.52.0   90.4 MiB</title></rect>
+<rect class="hit" x="127.20" y="111" width="19.6" height="248"><title>2〜3分   2026.52.1   88.2 MiB   /   2026.52.0   90.4 MiB</title></rect>
+<rect class="hit" x="146.80" y="111" width="19.6" height="248"><title>3〜4分   2026.52.1   88.2 MiB   /   2026.52.0   90.4 MiB</title></rect>
+<rect class="hit" x="166.40" y="111" width="19.6" height="248"><title>4〜5分   2026.52.1   88.2 MiB   /   2026.52.0   90.4 MiB</title></rect>
+<rect class="hit" x="186.00" y="111" width="19.6" height="248"><title>5〜6分   2026.52.1   88.2 MiB   /   2026.52.0   90.4 MiB</title></rect>
+<rect class="hit" x="205.60" y="111" width="19.6" height="248"><title>6〜7分   2026.52.1   88.2 MiB   /   2026.52.0   90.4 MiB</title></rect>
+<rect class="hit" x="225.20" y="111" width="19.6" height="248"><title>7〜8分   2026.52.1   88.2 MiB   /   2026.52.0   90.4 MiB</title></rect>
+<rect class="hit" x="244.80" y="111" width="19.6" height="248"><title>8〜9分   2026.52.1   88.2 MiB   /   2026.52.0   90.4 MiB</title></rect>
+<rect class="hit" x="264.40" y="111" width="19.6" height="248"><title>9〜10分   2026.52.1   88.2 MiB   /   2026.52.0   90.4 MiB</title></rect>
+<rect class="hit" x="284.00" y="111" width="19.6" height="248"><title>10〜11分   2026.52.1   88.2 MiB   /   2026.52.0   90.4 MiB</title></rect>
+<rect class="hit" x="303.60" y="111" width="19.6" height="248"><title>11〜12分   2026.52.1   88.2 MiB   /   2026.52.0   90.4 MiB</title></rect>
+<rect class="hit" x="323.20" y="111" width="19.6" height="248"><title>12〜13分   2026.52.1   88.2 MiB   /   2026.52.0   90.4 MiB</title></rect>
+<rect class="hit" x="342.80" y="111" width="19.6" height="248"><title>13〜14分   2026.52.1   88.2 MiB   /   2026.52.0   90.4 MiB</title></rect>
+<rect class="hit" x="362.40" y="111" width="19.6" height="248"><title>14〜15分   2026.52.1   88.2 MiB   /   2026.52.0   90.4 MiB</title></rect>
+<rect class="hit" x="382.00" y="111" width="19.6" height="248"><title>15〜16分   2026.52.1   88.2 MiB   /   2026.52.0   90.4 MiB</title></rect>
+<rect class="hit" x="401.60" y="111" width="19.6" height="248"><title>16〜17分   2026.52.1   88.2 MiB   /   2026.52.0   91.7 MiB</title></rect>
+<rect class="hit" x="421.20" y="111" width="19.6" height="248"><title>17〜18分   2026.52.1   88.2 MiB   /   2026.52.0   91.8 MiB</title></rect>
+<rect class="hit" x="440.80" y="111" width="19.6" height="248"><title>18〜19分   2026.52.1   88.2 MiB   /   2026.52.0   91.8 MiB</title></rect>
+<rect class="hit" x="460.40" y="111" width="19.6" height="248"><title>19〜20分   2026.52.1   88.2 MiB   /   2026.52.0   91.8 MiB</title></rect>
+<rect class="hit" x="480.00" y="111" width="19.6" height="248"><title>20〜21分   2026.52.1   88.2 MiB   /   2026.52.0   91.8 MiB</title></rect>
+<rect class="hit" x="499.60" y="111" width="19.6" height="248"><title>21〜22分   2026.52.1   88.2 MiB   /   2026.52.0   91.8 MiB</title></rect>
+<rect class="hit" x="519.20" y="111" width="19.6" height="248"><title>22〜23分   2026.52.1   88.2 MiB   /   2026.52.0   91.8 MiB</title></rect>
+<rect class="hit" x="538.80" y="111" width="19.6" height="248"><title>23〜24分   2026.52.1   88.2 MiB   /   2026.52.0   91.8 MiB</title></rect>
+<rect class="hit" x="558.40" y="111" width="19.6" height="248"><title>24〜25分   2026.52.1   88.2 MiB   /   2026.52.0   91.8 MiB</title></rect>
+<rect class="hit" x="578.00" y="111" width="19.6" height="248"><title>25〜26分   2026.52.1   88.2 MiB   /   2026.52.0   91.8 MiB</title></rect>
+<rect class="hit" x="597.60" y="111" width="19.6" height="248"><title>26〜27分   2026.52.1   88.2 MiB   /   2026.52.0   91.8 MiB</title></rect>
+<rect class="hit" x="617.20" y="111" width="19.6" height="248"><title>27〜28分   2026.52.1   88.2 MiB   /   2026.52.0   91.8 MiB</title></rect>
+<rect class="hit" x="636.80" y="111" width="19.6" height="248"><title>28〜29分   2026.52.1   88.2 MiB   /   2026.52.0   91.8 MiB</title></rect>
+<rect class="hit" x="656.40" y="111" width="19.6" height="248"><title>29〜30分   2026.52.1   88.2 MiB   /   2026.52.0   91.8 MiB</title></rect>
+</svg><figcaption>GPU描画プロセスのメインメモリ。新版では5分ごとの平均が全区間で88.2 MiBだった。VRAMは別のグラフに示した。</figcaption></figure>
+<details><summary>1分ごとの平均値を表示</summary>
+<table><caption>単位はMiB。差は12月29日から25日の値を引き、丸めて表示した。</caption>
+<thead><tr><th scope="col">時間</th><th scope="col">2026.52.1</th><th scope="col">2026.52.0</th><th scope="col">差</th></tr></thead><tbody><tr><th scope="row">0〜1分</th><td>88.2</td><td>90.4</td><td>-2.2</td></tr>
+<tr><th scope="row">1〜2分</th><td>88.2</td><td>90.4</td><td>-2.2</td></tr>
+<tr><th scope="row">2〜3分</th><td>88.2</td><td>90.4</td><td>-2.2</td></tr>
+<tr><th scope="row">3〜4分</th><td>88.2</td><td>90.4</td><td>-2.2</td></tr>
+<tr><th scope="row">4〜5分</th><td>88.2</td><td>90.4</td><td>-2.2</td></tr>
+<tr><th scope="row">5〜6分</th><td>88.2</td><td>90.4</td><td>-2.2</td></tr>
+<tr><th scope="row">6〜7分</th><td>88.2</td><td>90.4</td><td>-2.2</td></tr>
+<tr><th scope="row">7〜8分</th><td>88.2</td><td>90.4</td><td>-2.2</td></tr>
+<tr><th scope="row">8〜9分</th><td>88.2</td><td>90.4</td><td>-2.2</td></tr>
+<tr><th scope="row">9〜10分</th><td>88.2</td><td>90.4</td><td>-2.2</td></tr>
+<tr><th scope="row">10〜11分</th><td>88.2</td><td>90.4</td><td>-2.2</td></tr>
+<tr><th scope="row">11〜12分</th><td>88.2</td><td>90.4</td><td>-2.2</td></tr>
+<tr><th scope="row">12〜13分</th><td>88.2</td><td>90.4</td><td>-2.2</td></tr>
+<tr><th scope="row">13〜14分</th><td>88.2</td><td>90.4</td><td>-2.2</td></tr>
+<tr><th scope="row">14〜15分</th><td>88.2</td><td>90.4</td><td>-2.2</td></tr>
+<tr><th scope="row">15〜16分</th><td>88.2</td><td>90.4</td><td>-2.2</td></tr>
+<tr><th scope="row">16〜17分</th><td>88.2</td><td>91.7</td><td>-3.5</td></tr>
+<tr><th scope="row">17〜18分</th><td>88.2</td><td>91.8</td><td>-3.6</td></tr>
+<tr><th scope="row">18〜19分</th><td>88.2</td><td>91.8</td><td>-3.6</td></tr>
+<tr><th scope="row">19〜20分</th><td>88.2</td><td>91.8</td><td>-3.6</td></tr>
+<tr><th scope="row">20〜21分</th><td>88.2</td><td>91.8</td><td>-3.6</td></tr>
+<tr><th scope="row">21〜22分</th><td>88.2</td><td>91.8</td><td>-3.6</td></tr>
+<tr><th scope="row">22〜23分</th><td>88.2</td><td>91.8</td><td>-3.6</td></tr>
+<tr><th scope="row">23〜24分</th><td>88.2</td><td>91.8</td><td>-3.6</td></tr>
+<tr><th scope="row">24〜25分</th><td>88.2</td><td>91.8</td><td>-3.6</td></tr>
+<tr><th scope="row">25〜26分</th><td>88.2</td><td>91.8</td><td>-3.6</td></tr>
+<tr><th scope="row">26〜27分</th><td>88.2</td><td>91.8</td><td>-3.6</td></tr>
+<tr><th scope="row">27〜28分</th><td>88.2</td><td>91.8</td><td>-3.6</td></tr>
+<tr><th scope="row">28〜29分</th><td>88.2</td><td>91.8</td><td>-3.6</td></tr>
+<tr><th scope="row">29〜30分</th><td>88.2</td><td>91.8</td><td>-3.6</td></tr></tbody></table></details></section>
+<section id="panel-video" class="plot svideo" aria-label="動画復号">
+<figure><svg xmlns="http://www.w3.org/2000/svg" lang="ja" viewBox="0 0 720 486" width="720" height="486" role="img" aria-labelledby="t-video d-video" font-family="system-ui,sans-serif" font-size="21" fill="#c9d6de">
+<title id="t-video">動画復号用のRAM (MiB)</title><desc id="d-video">25〜30分の平均は12月29日が35.3 MiB、12月25日が33.9 MiB。</desc>
+<rect x="1" y="1" width="718" height="484" rx="14" fill="#19242e" stroke="#3e505d" stroke-width="2"/>
+<text x="26" y="43" fill="#f6f5ee" font-weight="650" font-size="26">動画復号用のRAM (MiB)</text>
+<text x="693" y="42" text-anchor="end" font-size="20">1分平均</text>
+<rect x="578.0" y="114" width="98" height="244" fill="#81e2c6" opacity=".10"/>
+<path d="M28 77h49" stroke="#81e2c6" stroke-width="4"/><text x="90" y="84" font-size="22" fill="#81e2c6" font-weight="600">12月29日  ·  2026.52.1</text>
+<path d="M372 77h49" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 6"/><text x="434" y="84" font-size="22" fill="#ffbf75" font-weight="600">12月25日  ·  2026.52.0</text>
+<path d="M88 358.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="365.00">32</text>
+<path d="M88 309.20h588" stroke="#425664"/><text text-anchor="end" x="74" y="316.20">33</text>
+<path d="M88 260.40h588" stroke="#425664"/><text text-anchor="end" x="74" y="267.40">34</text>
+<path d="M88 211.60h588" stroke="#425664"/><text text-anchor="end" x="74" y="218.60">35</text>
+<path d="M88 162.80h588" stroke="#425664"/><text text-anchor="end" x="74" y="169.80">36</text>
+<path d="M88 114.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="121.00">37</text>
+<path d="M88.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="88.0" y="391">0</text>
+<path d="M186.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="186.0" y="391">5</text>
+<path d="M284.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="284.0" y="391">10</text>
+<path d="M382.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="382.0" y="391">15</text>
+<path d="M480.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="480.0" y="391">20</text>
+<path d="M578.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="578.0" y="391">25</text>
+<path d="M676.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="676.0" y="391">30分</text>
+<g stroke="#ffbf75" fill="#19242e"><polyline fill="none" stroke-width="3.6" points="97.8,276.50 117.4,271.14 137.0,269.67 156.6,269.67 176.2,268.70 195.8,267.72 215.4,267.23 235.0,267.23 254.6,267.23 274.2,267.23 293.8,267.23 313.4,266.74 333.0,266.74 352.6,266.74 372.2,266.74 391.8,266.74 411.4,267.23 431.0,266.26 450.6,266.26 470.2,266.26 489.8,266.26 509.4,266.74 529.0,266.74 548.6,266.74 568.2,266.74 587.8,266.74 607.4,266.74 627.0,266.74 646.6,266.74 666.2,266.74" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<circle r="2.6" cx="97.8" cy="276.50" stroke-width="2"/>
+<circle r="2.6" cx="117.4" cy="271.14" stroke-width="2"/>
+<circle r="2.6" cx="137.0" cy="269.67" stroke-width="2"/>
+<circle r="2.6" cx="156.6" cy="269.67" stroke-width="2"/>
+<circle r="2.6" cx="176.2" cy="268.70" stroke-width="2"/>
+<circle r="2.6" cx="195.8" cy="267.72" stroke-width="2"/>
+<circle r="2.6" cx="215.4" cy="267.23" stroke-width="2"/>
+<circle r="2.6" cx="235.0" cy="267.23" stroke-width="2"/>
+<circle r="2.6" cx="254.6" cy="267.23" stroke-width="2"/>
+<circle r="2.6" cx="274.2" cy="267.23" stroke-width="2"/>
+<circle r="2.6" cx="293.8" cy="267.23" stroke-width="2"/>
+<circle r="2.6" cx="313.4" cy="266.74" stroke-width="2"/>
+<circle r="2.6" cx="333.0" cy="266.74" stroke-width="2"/>
+<circle r="2.6" cx="352.6" cy="266.74" stroke-width="2"/>
+<circle r="2.6" cx="372.2" cy="266.74" stroke-width="2"/>
+<circle r="2.6" cx="391.8" cy="266.74" stroke-width="2"/>
+<circle r="2.6" cx="411.4" cy="267.23" stroke-width="2"/>
+<circle r="2.6" cx="431.0" cy="266.26" stroke-width="2"/>
+<circle r="2.6" cx="450.6" cy="266.26" stroke-width="2"/>
+<circle r="2.6" cx="470.2" cy="266.26" stroke-width="2"/>
+<circle r="2.6" cx="489.8" cy="266.26" stroke-width="2"/>
+<circle r="2.6" cx="509.4" cy="266.74" stroke-width="2"/>
+<circle r="2.6" cx="529.0" cy="266.74" stroke-width="2"/>
+<circle r="2.6" cx="548.6" cy="266.74" stroke-width="2"/>
+<circle r="2.6" cx="568.2" cy="266.74" stroke-width="2"/>
+<circle r="2.6" cx="587.8" cy="266.74" stroke-width="2"/>
+<circle r="2.6" cx="607.4" cy="266.74" stroke-width="2"/>
+<circle r="2.6" cx="627.0" cy="266.74" stroke-width="2"/>
+<circle r="2.6" cx="646.6" cy="266.74" stroke-width="2"/>
+<circle r="4.1" cx="666.2" cy="266.74" stroke-width="2"/>
+</g>
+<g stroke="#81e2c6" fill="#19242e"><polyline fill="none" stroke-width="3.6" points="97.8,222.34 117.4,212.09 137.0,207.70 156.6,207.21 176.2,207.21 195.8,207.21 215.4,205.26 235.0,205.26 254.6,204.28 274.2,204.28 293.8,204.28 313.4,204.28 333.0,204.28 352.6,204.28 372.2,202.82 391.8,201.84 411.4,197.94 431.0,197.94 450.6,197.94 470.2,197.94 489.8,197.94 509.4,197.94 529.0,197.94 548.6,197.94 568.2,197.94 587.8,197.94 607.4,197.94 627.0,197.94 646.6,197.94 666.2,197.94" stroke-linejoin="round"/>
+<circle r="2.6" cx="97.8" cy="222.34" stroke-width="2"/>
+<circle r="2.6" cx="117.4" cy="212.09" stroke-width="2"/>
+<circle r="2.6" cx="137.0" cy="207.70" stroke-width="2"/>
+<circle r="2.6" cx="156.6" cy="207.21" stroke-width="2"/>
+<circle r="2.6" cx="176.2" cy="207.21" stroke-width="2"/>
+<circle r="2.6" cx="195.8" cy="207.21" stroke-width="2"/>
+<circle r="2.6" cx="215.4" cy="205.26" stroke-width="2"/>
+<circle r="2.6" cx="235.0" cy="205.26" stroke-width="2"/>
+<circle r="2.6" cx="254.6" cy="204.28" stroke-width="2"/>
+<circle r="2.6" cx="274.2" cy="204.28" stroke-width="2"/>
+<circle r="2.6" cx="293.8" cy="204.28" stroke-width="2"/>
+<circle r="2.6" cx="313.4" cy="204.28" stroke-width="2"/>
+<circle r="2.6" cx="333.0" cy="204.28" stroke-width="2"/>
+<circle r="2.6" cx="352.6" cy="204.28" stroke-width="2"/>
+<circle r="2.6" cx="372.2" cy="202.82" stroke-width="2"/>
+<circle r="2.6" cx="391.8" cy="201.84" stroke-width="2"/>
+<circle r="2.6" cx="411.4" cy="197.94" stroke-width="2"/>
+<circle r="2.6" cx="431.0" cy="197.94" stroke-width="2"/>
+<circle r="2.6" cx="450.6" cy="197.94" stroke-width="2"/>
+<circle r="2.6" cx="470.2" cy="197.94" stroke-width="2"/>
+<circle r="2.6" cx="489.8" cy="197.94" stroke-width="2"/>
+<circle r="2.6" cx="509.4" cy="197.94" stroke-width="2"/>
+<circle r="2.6" cx="529.0" cy="197.94" stroke-width="2"/>
+<circle r="2.6" cx="548.6" cy="197.94" stroke-width="2"/>
+<circle r="2.6" cx="568.2" cy="197.94" stroke-width="2"/>
+<circle r="2.6" cx="587.8" cy="197.94" stroke-width="2"/>
+<circle r="2.6" cx="607.4" cy="197.94" stroke-width="2"/>
+<circle r="2.6" cx="627.0" cy="197.94" stroke-width="2"/>
+<circle r="2.6" cx="646.6" cy="197.94" stroke-width="2"/>
+<circle r="4.1" cx="666.2" cy="197.94" stroke-width="2"/>
+</g>
+<path d="M26 411H694" stroke="#425664"/><text x="27" y="456" font-weight="600" font-size="21">25〜30分の平均</text>
+<path d="M246 447h36" stroke="#81e2c6" stroke-width="4"/><text x="294" y="456" font-weight="700" fill="#81e2c6" font-size="24">35.3 MiB</text>
+<path d="M482 447h36" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 5"/><text x="530" y="456" font-weight="700" fill="#ffbf75" font-size="24">33.9 MiB</text>
+<rect class="hit" x="88.00" y="111" width="19.6" height="248"><title>0〜1分   2026.52.1   34.8 MiB   /   2026.52.0   33.7 MiB</title></rect>
+<rect class="hit" x="107.60" y="111" width="19.6" height="248"><title>1〜2分   2026.52.1   35.0 MiB   /   2026.52.0   33.8 MiB</title></rect>
+<rect class="hit" x="127.20" y="111" width="19.6" height="248"><title>2〜3分   2026.52.1   35.1 MiB   /   2026.52.0   33.8 MiB</title></rect>
+<rect class="hit" x="146.80" y="111" width="19.6" height="248"><title>3〜4分   2026.52.1   35.1 MiB   /   2026.52.0   33.8 MiB</title></rect>
+<rect class="hit" x="166.40" y="111" width="19.6" height="248"><title>4〜5分   2026.52.1   35.1 MiB   /   2026.52.0   33.8 MiB</title></rect>
+<rect class="hit" x="186.00" y="111" width="19.6" height="248"><title>5〜6分   2026.52.1   35.1 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="205.60" y="111" width="19.6" height="248"><title>6〜7分   2026.52.1   35.1 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="225.20" y="111" width="19.6" height="248"><title>7〜8分   2026.52.1   35.1 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="244.80" y="111" width="19.6" height="248"><title>8〜9分   2026.52.1   35.1 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="264.40" y="111" width="19.6" height="248"><title>9〜10分   2026.52.1   35.1 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="284.00" y="111" width="19.6" height="248"><title>10〜11分   2026.52.1   35.1 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="303.60" y="111" width="19.6" height="248"><title>11〜12分   2026.52.1   35.1 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="323.20" y="111" width="19.6" height="248"><title>12〜13分   2026.52.1   35.1 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="342.80" y="111" width="19.6" height="248"><title>13〜14分   2026.52.1   35.1 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="362.40" y="111" width="19.6" height="248"><title>14〜15分   2026.52.1   35.2 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="382.00" y="111" width="19.6" height="248"><title>15〜16分   2026.52.1   35.2 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="401.60" y="111" width="19.6" height="248"><title>16〜17分   2026.52.1   35.3 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="421.20" y="111" width="19.6" height="248"><title>17〜18分   2026.52.1   35.3 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="440.80" y="111" width="19.6" height="248"><title>18〜19分   2026.52.1   35.3 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="460.40" y="111" width="19.6" height="248"><title>19〜20分   2026.52.1   35.3 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="480.00" y="111" width="19.6" height="248"><title>20〜21分   2026.52.1   35.3 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="499.60" y="111" width="19.6" height="248"><title>21〜22分   2026.52.1   35.3 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="519.20" y="111" width="19.6" height="248"><title>22〜23分   2026.52.1   35.3 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="538.80" y="111" width="19.6" height="248"><title>23〜24分   2026.52.1   35.3 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="558.40" y="111" width="19.6" height="248"><title>24〜25分   2026.52.1   35.3 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="578.00" y="111" width="19.6" height="248"><title>25〜26分   2026.52.1   35.3 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="597.60" y="111" width="19.6" height="248"><title>26〜27分   2026.52.1   35.3 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="617.20" y="111" width="19.6" height="248"><title>27〜28分   2026.52.1   35.3 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="636.80" y="111" width="19.6" height="248"><title>28〜29分   2026.52.1   35.3 MiB   /   2026.52.0   33.9 MiB</title></rect>
+<rect class="hit" x="656.40" y="111" width="19.6" height="248"><title>29〜30分   2026.52.1   35.3 MiB   /   2026.52.0   33.9 MiB</title></rect>
+</svg><figcaption>Radeonの動画復号回路を使うプロセスが占めるメインメモリ。</figcaption></figure>
+<details><summary>1分ごとの平均値を表示</summary>
+<table><caption>単位はMiB。差は12月29日から25日の値を引き、丸めて表示した。</caption>
+<thead><tr><th scope="col">時間</th><th scope="col">2026.52.1</th><th scope="col">2026.52.0</th><th scope="col">差</th></tr></thead><tbody><tr><th scope="row">0〜1分</th><td>34.8</td><td>33.7</td><td>+1.1</td></tr>
+<tr><th scope="row">1〜2分</th><td>35.0</td><td>33.8</td><td>+1.2</td></tr>
+<tr><th scope="row">2〜3分</th><td>35.1</td><td>33.8</td><td>+1.3</td></tr>
+<tr><th scope="row">3〜4分</th><td>35.1</td><td>33.8</td><td>+1.3</td></tr>
+<tr><th scope="row">4〜5分</th><td>35.1</td><td>33.8</td><td>+1.3</td></tr>
+<tr><th scope="row">5〜6分</th><td>35.1</td><td>33.9</td><td>+1.2</td></tr>
+<tr><th scope="row">6〜7分</th><td>35.1</td><td>33.9</td><td>+1.3</td></tr>
+<tr><th scope="row">7〜8分</th><td>35.1</td><td>33.9</td><td>+1.3</td></tr>
+<tr><th scope="row">8〜9分</th><td>35.1</td><td>33.9</td><td>+1.3</td></tr>
+<tr><th scope="row">9〜10分</th><td>35.1</td><td>33.9</td><td>+1.3</td></tr>
+<tr><th scope="row">10〜11分</th><td>35.1</td><td>33.9</td><td>+1.3</td></tr>
+<tr><th scope="row">11〜12分</th><td>35.1</td><td>33.9</td><td>+1.3</td></tr>
+<tr><th scope="row">12〜13分</th><td>35.1</td><td>33.9</td><td>+1.3</td></tr>
+<tr><th scope="row">13〜14分</th><td>35.1</td><td>33.9</td><td>+1.3</td></tr>
+<tr><th scope="row">14〜15分</th><td>35.2</td><td>33.9</td><td>+1.3</td></tr>
+<tr><th scope="row">15〜16分</th><td>35.2</td><td>33.9</td><td>+1.3</td></tr>
+<tr><th scope="row">16〜17分</th><td>35.3</td><td>33.9</td><td>+1.4</td></tr>
+<tr><th scope="row">17〜18分</th><td>35.3</td><td>33.9</td><td>+1.4</td></tr>
+<tr><th scope="row">18〜19分</th><td>35.3</td><td>33.9</td><td>+1.4</td></tr>
+<tr><th scope="row">19〜20分</th><td>35.3</td><td>33.9</td><td>+1.4</td></tr>
+<tr><th scope="row">20〜21分</th><td>35.3</td><td>33.9</td><td>+1.4</td></tr>
+<tr><th scope="row">21〜22分</th><td>35.3</td><td>33.9</td><td>+1.4</td></tr>
+<tr><th scope="row">22〜23分</th><td>35.3</td><td>33.9</td><td>+1.4</td></tr>
+<tr><th scope="row">23〜24分</th><td>35.3</td><td>33.9</td><td>+1.4</td></tr>
+<tr><th scope="row">24〜25分</th><td>35.3</td><td>33.9</td><td>+1.4</td></tr>
+<tr><th scope="row">25〜26分</th><td>35.3</td><td>33.9</td><td>+1.4</td></tr>
+<tr><th scope="row">26〜27分</th><td>35.3</td><td>33.9</td><td>+1.4</td></tr>
+<tr><th scope="row">27〜28分</th><td>35.3</td><td>33.9</td><td>+1.4</td></tr>
+<tr><th scope="row">28〜29分</th><td>35.3</td><td>33.9</td><td>+1.4</td></tr>
+<tr><th scope="row">29〜30分</th><td>35.3</td><td>33.9</td><td>+1.4</td></tr></tbody></table></details></section>
+<section id="panel-vram" class="plot svram" aria-label="VRAM">
+<figure><svg xmlns="http://www.w3.org/2000/svg" lang="ja" viewBox="0 0 720 486" width="720" height="486" role="img" aria-labelledby="t-vram d-vram" font-family="system-ui,sans-serif" font-size="21" fill="#c9d6de">
+<title id="t-vram">本体全体のVRAM (MiB)</title><desc id="d-vram">25〜30分の平均は12月29日が219.3 MiB、12月25日が208.1 MiB。</desc>
+<rect x="1" y="1" width="718" height="484" rx="14" fill="#19242e" stroke="#3e505d" stroke-width="2"/>
+<text x="26" y="43" fill="#f6f5ee" font-weight="650" font-size="26">本体全体のVRAM (MiB)</text>
+<text x="693" y="42" text-anchor="end" font-size="20">1分平均</text>
+<rect x="578.0" y="114" width="98" height="244" fill="#81e2c6" opacity=".10"/>
+<path d="M28 77h49" stroke="#81e2c6" stroke-width="4"/><text x="90" y="84" font-size="22" fill="#81e2c6" font-weight="600">12月29日  ·  2026.52.1</text>
+<path d="M372 77h49" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 6"/><text x="434" y="84" font-size="22" fill="#ffbf75" font-weight="600">12月25日  ·  2026.52.0</text>
+<path d="M88 358.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="365.00">200</text>
+<path d="M88 309.20h588" stroke="#425664"/><text text-anchor="end" x="74" y="316.20">205</text>
+<path d="M88 260.40h588" stroke="#425664"/><text text-anchor="end" x="74" y="267.40">210</text>
+<path d="M88 211.60h588" stroke="#425664"/><text text-anchor="end" x="74" y="218.60">215</text>
+<path d="M88 162.80h588" stroke="#425664"/><text text-anchor="end" x="74" y="169.80">220</text>
+<path d="M88 114.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="121.00">225</text>
+<path d="M88.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="88.0" y="391">0</text>
+<path d="M186.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="186.0" y="391">5</text>
+<path d="M284.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="284.0" y="391">10</text>
+<path d="M382.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="382.0" y="391">15</text>
+<path d="M480.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="480.0" y="391">20</text>
+<path d="M578.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="578.0" y="391">25</text>
+<path d="M676.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="676.0" y="391">30分</text>
+<g stroke="#ffbf75" fill="#19242e"><polyline fill="none" stroke-width="3.6" points="97.8,263.02 117.4,279.12 137.0,279.02 156.6,276.45 176.2,279.22 195.8,279.12 215.4,279.22 235.0,279.32 254.6,274.86 274.2,278.92 293.8,279.02 313.4,279.49 333.0,279.53 352.6,273.68 372.2,279.73 391.8,279.53 411.4,279.53 431.0,279.32 450.6,272.30 470.2,279.32 489.8,279.32 509.4,279.32 529.0,279.42 548.6,278.04 568.2,277.94 587.8,279.32 607.4,279.32 627.0,279.22 646.6,278.04 666.2,278.14" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<circle r="2.6" cx="97.8" cy="263.02" stroke-width="2"/>
+<circle r="2.6" cx="117.4" cy="279.12" stroke-width="2"/>
+<circle r="2.6" cx="137.0" cy="279.02" stroke-width="2"/>
+<circle r="2.6" cx="156.6" cy="276.45" stroke-width="2"/>
+<circle r="2.6" cx="176.2" cy="279.22" stroke-width="2"/>
+<circle r="2.6" cx="195.8" cy="279.12" stroke-width="2"/>
+<circle r="2.6" cx="215.4" cy="279.22" stroke-width="2"/>
+<circle r="2.6" cx="235.0" cy="279.32" stroke-width="2"/>
+<circle r="2.6" cx="254.6" cy="274.86" stroke-width="2"/>
+<circle r="2.6" cx="274.2" cy="278.92" stroke-width="2"/>
+<circle r="2.6" cx="293.8" cy="279.02" stroke-width="2"/>
+<circle r="2.6" cx="313.4" cy="279.49" stroke-width="2"/>
+<circle r="2.6" cx="333.0" cy="279.53" stroke-width="2"/>
+<circle r="2.6" cx="352.6" cy="273.68" stroke-width="2"/>
+<circle r="2.6" cx="372.2" cy="279.73" stroke-width="2"/>
+<circle r="2.6" cx="391.8" cy="279.53" stroke-width="2"/>
+<circle r="2.6" cx="411.4" cy="279.53" stroke-width="2"/>
+<circle r="2.6" cx="431.0" cy="279.32" stroke-width="2"/>
+<circle r="2.6" cx="450.6" cy="272.30" stroke-width="2"/>
+<circle r="2.6" cx="470.2" cy="279.32" stroke-width="2"/>
+<circle r="2.6" cx="489.8" cy="279.32" stroke-width="2"/>
+<circle r="2.6" cx="509.4" cy="279.32" stroke-width="2"/>
+<circle r="2.6" cx="529.0" cy="279.42" stroke-width="2"/>
+<circle r="2.6" cx="548.6" cy="278.04" stroke-width="2"/>
+<circle r="2.6" cx="568.2" cy="277.94" stroke-width="2"/>
+<circle r="2.6" cx="587.8" cy="279.32" stroke-width="2"/>
+<circle r="2.6" cx="607.4" cy="279.32" stroke-width="2"/>
+<circle r="2.6" cx="627.0" cy="279.22" stroke-width="2"/>
+<circle r="2.6" cx="646.6" cy="278.04" stroke-width="2"/>
+<circle r="4.1" cx="666.2" cy="278.14" stroke-width="2"/>
+</g>
+<g stroke="#81e2c6" fill="#19242e"><polyline fill="none" stroke-width="3.6" points="97.8,163.06 117.4,169.80 137.0,169.70 156.6,169.60 176.2,169.70 195.8,169.70 215.4,169.70 235.0,169.80 254.6,169.70 274.2,169.60 293.8,169.50 313.4,169.90 333.0,169.70 352.6,169.60 372.2,169.80 391.8,169.40 411.4,169.70 431.0,169.60 450.6,169.70 470.2,169.80 489.8,169.70 509.4,169.80 529.0,169.60 548.6,169.60 568.2,170.01 587.8,169.70 607.4,169.50 627.0,169.50 646.6,169.80 666.2,169.50" stroke-linejoin="round"/>
+<circle r="2.6" cx="97.8" cy="163.06" stroke-width="2"/>
+<circle r="2.6" cx="117.4" cy="169.80" stroke-width="2"/>
+<circle r="2.6" cx="137.0" cy="169.70" stroke-width="2"/>
+<circle r="2.6" cx="156.6" cy="169.60" stroke-width="2"/>
+<circle r="2.6" cx="176.2" cy="169.70" stroke-width="2"/>
+<circle r="2.6" cx="195.8" cy="169.70" stroke-width="2"/>
+<circle r="2.6" cx="215.4" cy="169.70" stroke-width="2"/>
+<circle r="2.6" cx="235.0" cy="169.80" stroke-width="2"/>
+<circle r="2.6" cx="254.6" cy="169.70" stroke-width="2"/>
+<circle r="2.6" cx="274.2" cy="169.60" stroke-width="2"/>
+<circle r="2.6" cx="293.8" cy="169.50" stroke-width="2"/>
+<circle r="2.6" cx="313.4" cy="169.90" stroke-width="2"/>
+<circle r="2.6" cx="333.0" cy="169.70" stroke-width="2"/>
+<circle r="2.6" cx="352.6" cy="169.60" stroke-width="2"/>
+<circle r="2.6" cx="372.2" cy="169.80" stroke-width="2"/>
+<circle r="2.6" cx="391.8" cy="169.40" stroke-width="2"/>
+<circle r="2.6" cx="411.4" cy="169.70" stroke-width="2"/>
+<circle r="2.6" cx="431.0" cy="169.60" stroke-width="2"/>
+<circle r="2.6" cx="450.6" cy="169.70" stroke-width="2"/>
+<circle r="2.6" cx="470.2" cy="169.80" stroke-width="2"/>
+<circle r="2.6" cx="489.8" cy="169.70" stroke-width="2"/>
+<circle r="2.6" cx="509.4" cy="169.80" stroke-width="2"/>
+<circle r="2.6" cx="529.0" cy="169.60" stroke-width="2"/>
+<circle r="2.6" cx="548.6" cy="169.60" stroke-width="2"/>
+<circle r="2.6" cx="568.2" cy="170.01" stroke-width="2"/>
+<circle r="2.6" cx="587.8" cy="169.70" stroke-width="2"/>
+<circle r="2.6" cx="607.4" cy="169.50" stroke-width="2"/>
+<circle r="2.6" cx="627.0" cy="169.50" stroke-width="2"/>
+<circle r="2.6" cx="646.6" cy="169.80" stroke-width="2"/>
+<circle r="4.1" cx="666.2" cy="169.50" stroke-width="2"/>
+</g>
+<path d="M26 411H694" stroke="#425664"/><text x="27" y="456" font-weight="600" font-size="21">25〜30分の平均</text>
+<path d="M246 447h36" stroke="#81e2c6" stroke-width="4"/><text x="294" y="456" font-weight="700" fill="#81e2c6" font-size="24">219.3 MiB</text>
+<path d="M482 447h36" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 5"/><text x="530" y="456" font-weight="700" fill="#ffbf75" font-size="24">208.1 MiB</text>
+<rect class="hit" x="88.00" y="111" width="19.6" height="248"><title>0〜1分   2026.52.1   220.0 MiB   /   2026.52.0   209.7 MiB</title></rect>
+<rect class="hit" x="107.60" y="111" width="19.6" height="248"><title>1〜2分   2026.52.1   219.3 MiB   /   2026.52.0   208.1 MiB</title></rect>
+<rect class="hit" x="127.20" y="111" width="19.6" height="248"><title>2〜3分   2026.52.1   219.3 MiB   /   2026.52.0   208.1 MiB</title></rect>
+<rect class="hit" x="146.80" y="111" width="19.6" height="248"><title>3〜4分   2026.52.1   219.3 MiB   /   2026.52.0   208.4 MiB</title></rect>
+<rect class="hit" x="166.40" y="111" width="19.6" height="248"><title>4〜5分   2026.52.1   219.3 MiB   /   2026.52.0   208.1 MiB</title></rect>
+<rect class="hit" x="186.00" y="111" width="19.6" height="248"><title>5〜6分   2026.52.1   219.3 MiB   /   2026.52.0   208.1 MiB</title></rect>
+<rect class="hit" x="205.60" y="111" width="19.6" height="248"><title>6〜7分   2026.52.1   219.3 MiB   /   2026.52.0   208.1 MiB</title></rect>
+<rect class="hit" x="225.20" y="111" width="19.6" height="248"><title>7〜8分   2026.52.1   219.3 MiB   /   2026.52.0   208.1 MiB</title></rect>
+<rect class="hit" x="244.80" y="111" width="19.6" height="248"><title>8〜9分   2026.52.1   219.3 MiB   /   2026.52.0   208.5 MiB</title></rect>
+<rect class="hit" x="264.40" y="111" width="19.6" height="248"><title>9〜10分   2026.52.1   219.3 MiB   /   2026.52.0   208.1 MiB</title></rect>
+<rect class="hit" x="284.00" y="111" width="19.6" height="248"><title>10〜11分   2026.52.1   219.3 MiB   /   2026.52.0   208.1 MiB</title></rect>
+<rect class="hit" x="303.60" y="111" width="19.6" height="248"><title>11〜12分   2026.52.1   219.3 MiB   /   2026.52.0   208.0 MiB</title></rect>
+<rect class="hit" x="323.20" y="111" width="19.6" height="248"><title>12〜13分   2026.52.1   219.3 MiB   /   2026.52.0   208.0 MiB</title></rect>
+<rect class="hit" x="342.80" y="111" width="19.6" height="248"><title>13〜14分   2026.52.1   219.3 MiB   /   2026.52.0   208.6 MiB</title></rect>
+<rect class="hit" x="362.40" y="111" width="19.6" height="248"><title>14〜15分   2026.52.1   219.3 MiB   /   2026.52.0   208.0 MiB</title></rect>
+<rect class="hit" x="382.00" y="111" width="19.6" height="248"><title>15〜16分   2026.52.1   219.3 MiB   /   2026.52.0   208.0 MiB</title></rect>
+<rect class="hit" x="401.60" y="111" width="19.6" height="248"><title>16〜17分   2026.52.1   219.3 MiB   /   2026.52.0   208.0 MiB</title></rect>
+<rect class="hit" x="421.20" y="111" width="19.6" height="248"><title>17〜18分   2026.52.1   219.3 MiB   /   2026.52.0   208.1 MiB</title></rect>
+<rect class="hit" x="440.80" y="111" width="19.6" height="248"><title>18〜19分   2026.52.1   219.3 MiB   /   2026.52.0   208.8 MiB</title></rect>
+<rect class="hit" x="460.40" y="111" width="19.6" height="248"><title>19〜20分   2026.52.1   219.3 MiB   /   2026.52.0   208.1 MiB</title></rect>
+<rect class="hit" x="480.00" y="111" width="19.6" height="248"><title>20〜21分   2026.52.1   219.3 MiB   /   2026.52.0   208.1 MiB</title></rect>
+<rect class="hit" x="499.60" y="111" width="19.6" height="248"><title>21〜22分   2026.52.1   219.3 MiB   /   2026.52.0   208.1 MiB</title></rect>
+<rect class="hit" x="519.20" y="111" width="19.6" height="248"><title>22〜23分   2026.52.1   219.3 MiB   /   2026.52.0   208.1 MiB</title></rect>
+<rect class="hit" x="538.80" y="111" width="19.6" height="248"><title>23〜24分   2026.52.1   219.3 MiB   /   2026.52.0   208.2 MiB</title></rect>
+<rect class="hit" x="558.40" y="111" width="19.6" height="248"><title>24〜25分   2026.52.1   219.3 MiB   /   2026.52.0   208.2 MiB</title></rect>
+<rect class="hit" x="578.00" y="111" width="19.6" height="248"><title>25〜26分   2026.52.1   219.3 MiB   /   2026.52.0   208.1 MiB</title></rect>
+<rect class="hit" x="597.60" y="111" width="19.6" height="248"><title>26〜27分   2026.52.1   219.3 MiB   /   2026.52.0   208.1 MiB</title></rect>
+<rect class="hit" x="617.20" y="111" width="19.6" height="248"><title>27〜28分   2026.52.1   219.3 MiB   /   2026.52.0   208.1 MiB</title></rect>
+<rect class="hit" x="636.80" y="111" width="19.6" height="248"><title>28〜29分   2026.52.1   219.3 MiB   /   2026.52.0   208.2 MiB</title></rect>
+<rect class="hit" x="656.40" y="111" width="19.6" height="248"><title>29〜30分   2026.52.1   219.3 MiB   /   2026.52.0   208.2 MiB</title></rect>
+</svg><figcaption>デスクトップや他のアプリを含むビデオメモリ。5秒ごとの実測の最大は新版227.4 MiB、旧版228.1 MiB。グラフの各点は1分平均。</figcaption></figure>
+<details><summary>1分ごとの平均値を表示</summary>
+<table><caption>単位はMiB。差は12月29日から25日の値を引き、丸めて表示した。</caption>
+<thead><tr><th scope="col">時間</th><th scope="col">2026.52.1</th><th scope="col">2026.52.0</th><th scope="col">差</th></tr></thead><tbody><tr><th scope="row">0〜1分</th><td>220.0</td><td>209.7</td><td>+10.2</td></tr>
+<tr><th scope="row">1〜2分</th><td>219.3</td><td>208.1</td><td>+11.2</td></tr>
+<tr><th scope="row">2〜3分</th><td>219.3</td><td>208.1</td><td>+11.2</td></tr>
+<tr><th scope="row">3〜4分</th><td>219.3</td><td>208.4</td><td>+10.9</td></tr>
+<tr><th scope="row">4〜5分</th><td>219.3</td><td>208.1</td><td>+11.2</td></tr>
+<tr><th scope="row">5〜6分</th><td>219.3</td><td>208.1</td><td>+11.2</td></tr>
+<tr><th scope="row">6〜7分</th><td>219.3</td><td>208.1</td><td>+11.2</td></tr>
+<tr><th scope="row">7〜8分</th><td>219.3</td><td>208.1</td><td>+11.2</td></tr>
+<tr><th scope="row">8〜9分</th><td>219.3</td><td>208.5</td><td>+10.8</td></tr>
+<tr><th scope="row">9〜10分</th><td>219.3</td><td>208.1</td><td>+11.2</td></tr>
+<tr><th scope="row">10〜11分</th><td>219.3</td><td>208.1</td><td>+11.2</td></tr>
+<tr><th scope="row">11〜12分</th><td>219.3</td><td>208.0</td><td>+11.2</td></tr>
+<tr><th scope="row">12〜13分</th><td>219.3</td><td>208.0</td><td>+11.3</td></tr>
+<tr><th scope="row">13〜14分</th><td>219.3</td><td>208.6</td><td>+10.7</td></tr>
+<tr><th scope="row">14〜15分</th><td>219.3</td><td>208.0</td><td>+11.3</td></tr>
+<tr><th scope="row">15〜16分</th><td>219.3</td><td>208.0</td><td>+11.3</td></tr>
+<tr><th scope="row">16〜17分</th><td>219.3</td><td>208.0</td><td>+11.3</td></tr>
+<tr><th scope="row">17〜18分</th><td>219.3</td><td>208.1</td><td>+11.2</td></tr>
+<tr><th scope="row">18〜19分</th><td>219.3</td><td>208.8</td><td>+10.5</td></tr>
+<tr><th scope="row">19〜20分</th><td>219.3</td><td>208.1</td><td>+11.2</td></tr>
+<tr><th scope="row">20〜21分</th><td>219.3</td><td>208.1</td><td>+11.2</td></tr>
+<tr><th scope="row">21〜22分</th><td>219.3</td><td>208.1</td><td>+11.2</td></tr>
+<tr><th scope="row">22〜23分</th><td>219.3</td><td>208.1</td><td>+11.3</td></tr>
+<tr><th scope="row">23〜24分</th><td>219.3</td><td>208.2</td><td>+11.1</td></tr>
+<tr><th scope="row">24〜25分</th><td>219.3</td><td>208.2</td><td>+11.1</td></tr>
+<tr><th scope="row">25〜26分</th><td>219.3</td><td>208.1</td><td>+11.2</td></tr>
+<tr><th scope="row">26〜27分</th><td>219.3</td><td>208.1</td><td>+11.3</td></tr>
+<tr><th scope="row">27〜28分</th><td>219.3</td><td>208.1</td><td>+11.2</td></tr>
+<tr><th scope="row">28〜29分</th><td>219.3</td><td>208.2</td><td>+11.1</td></tr>
+<tr><th scope="row">29〜30分</th><td>219.3</td><td>208.2</td><td>+11.1</td></tr></tbody></table></details></section>
+<section id="panel-mem_available" class="plot smem_available" aria-label="利用可能なRAM">
+<figure><svg xmlns="http://www.w3.org/2000/svg" lang="ja" viewBox="0 0 720 486" width="720" height="486" role="img" aria-labelledby="t-mem_available d-mem_available" font-family="system-ui,sans-serif" font-size="21" fill="#c9d6de">
+<title id="t-mem_available">本体の利用可能なRAM (MiB)</title><desc id="d-mem_available">25〜30分の平均は12月29日が2,055.9 MiB、12月25日が2,096.5 MiB。</desc>
+<rect x="1" y="1" width="718" height="484" rx="14" fill="#19242e" stroke="#3e505d" stroke-width="2"/>
+<text x="26" y="43" fill="#f6f5ee" font-weight="650" font-size="26">本体の利用可能なRAM (MiB)</text>
+<text x="693" y="42" text-anchor="end" font-size="20">1分平均</text>
+<rect x="578.0" y="114" width="98" height="244" fill="#81e2c6" opacity=".10"/>
+<path d="M28 77h49" stroke="#81e2c6" stroke-width="4"/><text x="90" y="84" font-size="22" fill="#81e2c6" font-weight="600">12月29日  ·  2026.52.1</text>
+<path d="M372 77h49" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 6"/><text x="434" y="84" font-size="22" fill="#ffbf75" font-weight="600">12月25日  ·  2026.52.0</text>
+<path d="M88 358.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="365.00">1,900</text>
+<path d="M88 317.33h588" stroke="#425664"/><text text-anchor="end" x="74" y="324.33">1,950</text>
+<path d="M88 276.67h588" stroke="#425664"/><text text-anchor="end" x="74" y="283.67">2,000</text>
+<path d="M88 236.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="243.00">2,050</text>
+<path d="M88 195.33h588" stroke="#425664"/><text text-anchor="end" x="74" y="202.33">2,100</text>
+<path d="M88 154.67h588" stroke="#425664"/><text text-anchor="end" x="74" y="161.67">2,150</text>
+<path d="M88 114.00h588" stroke="#425664"/><text text-anchor="end" x="74" y="121.00">2,200</text>
+<path d="M88.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="88.0" y="391">0</text>
+<path d="M186.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="186.0" y="391">5</text>
+<path d="M284.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="284.0" y="391">10</text>
+<path d="M382.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="382.0" y="391">15</text>
+<path d="M480.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="480.0" y="391">20</text>
+<path d="M578.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="578.0" y="391">25</text>
+<path d="M676.0 358v6" stroke="#94abb9"/><text text-anchor="middle" x="676.0" y="391">30分</text>
+<g stroke="#ffbf75" fill="#19242e"><polyline fill="none" stroke-width="3.6" points="97.8,133.76 117.4,147.18 137.0,170.07 156.6,186.41 176.2,220.37 195.8,237.50 215.4,229.76 235.0,226.56 254.6,224.23 274.2,219.41 293.8,235.00 313.4,235.54 333.0,224.70 352.6,224.04 372.2,211.88 391.8,221.37 411.4,212.31 431.0,192.76 450.6,192.19 470.2,199.71 489.8,200.94 509.4,208.31 529.0,207.93 548.6,208.06 568.2,196.33 587.8,187.56 607.4,200.71 627.0,194.55 646.6,198.78 666.2,209.30" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<circle r="2.6" cx="97.8" cy="133.76" stroke-width="2"/>
+<circle r="2.6" cx="117.4" cy="147.18" stroke-width="2"/>
+<circle r="2.6" cx="137.0" cy="170.07" stroke-width="2"/>
+<circle r="2.6" cx="156.6" cy="186.41" stroke-width="2"/>
+<circle r="2.6" cx="176.2" cy="220.37" stroke-width="2"/>
+<circle r="2.6" cx="195.8" cy="237.50" stroke-width="2"/>
+<circle r="2.6" cx="215.4" cy="229.76" stroke-width="2"/>
+<circle r="2.6" cx="235.0" cy="226.56" stroke-width="2"/>
+<circle r="2.6" cx="254.6" cy="224.23" stroke-width="2"/>
+<circle r="2.6" cx="274.2" cy="219.41" stroke-width="2"/>
+<circle r="2.6" cx="293.8" cy="235.00" stroke-width="2"/>
+<circle r="2.6" cx="313.4" cy="235.54" stroke-width="2"/>
+<circle r="2.6" cx="333.0" cy="224.70" stroke-width="2"/>
+<circle r="2.6" cx="352.6" cy="224.04" stroke-width="2"/>
+<circle r="2.6" cx="372.2" cy="211.88" stroke-width="2"/>
+<circle r="2.6" cx="391.8" cy="221.37" stroke-width="2"/>
+<circle r="2.6" cx="411.4" cy="212.31" stroke-width="2"/>
+<circle r="2.6" cx="431.0" cy="192.76" stroke-width="2"/>
+<circle r="2.6" cx="450.6" cy="192.19" stroke-width="2"/>
+<circle r="2.6" cx="470.2" cy="199.71" stroke-width="2"/>
+<circle r="2.6" cx="489.8" cy="200.94" stroke-width="2"/>
+<circle r="2.6" cx="509.4" cy="208.31" stroke-width="2"/>
+<circle r="2.6" cx="529.0" cy="207.93" stroke-width="2"/>
+<circle r="2.6" cx="548.6" cy="208.06" stroke-width="2"/>
+<circle r="2.6" cx="568.2" cy="196.33" stroke-width="2"/>
+<circle r="2.6" cx="587.8" cy="187.56" stroke-width="2"/>
+<circle r="2.6" cx="607.4" cy="200.71" stroke-width="2"/>
+<circle r="2.6" cx="627.0" cy="194.55" stroke-width="2"/>
+<circle r="2.6" cx="646.6" cy="198.78" stroke-width="2"/>
+<circle r="4.1" cx="666.2" cy="209.30" stroke-width="2"/>
+</g>
+<g stroke="#81e2c6" fill="#19242e"><polyline fill="none" stroke-width="3.6" points="97.8,200.99 117.4,208.55 137.0,242.46 156.6,232.75 176.2,249.75 195.8,268.68 215.4,290.16 235.0,281.00 254.6,274.95 274.2,267.30 293.8,264.53 313.4,255.61 333.0,290.73 352.6,275.62 372.2,280.98 391.8,267.02 411.4,261.51 431.0,256.34 450.6,262.47 470.2,238.17 489.8,246.55 509.4,235.75 529.0,233.92 548.6,244.23 568.2,236.55 587.8,238.51 607.4,221.44 627.0,237.33 646.6,237.19 666.2,221.39" stroke-linejoin="round"/>
+<circle r="2.6" cx="97.8" cy="200.99" stroke-width="2"/>
+<circle r="2.6" cx="117.4" cy="208.55" stroke-width="2"/>
+<circle r="2.6" cx="137.0" cy="242.46" stroke-width="2"/>
+<circle r="2.6" cx="156.6" cy="232.75" stroke-width="2"/>
+<circle r="2.6" cx="176.2" cy="249.75" stroke-width="2"/>
+<circle r="2.6" cx="195.8" cy="268.68" stroke-width="2"/>
+<circle r="2.6" cx="215.4" cy="290.16" stroke-width="2"/>
+<circle r="2.6" cx="235.0" cy="281.00" stroke-width="2"/>
+<circle r="2.6" cx="254.6" cy="274.95" stroke-width="2"/>
+<circle r="2.6" cx="274.2" cy="267.30" stroke-width="2"/>
+<circle r="2.6" cx="293.8" cy="264.53" stroke-width="2"/>
+<circle r="2.6" cx="313.4" cy="255.61" stroke-width="2"/>
+<circle r="2.6" cx="333.0" cy="290.73" stroke-width="2"/>
+<circle r="2.6" cx="352.6" cy="275.62" stroke-width="2"/>
+<circle r="2.6" cx="372.2" cy="280.98" stroke-width="2"/>
+<circle r="2.6" cx="391.8" cy="267.02" stroke-width="2"/>
+<circle r="2.6" cx="411.4" cy="261.51" stroke-width="2"/>
+<circle r="2.6" cx="431.0" cy="256.34" stroke-width="2"/>
+<circle r="2.6" cx="450.6" cy="262.47" stroke-width="2"/>
+<circle r="2.6" cx="470.2" cy="238.17" stroke-width="2"/>
+<circle r="2.6" cx="489.8" cy="246.55" stroke-width="2"/>
+<circle r="2.6" cx="509.4" cy="235.75" stroke-width="2"/>
+<circle r="2.6" cx="529.0" cy="233.92" stroke-width="2"/>
+<circle r="2.6" cx="548.6" cy="244.23" stroke-width="2"/>
+<circle r="2.6" cx="568.2" cy="236.55" stroke-width="2"/>
+<circle r="2.6" cx="587.8" cy="238.51" stroke-width="2"/>
+<circle r="2.6" cx="607.4" cy="221.44" stroke-width="2"/>
+<circle r="2.6" cx="627.0" cy="237.33" stroke-width="2"/>
+<circle r="2.6" cx="646.6" cy="237.19" stroke-width="2"/>
+<circle r="4.1" cx="666.2" cy="221.39" stroke-width="2"/>
+</g>
+<path d="M26 411H694" stroke="#425664"/><text x="27" y="456" font-weight="600" font-size="21">25〜30分の平均</text>
+<path d="M246 447h36" stroke="#81e2c6" stroke-width="4"/><text x="294" y="456" font-weight="700" fill="#81e2c6" font-size="24">2,055.9 MiB</text>
+<path d="M482 447h36" stroke="#ffbf75" stroke-width="4" stroke-dasharray="9 5"/><text x="530" y="456" font-weight="700" fill="#ffbf75" font-size="24">2,096.5 MiB</text>
+<rect class="hit" x="88.00" y="111" width="19.6" height="248"><title>0〜1分   2026.52.1   2,093.1 MiB   /   2026.52.0   2,175.7 MiB</title></rect>
+<rect class="hit" x="107.60" y="111" width="19.6" height="248"><title>1〜2分   2026.52.1   2,083.8 MiB   /   2026.52.0   2,159.2 MiB</title></rect>
+<rect class="hit" x="127.20" y="111" width="19.6" height="248"><title>2〜3分   2026.52.1   2,042.1 MiB   /   2026.52.0   2,131.1 MiB</title></rect>
+<rect class="hit" x="146.80" y="111" width="19.6" height="248"><title>3〜4分   2026.52.1   2,054.0 MiB   /   2026.52.0   2,111.0 MiB</title></rect>
+<rect class="hit" x="166.40" y="111" width="19.6" height="248"><title>4〜5分   2026.52.1   2,033.1 MiB   /   2026.52.0   2,069.2 MiB</title></rect>
+<rect class="hit" x="186.00" y="111" width="19.6" height="248"><title>5〜6分   2026.52.1   2,009.8 MiB   /   2026.52.0   2,048.2 MiB</title></rect>
+<rect class="hit" x="205.60" y="111" width="19.6" height="248"><title>6〜7分   2026.52.1   1,983.4 MiB   /   2026.52.0   2,057.7 MiB</title></rect>
+<rect class="hit" x="225.20" y="111" width="19.6" height="248"><title>7〜8分   2026.52.1   1,994.7 MiB   /   2026.52.0   2,061.6 MiB</title></rect>
+<rect class="hit" x="244.80" y="111" width="19.6" height="248"><title>8〜9分   2026.52.1   2,002.1 MiB   /   2026.52.0   2,064.5 MiB</title></rect>
+<rect class="hit" x="264.40" y="111" width="19.6" height="248"><title>9〜10分   2026.52.1   2,011.5 MiB   /   2026.52.0   2,070.4 MiB</title></rect>
+<rect class="hit" x="284.00" y="111" width="19.6" height="248"><title>10〜11分   2026.52.1   2,014.9 MiB   /   2026.52.0   2,051.2 MiB</title></rect>
+<rect class="hit" x="303.60" y="111" width="19.6" height="248"><title>11〜12分   2026.52.1   2,025.9 MiB   /   2026.52.0   2,050.6 MiB</title></rect>
+<rect class="hit" x="323.20" y="111" width="19.6" height="248"><title>12〜13分   2026.52.1   1,982.7 MiB   /   2026.52.0   2,063.9 MiB</title></rect>
+<rect class="hit" x="342.80" y="111" width="19.6" height="248"><title>13〜14分   2026.52.1   2,001.3 MiB   /   2026.52.0   2,064.7 MiB</title></rect>
+<rect class="hit" x="362.40" y="111" width="19.6" height="248"><title>14〜15分   2026.52.1   1,994.7 MiB   /   2026.52.0   2,079.7 MiB</title></rect>
+<rect class="hit" x="382.00" y="111" width="19.6" height="248"><title>15〜16分   2026.52.1   2,011.9 MiB   /   2026.52.0   2,068.0 MiB</title></rect>
+<rect class="hit" x="401.60" y="111" width="19.6" height="248"><title>16〜17分   2026.52.1   2,018.6 MiB   /   2026.52.0   2,079.1 MiB</title></rect>
+<rect class="hit" x="421.20" y="111" width="19.6" height="248"><title>17〜18分   2026.52.1   2,025.0 MiB   /   2026.52.0   2,103.2 MiB</title></rect>
+<rect class="hit" x="440.80" y="111" width="19.6" height="248"><title>18〜19分   2026.52.1   2,017.5 MiB   /   2026.52.0   2,103.9 MiB</title></rect>
+<rect class="hit" x="460.40" y="111" width="19.6" height="248"><title>19〜20分   2026.52.1   2,047.3 MiB   /   2026.52.0   2,094.6 MiB</title></rect>
+<rect class="hit" x="480.00" y="111" width="19.6" height="248"><title>20〜21分   2026.52.1   2,037.0 MiB   /   2026.52.0   2,093.1 MiB</title></rect>
+<rect class="hit" x="499.60" y="111" width="19.6" height="248"><title>21〜22分   2026.52.1   2,050.3 MiB   /   2026.52.0   2,084.0 MiB</title></rect>
+<rect class="hit" x="519.20" y="111" width="19.6" height="248"><title>22〜23分   2026.52.1   2,052.6 MiB   /   2026.52.0   2,084.5 MiB</title></rect>
+<rect class="hit" x="538.80" y="111" width="19.6" height="248"><title>23〜24分   2026.52.1   2,039.9 MiB   /   2026.52.0   2,084.3 MiB</title></rect>
+<rect class="hit" x="558.40" y="111" width="19.6" height="248"><title>24〜25分   2026.52.1   2,049.3 MiB   /   2026.52.0   2,098.8 MiB</title></rect>
+<rect class="hit" x="578.00" y="111" width="19.6" height="248"><title>25〜26分   2026.52.1   2,046.9 MiB   /   2026.52.0   2,109.6 MiB</title></rect>
+<rect class="hit" x="597.60" y="111" width="19.6" height="248"><title>26〜27分   2026.52.1   2,067.9 MiB   /   2026.52.0   2,093.4 MiB</title></rect>
+<rect class="hit" x="617.20" y="111" width="19.6" height="248"><title>27〜28分   2026.52.1   2,048.4 MiB   /   2026.52.0   2,101.0 MiB</title></rect>
+<rect class="hit" x="636.80" y="111" width="19.6" height="248"><title>28〜29分   2026.52.1   2,048.5 MiB   /   2026.52.0   2,095.8 MiB</title></rect>
+<rect class="hit" x="656.40" y="111" width="19.6" height="248"><title>29〜30分   2026.52.1   2,068.0 MiB   /   2026.52.0   2,082.8 MiB</title></rect>
+</svg><figcaption>Linuxが新たな処理に使えると見積もるメインメモリ。値が大きいほど余裕がある。</figcaption></figure>
+<details><summary>1分ごとの平均値を表示</summary>
+<table><caption>単位はMiB。差は12月29日から25日の値を引き、丸めて表示した。</caption>
+<thead><tr><th scope="col">時間</th><th scope="col">2026.52.1</th><th scope="col">2026.52.0</th><th scope="col">差</th></tr></thead><tbody><tr><th scope="row">0〜1分</th><td>2,093.1</td><td>2,175.7</td><td>-82.6</td></tr>
+<tr><th scope="row">1〜2分</th><td>2,083.8</td><td>2,159.2</td><td>-75.5</td></tr>
+<tr><th scope="row">2〜3分</th><td>2,042.1</td><td>2,131.1</td><td>-89.0</td></tr>
+<tr><th scope="row">3〜4分</th><td>2,054.0</td><td>2,111.0</td><td>-57.0</td></tr>
+<tr><th scope="row">4〜5分</th><td>2,033.1</td><td>2,069.2</td><td>-36.1</td></tr>
+<tr><th scope="row">5〜6分</th><td>2,009.8</td><td>2,048.2</td><td>-38.3</td></tr>
+<tr><th scope="row">6〜7分</th><td>1,983.4</td><td>2,057.7</td><td>-74.3</td></tr>
+<tr><th scope="row">7〜8分</th><td>1,994.7</td><td>2,061.6</td><td>-66.9</td></tr>
+<tr><th scope="row">8〜9分</th><td>2,002.1</td><td>2,064.5</td><td>-62.4</td></tr>
+<tr><th scope="row">9〜10分</th><td>2,011.5</td><td>2,070.4</td><td>-58.9</td></tr>
+<tr><th scope="row">10〜11分</th><td>2,014.9</td><td>2,051.2</td><td>-36.3</td></tr>
+<tr><th scope="row">11〜12分</th><td>2,025.9</td><td>2,050.6</td><td>-24.7</td></tr>
+<tr><th scope="row">12〜13分</th><td>1,982.7</td><td>2,063.9</td><td>-81.2</td></tr>
+<tr><th scope="row">13〜14分</th><td>2,001.3</td><td>2,064.7</td><td>-63.4</td></tr>
+<tr><th scope="row">14〜15分</th><td>1,994.7</td><td>2,079.7</td><td>-85.0</td></tr>
+<tr><th scope="row">15〜16分</th><td>2,011.9</td><td>2,068.0</td><td>-56.1</td></tr>
+<tr><th scope="row">16〜17分</th><td>2,018.6</td><td>2,079.1</td><td>-60.5</td></tr>
+<tr><th scope="row">17〜18分</th><td>2,025.0</td><td>2,103.2</td><td>-78.2</td></tr>
+<tr><th scope="row">18〜19分</th><td>2,017.5</td><td>2,103.9</td><td>-86.4</td></tr>
+<tr><th scope="row">19〜20分</th><td>2,047.3</td><td>2,094.6</td><td>-47.3</td></tr>
+<tr><th scope="row">20〜21分</th><td>2,037.0</td><td>2,093.1</td><td>-56.1</td></tr>
+<tr><th scope="row">21〜22分</th><td>2,050.3</td><td>2,084.0</td><td>-33.7</td></tr>
+<tr><th scope="row">22〜23分</th><td>2,052.6</td><td>2,084.5</td><td>-32.0</td></tr>
+<tr><th scope="row">23〜24分</th><td>2,039.9</td><td>2,084.3</td><td>-44.5</td></tr>
+<tr><th scope="row">24〜25分</th><td>2,049.3</td><td>2,098.8</td><td>-49.4</td></tr>
+<tr><th scope="row">25〜26分</th><td>2,046.9</td><td>2,109.6</td><td>-62.6</td></tr>
+<tr><th scope="row">26〜27分</th><td>2,067.9</td><td>2,093.4</td><td>-25.5</td></tr>
+<tr><th scope="row">27〜28分</th><td>2,048.4</td><td>2,101.0</td><td>-52.6</td></tr>
+<tr><th scope="row">28〜29分</th><td>2,048.5</td><td>2,095.8</td><td>-47.2</td></tr>
+<tr><th scope="row">29〜30分</th><td>2,068.0</td><td>2,082.8</td><td>-14.9</td></tr></tbody></table></details></section>
+</fieldset>
+<footer>
+<p>最初の30分を1分ずつ区切り、各区間の平均を表示した。メインメモリは3秒ごとに20回、VRAMは5秒ごとに12回測定。縦軸の範囲は項目によって異なる。</p>
+<p>Ladybirdの使用量は、共有メモリを各プロセスに按分したPSSと、スワップに移った分のSwapPssの合計。両日ともLadybirdのSwapPssは0。VRAMと利用可能なRAMは本体全体の値で、合計には含めていない。</p>
+<p>12月29日はLinux 7.3.11-1、25日は7.3.10-6。計測を始めたのはそれぞれ動画の約51秒と37秒の位置。各1回の試験で、ブラウザの版以外の条件にも差がある。</p>
+</footer></main></body></html>

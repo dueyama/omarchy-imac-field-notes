@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年12月25日（金）更新",
+    "date": "実機記録 · 2026年12月29日（火）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -40,7 +40,8 @@
       "Ladybird 2026.50.0の修正後、再起動してYouTubeの1080p全画面を約10分10秒再生。定常区間の追加コマ落ち0",
       "4.6.1に更新後、Ladybird 2026.50.2でYouTubeを1080p全画面再生。約7分42秒の記録で29.97 fps、追加コマ落ち0",
       "Omarchy 4.6.2と修正版Ladybird 2026.51.2で、1080pのYouTubeと別タブを計28往復。GPU停止・リセットともに0回",
-      "Omarchy 4.6.3で修正版Ladybird 2026.52.0に切り替え、開発者ツールなしでYouTubeの1080p全画面を30分5秒再生。24.00 fps、計測中の追加コマ落ち0"
+      "Omarchy 4.6.3で修正版Ladybird 2026.52.0に切り替え、開発者ツールなしでYouTubeの1080p全画面を30分5秒再生。24.00 fps、計測中の追加コマ落ち0",
+      "Linux 7.3.11と修正版Ladybird 2026.52.1でYouTubeのタブに13回復帰。1080pの30分再生でGPUリセット0回"
     ],
     "pending": [
       "最終インストール後のHigh Sierra起動",
@@ -56,7 +57,8 @@
       "Ladybird 2026.50.2でGIOの初期化を早めた後、繰り返し起動しても窓が開くか",
       "タブ復帰時にRadeonの描画を止めた具体的な命令と、修正版を普段の環境で長時間使ったときの安定性",
       "Media Viewerで動画だけがモザイク状に崩れる条件と、再生時にGPUで復号していたかどうか",
-      "Ladybird 2026.52.0でのログイン状態の引き継ぎと、複数のタブを何時間も使ったときのメモリ使用量"
+      "Ladybird 2026.52.0でのログイン状態の引き継ぎと、複数のタブを何時間も使ったときのメモリ使用量",
+      "Ladybird 2026.52.1で普段のタブを複数開いて数時間使った後、ページが使っていたメモリがどこまで戻るか"
     ],
     "sections": [
       [
@@ -562,7 +564,8 @@
           "12月18日、17日夜のCore 2 Duo向けのビルド比較と、アプリ一覧の再検索を減らした結果を追記。",
           "12月22日、Ladybird 2026.51.2のパッチ整理と、ビルド環境と実機で異なった起動結果を追記。",
           "12月23日、Omarchy 4.6.2への更新、タブ復帰でGPUが止まったときの記録、Ladybird 2026.51.2に切り替えた判断を追記。夜はMedia Viewerで動画が乱れ、同じ場面を再生し直すと正常に映った。",
-          "12月25日、ビルド環境の共用化、Omarchy 4.6.3への更新、Ladybird 2026.52.0の描画接続の修正を記録。開発者ツールを外してYouTubeを30分再生し、メモリの推移を比べた。"
+          "12月25日、ビルド環境の共用化、Omarchy 4.6.3への更新、Ladybird 2026.52.0の描画接続の修正を記録。開発者ツールを外してYouTubeを30分再生し、メモリの推移を比べた。",
+          "12月29日、Linux 7.3.11向けにRadeonをビルドし、Ladybirdを2026.52.1に更新。タブ復帰を試し、開発者ツールなしでYouTubeを30分再生した。12月25日との比較グラフを追加。"
         ]
       ],
       [
@@ -915,6 +918,38 @@
           "<strong>後半を5分ずつ区切ると、平均1,047、1,047、1,051 MiB。</strong> 動画処理用のメモリは最初に増えたが、最後の10分は約264 MiB。通信記録を扱うプロセスは約50 MiBで、Ladybirdのスワップ使用量はゼロだった。ブラウザを開いたまま空白ページに移ると、全体で約301 MiBまで下がった。",
           "前回の増え方は、開発者ツールに通信内容が残る仕組みでかなり説明できそうだ。今回の30分では同じ増加が出なかったので、ここでパッチを増やすのはやめた。普段のタブをいくつも開き、何時間も使ったときのことはまだわからない。"
         ]
+      ],
+      [
+        "linux-7311-radeon",
+        "まずカーネルとRadeonを更新する",
+        [
+          "このiMacでいちばん気になるのは、YouTubeを見ていて別のタブに移り、戻ってきたときだ。<a href=\"#radeon-desktop-freeze\">12月23日には、そこでデスクトップごと固まった</a>。今日はカーネルとLadybirdの両方を更新する。もしまた止まったら、どこから調べればいいだろう。",
+          "そこで、ブラウザはそのままにして、Omarchy 4.6.3のカーネルを先に<strong>7.3.10-6から7.3.11-1へ</strong>上げた。Radeonドライバーは、このiMac用に手を入れてある。最初に泣かされた内蔵画面の4分割を直すものと、画像や動画のデータをメモリ上でどう移し、どれを優先して残すかを調整するもの。これまでの4本のパッチを当ててビルドし直し、再起動後に、作ったドライバーが実際に読み込まれたことをビルドIDで確認した。",
+          "これで、Ladybird 2026.52.0と新版の2026.52.1を、同じカーネルとドライバーで比べられる。"
+        ]
+      ],
+      [
+        "ladybird-521-tabs",
+        "別のタブで17秒待ってから戻る",
+        [
+          "Ladybirdには、このiMac向けの8本のパッチを移植した。映像の見える範囲を切り出すところは、新版のコードをそのまま使えた。表示したフレーム数とコマ落ちを記録する処理は、映像を管理するRustのコードへ移した。<a href=\"#ladybird-520-egl\">前回直した、WebGLを閉じてもページ描画用の接続を残す処理</a>も引き継いだ。<a href=\"#ladybird-build-vm\">共用VM</a>でのビルドは、依存ライブラリの準備を含めて58分24秒。",
+          "まず<a href=\"https://www.youtube.com/watch?v=5pQISCQTmDM\">竹林を走る列車の映像</a>をYouTubeで再生。H.264の1920×1080配信を選び、全画面で各3分。旧版は24.005 fps、新版は24.007 fps。どちらも計測中のコマ落ちはゼロだった。",
+          "次に普通の窓に戻して、別のページとの間を10往復した。うち2回は、別のタブでわざと約17秒待った。このiMac用の修正では、動画のタブが隠れてから15秒間はH.264の復号器を残す。すぐに戻ってばかりでは、その猶予を過ぎたときの様子がわからない。",
+          "<strong>新旧とも10回すべて、YouTubeに戻ると動画が動いていた。</strong> 再生時刻と画面の一部を比較し、Radeonの動画復号回路（UVD）の動作も確認した。 そこで旧版を残し、プロファイルをバックアップして、アプリ一覧の起動先を2026.52.1に切り替えた。アプリ一覧と同じコマンドで起動し直してもう3往復。こちらもすべて戻れた。"
+        ]
+      ],
+      [
+        "ladybird-521-memory",
+        "30分再生したあと、空白ページに移ったら",
+        [
+          "4 GBしかないこのiMacで、再生中にメモリが増え続けたら困る。<a href=\"#ladybird-520-memory\">12月25日の試験</a>では、測るために接続した開発者ツールが通信の記録をためていたらしい。今回は最初から接続せず、CodexにLinux側から3秒ごとにメモリを測らせた。試験用アカウントでResources、ファイルマネージャ、端末も開いておいた。",
+          "同じ列車の動画を開くと、自動で選ばれた画質はまた720p。手動で1080pに上げた。全画面、無音の状態で、1920×1080の映像をGPUで復号していることを確かめてから時計をスタート。<strong>30分5秒、平均24.00 fps。計測中の追加コマ落ちもGPUリセットもゼロ。</strong> ブラウザの提示記録で最も長い間隔は88ミリ秒だった。",
+          "途中で一度、動画の復号回路が動いているという信号を拾えなかった。約5秒おきに362回調べたうちの1回で、測っているのはその都度約0.1秒だけだ。気になって前後の記録をたどると、10秒でちょうど240枚進んでいた。映像が止まった形跡はなかった。",
+          "<a href=\"measurements/ladybird-2026.52.1-memory-ja.html\" style=\"display:block\"><img src=\"measurements/ladybird-2026.52.1-memory-ja.svg\" width=\"720\" height=\"486\" alt=\"開発者ツールなしでのLadybirdのメモリ使用量。両版とも最初の約7分で大きく増え、最後の5分の平均は新版1,060.2 MiB、旧版1,050.9 MiB。\" loading=\"lazy\" decoding=\"async\" style=\"display:block;width:100%;height:auto;margin-bottom:.55rem\">動画処理、ページ描画、VRAMなどのグラフと1分ごとの値を見る</a><small style=\"display:block;color:var(--muted);margin-top:.4rem\">点は1分間の平均。右端の色を付けた5分間を比べた。両日とも同じiMacで、開発者ツールを接続せずに測定した。</small>",
+          "メモリがいちばん増えたのは最初の約7分だった。最初の1分と7分目を比べると、増えた約172 MiBのうち約169 MiBを占めたのは、圧縮された動画データを蓄えるプロセスだった。GPU描画プロセスが使うメインメモリは、5分ごとに区切ると全6区間で平均88.2 MiB。デスクトップを含めたビデオメモリ（VRAM）は最大227.4 MiBだった。",
+          "最後の5分の平均は<strong>1,060.2 MiB。前回より9.3 MiB、約0.9%多い。</strong> Ladybirdはスワップを使わずに済んだ。最後の10分を通して見ると、毎分約1.1 MiBずつ増える傾向が残った。増えたのは主にWebページを処理する側だ。2回の長時間試験はカーネルも動画の開始位置も少し違う。これだけで新版が重くなったとは決められない。",
+          "最後に、Ladybirdを起動したまま動画のタブを空白ページにしてみた。動画処理と復号のプロセスが終了し、直前の約1分で平均1,071 MiBだった使用量は、移動後30〜44秒の平均で<strong>315 MiB</strong>まで下がった。次に気になるのは、いつものタブをいくつも開いて何時間か使ったときにも、こうしてメモリが戻ってくるかどうかだ。"
+        ]
       ]
     ],
     "footer": "非公式の実機記録。試した結果を追記していく。",
@@ -1139,6 +1174,15 @@
         ]
       ],
       [
+        "2026-12-29",
+        "12月29日 · Linux 7.3.11とLadybird 2026.52.1でYouTubeを30分",
+        [
+          "linux-7311-radeon",
+          "ladybird-521-tabs",
+          "ladybird-521-memory"
+        ]
+      ],
+      [
         "record",
         "パッチ・資料・追記履歴",
         [
@@ -1159,7 +1203,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED FRI, DEC 25, 2026",
+    "date": "HARDWARE REPORT · UPDATED TUE, DEC 29, 2026",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -1191,7 +1235,8 @@
       "After a reboot, the revised Ladybird 2026.50.0 played 1080p YouTube fullscreen for 10 minutes 10 seconds with no additional drops during steady playback",
       "On 4.6.1, Ladybird 2026.50.2 averaged 29.97 fps over 7 minutes 42 seconds of fullscreen 1080p YouTube playback with no additional drops",
       "On Omarchy 4.6.2, the revised Ladybird 2026.51.2 returned to 1080p YouTube 28 times with no GPU hangs or resets",
-      "On Omarchy 4.6.3, the patched Ladybird 2026.52.0 played 1080p YouTube fullscreen for 30 minutes 5 seconds without developer tools at 24.00 fps with no additional drops"
+      "On Omarchy 4.6.3, the patched Ladybird 2026.52.0 played 1080p YouTube fullscreen for 30 minutes 5 seconds without developer tools at 24.00 fps with no additional drops",
+      "On Linux 7.3.11, the patched Ladybird 2026.52.1 returned to YouTube successfully on all 13 tab switches. No GPU resets during 30 minutes of 1080p playback"
     ],
     "pending": [
       "High Sierra boot after final install",
@@ -1207,7 +1252,8 @@
       "Whether Ladybird 2026.50.2 opens reliably on repeated launches after initializing GIO earlier",
       "The exact GPU instruction behind the stall and how the revised build holds up over long sessions in my own account",
       "When video breaks up into blocks in Media Viewer and whether GPU decoding was active",
-      "Whether sign-ins carried over to Ladybird 2026.52.0 and how memory behaves over several hours with multiple tabs"
+      "Whether sign-ins carried over to Ladybird 2026.52.0 and how memory behaves over several hours with multiple tabs",
+      "How much memory Ladybird 2026.52.1 releases after several hours with my usual tabs open"
     ],
     "sections": [
       [
@@ -1713,7 +1759,8 @@
           "December 18. Added the December 17 evening Core 2 Duo build comparison and the results of reducing repeated app grid scans.",
           "December 22. Recorded the smaller Ladybird 2026.51.2 patch set and the different startup results in the build VM and on the iMac.",
           "December 23. Added the Omarchy 4.6.2 upgrade, the GPU trace from a tab switch and the decision to move to Ladybird 2026.51.2. That evening a scene broke up in Media Viewer but played normally on a second viewing.",
-          "December 25. Moved builds to a shared VM, updated to Omarchy 4.6.3 and fixed a shared graphics connection in Ladybird 2026.52.0. Repeated a 30-minute YouTube run without developer tools to compare memory use."
+          "December 25. Moved builds to a shared VM, updated to Omarchy 4.6.3 and fixed a shared graphics connection in Ladybird 2026.52.0. Repeated a 30-minute YouTube run without developer tools to compare memory use.",
+          "December 29. Rebuilt Radeon for Linux 7.3.11 and switched to Ladybird 2026.52.1. Tested tab switching and charted 30 minutes of YouTube playback without developer tools against the December 25 run."
         ]
       ],
       [
@@ -2066,6 +2113,38 @@
           "<strong>In the second half, successive five-minute averages were 1,047, 1,047 and 1,051 MiB.</strong> The media process grew at first, then stayed near 264 MiB for the last ten minutes. The process handling network records stayed near 50 MiB. Ladybird used no swap. Navigating to a blank page with the browser still open brought the total down to about 301 MiB.",
           "The network data kept by developer tools looks like a strong explanation for much of the earlier growth. I left the code alone after the second run. This half hour still leaves open what happens over several hours with my usual tabs."
         ]
+      ],
+      [
+        "linux-7311-radeon",
+        "A new kernel and a matching Radeon driver",
+        [
+          "The moment I worry about on this iMac is when I leave YouTube for another tab and come back. <a href=\"#radeon-desktop-freeze\">On December 23 that froze the entire desktop</a>. Today I had two updates to try, one for the kernel and one for Ladybird. If the screen froze again, where would I start looking?",
+          "I kept the existing browser in place for the first step. Omarchy stayed at 4.6.3 while I updated the kernel <strong>from 7.3.10-6 to 7.3.11-1</strong>. I rebuilt the Radeon driver with the same four patches. One fixes the four copies of the splash screen I saw on the built-in display when I first tried Omarchy. The others govern where the GPU keeps image and video data and how it moves that data. After rebooting, I checked the build ID of the driver the iMac had actually loaded.",
+          "Now I could compare the Ladybird build I had been using, 2026.52.0, with 2026.52.1 on the same kernel and driver."
+        ]
+      ],
+      [
+        "ladybird-521-tabs",
+        "Why I spent 17 seconds in another tab",
+        [
+          "I ported the eight iMac patches to Ladybird 2026.52.1. I used the new upstream code to clip the video to its visible area and moved the test counters for presented and dropped frames into the Rust code that manages video frames. I kept <a href=\"#ladybird-520-egl\">the fix that lets the page keep its graphics connection when WebGL shuts down</a>. The build took 58 minutes 24 seconds on the <a href=\"#ladybird-build-vm\">shared VM I set up last time</a>, including the time to prepare dependencies.",
+          "I played <a href=\"https://www.youtube.com/watch?v=5pQISCQTmDM\">the train ride through a bamboo forest</a> on YouTube. With the 1920×1080 H.264 stream playing fullscreen for three minutes on each build, the old one averaged 24.005 fps and the new one 24.007 fps. Neither reported any additional dropped frames during the timed runs.",
+          "Back in a regular window, I switched to another page and back ten times on each build. Twice in each run I stayed away for about 17 seconds. One of the iMac patches gives the H.264 decoder a 15-second grace period when the video tab disappears from view. Switching straight back every time would miss what happens after that grace period.",
+          "<strong>All ten returns worked on both builds.</strong> Each time, the playback clock advanced, the picture changed and the Radeon video decoder (UVD) was active. I kept the old build, backed up the profile and switched the app menu to 2026.52.1. I relaunched it with the command from the menu entry and tried three more round trips. All three worked."
+        ]
+      ],
+      [
+        "ladybird-521-memory",
+        "After half an hour, I left the video and kept the browser open",
+        [
+          "With only 4 GB of RAM, I wanted to know whether memory use would keep climbing. In <a href=\"#ladybird-520-memory\">the December 25 test</a>, the developer tools I used for measurement appeared to be holding on to network records. This time I left them disconnected from the start and had Codex sample memory from Linux every three seconds. Resources, the file manager and a terminal were open in the test account.",
+          "YouTube picked 720p again for the same train ride. I selected 1080p, confirmed 1920×1080 frames and hardware decoding, and started timing with the video fullscreen and muted. <strong>Ladybird averaged 24.00 fps over 30 minutes 5 seconds, with no additional dropped frames and no GPU resets.</strong> The longest gap in the browser’s presentation log was 88 milliseconds.",
+          "One reading caught my attention. I checked the video decoder roughly every five seconds. In one of 362 checks, it showed no activity during the brief sampling window of about a tenth of a second. Across the ten seconds around that reading, the frame counter advanced by exactly 240. I found no sign of a stall.",
+          "<a href=\"measurements/ladybird-2026.52.1-memory-en.html\" style=\"display:block\"><img src=\"measurements/ladybird-2026.52.1-memory-en.svg\" width=\"720\" height=\"486\" alt=\"Ladybird memory rose fastest in the first seven minutes of both runs. With DevTools disconnected, the final five minutes averaged 1,060.2 MiB on the new build and 1,050.9 MiB on the previous one.\" loading=\"lazy\" decoding=\"async\" style=\"display:block;width:100%;height:auto;margin-bottom:.55rem\">Explore the media, page, VRAM and other charts with minute-by-minute data</a><small style=\"display:block;color:var(--muted);margin-top:.4rem\">Each point is a one-minute average. The shaded band covers the final five minutes. Both runs used the same iMac with DevTools disconnected.</small>",
+          "The steep rise on the left caught my eye. Between the first and seventh minutes, the media process, which buffers compressed video, accounted for about 169 MiB of the 172 MiB increase. The GPU process, meanwhile, averaged 88.2 MiB of system RAM in each of the six five-minute intervals. Video memory (VRAM) across the whole desktop peaked at 227.4 MiB.",
+          "<strong>Ladybird averaged 1,060.2 MiB over the final five minutes, up 9.3 MiB or about 0.9% from December 25.</strong> Ladybird used no swap. Memory still crept up by about 1.1 MiB per minute in the last ten minutes, mostly in the processes handling the web page. The two long runs used different kernels and started at slightly different points in the video. I can’t attribute that small difference to the browser update alone.",
+          "Finally, I navigated the video tab to a blank page and left Ladybird running. The media and decoder processes exited. Memory use fell from an average of 1,071 MiB in roughly the last minute of playback to <strong>315 MiB</strong> measured 30 to 44 seconds later. What I want to know next is whether I get that memory back after several hours with my usual tabs open."
+        ]
       ]
     ],
     "footer": "Unofficial field notes. More test results will be added as they are verified.",
@@ -2287,6 +2366,15 @@
           "omarchy-463",
           "ladybird-520-egl",
           "ladybird-520-memory"
+        ]
+      ],
+      [
+        "2026-12-29",
+        "December 29 · 30 minutes of YouTube on Linux 7.3.11 and Ladybird 2026.52.1",
+        [
+          "linux-7311-radeon",
+          "ladybird-521-tabs",
+          "ladybird-521-memory"
         ]
       ],
       [
