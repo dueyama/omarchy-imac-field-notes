@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年12月30日（水）更新",
+    "date": "実機記録 · 2026年12月31日（木）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -42,7 +42,8 @@
       "Omarchy 4.6.2と修正版Ladybird 2026.51.2で、1080pのYouTubeと別タブを計28往復。GPU停止・リセットともに0回",
       "Omarchy 4.6.3で修正版Ladybird 2026.52.0に切り替え、開発者ツールなしでYouTubeの1080p全画面を30分5秒再生。24.00 fps、計測中の追加コマ落ち0",
       "Linux 7.3.11と修正版Ladybird 2026.52.1でYouTubeのタブに13回復帰。1080pの30分再生でGPUリセット0回",
-      "Linux 7.3.11-2への更新後、Ladybird 2026.52.1でYouTubeの1080pを約110秒再生。タブ復帰3回、GPUリセット0回"
+      "Linux 7.3.11-2への更新後、Ladybird 2026.52.1でYouTubeの1080pを約110秒再生。タブ復帰3回、GPUリセット0回",
+      "ログイン待ちで約5分後に内蔵画面の電源状態がOff。ポインター移動での復帰も確認。本体は稼働を継続"
     ],
     "pending": [
       "最終インストール後のHigh Sierra起動",
@@ -60,7 +61,8 @@
       "Media Viewerで動画だけがモザイク状に崩れる条件と、再生時にGPUで復号していたかどうか",
       "Ladybird 2026.52.0でのログイン状態の引き継ぎと、複数のタブを何時間も使ったときのメモリ使用量",
       "Ladybird 2026.52.1で普段のタブを複数開いて数時間使った後、ページが使っていたメモリがどこまで戻るか",
-      "全画面の計測前、再生開始直後にフレームの提示間隔が一度だけ約0.95秒空いた原因"
+      "全画面の計測前、再生開始直後にフレームの提示間隔が一度だけ約0.95秒空いた原因",
+      "ログイン画面での消灯を目で確かめ、物理キーボードで復帰を試すこと"
     ],
     "sections": [
       [
@@ -568,7 +570,8 @@
           "12月23日、Omarchy 4.6.2への更新、タブ復帰でGPUが止まったときの記録、Ladybird 2026.51.2に切り替えた判断を追記。夜はMedia Viewerで動画が乱れ、同じ場面を再生し直すと正常に映った。",
           "12月25日、ビルド環境の共用化、Omarchy 4.6.3への更新、Ladybird 2026.52.0の描画接続の修正を記録。開発者ツールを外してYouTubeを30分再生し、メモリの推移を比べた。",
           "12月29日、Linux 7.3.11向けにRadeonをビルドし、Ladybirdを2026.52.1に更新。タブ復帰を試し、開発者ツールなしでYouTubeを30分再生した。12月25日との比較グラフを追加。",
-          "12月30日、カーネルを7.3.11-2に、glibcを2.44のr95に更新。Radeonを再ビルドし、再起動後のYouTube再生とタブ切り替えを確認。フレーム間隔のグラフを追加。"
+          "12月30日、カーネルを7.3.11-2に、glibcを2.44のr95に更新。Radeonを再ビルドし、再起動後のYouTube再生とタブ切り替えを確認。フレーム間隔のグラフを追加。",
+          "12月31日、ログイン待ちに限って内蔵画面を5分で消灯するよう設定。実時間での消灯とポインター移動による復帰を記録。"
         ]
       ],
       [
@@ -983,6 +986,24 @@
           "全画面の計測に入る前、動画が動き始めたところでは一度、提示間隔が約0.95秒も空いた。そのあと、計測用の接続が一度タイムアウトし、つなぎ直した。二つの関係はまだわからない。なお、1080pは配信映像の解像度。全画面のウィンドウは1920×1080で、その中で映像を表示する領域は1852×1042だった。",
           "最後に、<a href=\"#radeon-desktop-freeze\">以前デスクトップごと固まったタブの切り替え</a>を3往復。戻るたびに画面の絵が変わり、UVDも動いていた。GPUのリセットは一度もなかった。今日は開発者ツールをつないで、更新後もこの操作ができるところまで確かめた。<a href=\"#ladybird-521-memory\">昨日の30分再生</a>は、開発者ツールを外し、更新前のカーネルで測った記録だ。"
         ]
+      ],
+      [
+        "greeter-idle",
+        "3秒で消えるのはマウスポインターだけ",
+        [
+          "ログイン画面がいつまでも明るい。離れたところから作業を続けたいので、iMac本体は起きていてほしい。使っていないときに消えてほしいのは、目の前の液晶だけだ。",
+          "Codexと調べると、このiMacのアカウント選択画面は、ログイン後のデスクトップとは別にHyprlandとQuickShellを動かしていた。3秒たつとマウスポインターを隠す設定はある。ところが、何分待っても画面の電源を切る処理がなかった。",
+          "そこで、ログイン待ちの間だけQuickShellで無操作の時間を測り、5分で内蔵画面を消すようにした。認証中はタイマーを止める。キー入力やマウス移動で画面を戻すのはHyprlandに任せた。ログイン後の設定はそのままにした。"
+        ]
+      ],
+      [
+        "greeter-wake",
+        "ポインターを動かして、今度は本当に5分待つ",
+        [
+          "最初はHyprlandの設定を読み直し、301秒間操作がなかったという通知を送ってみた。画面は点いたまま。起動中のQuickShellが前日の設定を使い続けていた。ログイン画面をいったん閉じると、ログインを管理するgreetdが一度自動で再起動した。iMac本体は再起動せずに済んだ。",
+          "新しいログイン画面で同じ通知を送ると、画面の電源状態（DPMS）がOffに変わった。テスト用にポインターを動かすだけでOnに戻った。クリックはしていない。",
+          "今度はそのまま待った。13時58分34秒にOn。14時03分32秒にはまだOnで、次の1秒でOffになった。Hyprlandとカーネルの両方で消灯を確認でき、その間も本体には接続できた。ここまで確認したのはログ上の動作。液晶の目視と、実際のキーボードでの復帰はまだだ。"
+        ]
       ]
     ],
     "footer": "非公式の実機記録。試した結果を追記していく。",
@@ -1225,6 +1246,14 @@
         ]
       ],
       [
+        "2026-12-31",
+        "12月31日 · iMacは起こしたまま、ログイン画面だけを消す",
+        [
+          "greeter-idle",
+          "greeter-wake"
+        ]
+      ],
+      [
         "record",
         "パッチ・資料・追記履歴",
         [
@@ -1245,7 +1274,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED WED, DEC 30, 2026",
+    "date": "HARDWARE REPORT · UPDATED THU, DEC 31, 2026",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -1279,7 +1308,8 @@
       "On Omarchy 4.6.2, the revised Ladybird 2026.51.2 returned to 1080p YouTube 28 times with no GPU hangs or resets",
       "On Omarchy 4.6.3, the patched Ladybird 2026.52.0 played 1080p YouTube fullscreen for 30 minutes 5 seconds without developer tools at 24.00 fps with no additional drops",
       "On Linux 7.3.11, the patched Ladybird 2026.52.1 returned to YouTube successfully on all 13 tab switches. No GPU resets during 30 minutes of 1080p playback",
-      "After the upgrade to Linux 7.3.11-2, Ladybird 2026.52.1 played 1080p YouTube for about 110 seconds and returned from another tab three times with no GPU resets"
+      "After the upgrade to Linux 7.3.11-2, Ladybird 2026.52.1 played 1080p YouTube for about 110 seconds and returned from another tab three times with no GPU resets",
+      "The login display reported Off after about five idle minutes. A separate pointer wake test passed, and the iMac stayed awake"
     ],
     "pending": [
       "High Sierra boot after final install",
@@ -1297,7 +1327,8 @@
       "When video breaks up into blocks in Media Viewer and whether GPU decoding was active",
       "Whether sign-ins carried over to Ladybird 2026.52.0 and how memory behaves over several hours with multiple tabs",
       "How much memory Ladybird 2026.52.1 releases after several hours with my usual tabs open",
-      "What caused the single 0.95-second gap between presentation records at startup, before the fullscreen measurement"
+      "What caused the single 0.95-second gap between presentation records at startup, before the fullscreen measurement",
+      "Watch the login display turn off in person and try waking it with a physical keyboard"
     ],
     "sections": [
       [
@@ -1805,7 +1836,8 @@
           "December 23. Added the Omarchy 4.6.2 upgrade, the GPU trace from a tab switch and the decision to move to Ladybird 2026.51.2. That evening a scene broke up in Media Viewer but played normally on a second viewing.",
           "December 25. Moved builds to a shared VM, updated to Omarchy 4.6.3 and fixed a shared graphics connection in Ladybird 2026.52.0. Repeated a 30-minute YouTube run without developer tools to compare memory use.",
           "December 29. Rebuilt Radeon for Linux 7.3.11 and switched to Ladybird 2026.52.1. Tested tab switching and charted 30 minutes of YouTube playback without developer tools against the December 25 run.",
-          "December 30. Updated the kernel to 7.3.11-2 and glibc to 2.44 r95, rebuilt Radeon, checked YouTube playback and tab switching after reboot, and charted frame intervals."
+          "December 30. Updated the kernel to 7.3.11-2 and glibc to 2.44 r95, rebuilt Radeon, checked YouTube playback and tab switching after reboot, and charted frame intervals.",
+          "December 31. Added a five-minute display timeout at the login screen and recorded the real-time idle test and pointer wake check."
         ]
       ],
       [
@@ -2220,6 +2252,24 @@
           "Before the fullscreen measurement, there was a gap of about 0.95 seconds just as the video started. A little later, the connection to the developer tools timed out once and reconnected. I don’t know whether the two events are related. The 1080p figure describes the stream. The video itself occupied 1852×1042 pixels inside the 1920×1080 fullscreen window.",
           "Finally I tried the <a href=\"#radeon-desktop-freeze\">tab switch that once froze the desktop</a>. Three times I left YouTube and came back. Each time the picture was moving and UVD was active. The GPU never reset. Today I kept developer tools connected for a short check after the update. <a href=\"#ladybird-521-memory\">Yesterday’s 30-minute run</a> used the previous kernel with developer tools disconnected."
         ]
+      ],
+      [
+        "greeter-idle",
+        "Only the pointer disappeared after three seconds",
+        [
+          "The login screen stayed bright long after I walked away. I wanted to keep working remotely, so the iMac had to stay awake. The built-in display could take a break.",
+          "Codex and I found that the account chooser on this iMac runs its own copies of Hyprland and QuickShell, separate from the desktop I use after signing in. It had a timer to hide the pointer after three seconds. Nothing ever told the display to switch off.",
+          "We set QuickShell to switch off the panel after five minutes of inactivity at the login screen. The timer pauses during authentication. Hyprland handles waking the display on a key press or mouse movement. We left the desktop settings alone."
+        ]
+      ],
+      [
+        "greeter-wake",
+        "Move the pointer, then wait five real minutes",
+        [
+          "We reloaded Hyprland and sent a simulated idle time of 301 seconds. The display stayed on. QuickShell was still running with the configuration it had loaded the day before. When we closed the login screen, the login service, greetd, restarted automatically once. The iMac kept running.",
+          "On the new login screen, the same test switched the display power state (DPMS) to Off. A simulated pointer movement brought it back to On without a click.",
+          "This time we simply waited. The panel reported On at 13:58:34. It was still On at 14:03:32 and switched to Off a second later. Both Hyprland and the kernel reported Off, and the iMac remained reachable throughout. These checks came from the logs. I still need to see the panel go dark in person and wake it with a physical keyboard."
+        ]
       ]
     ],
     "footer": "Unofficial field notes. More test results will be added as they are verified.",
@@ -2459,6 +2509,14 @@
           "linux-7311-2-radeon",
           "glibc-244-r95",
           "ladybird-521-reboot"
+        ]
+      ],
+      [
+        "2026-12-31",
+        "December 31 · Let the display sleep and keep the iMac awake",
+        [
+          "greeter-idle",
+          "greeter-wake"
         ]
       ],
       [
