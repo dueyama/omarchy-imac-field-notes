@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2026年12月31日（木）更新",
+    "date": "実機記録 · 2027年1月1日（金）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -43,7 +43,8 @@
       "Omarchy 4.6.3で修正版Ladybird 2026.52.0に切り替え、開発者ツールなしでYouTubeの1080p全画面を30分5秒再生。24.00 fps、計測中の追加コマ落ち0",
       "Linux 7.3.11と修正版Ladybird 2026.52.1でYouTubeのタブに13回復帰。1080pの30分再生でGPUリセット0回",
       "Linux 7.3.11-2への更新後、Ladybird 2026.52.1でYouTubeの1080pを約110秒再生。タブ復帰3回、GPUリセット0回",
-      "ログイン待ちで約5分後に内蔵画面の電源状態がOff。ポインター移動での復帰も確認。本体は稼働を継続"
+      "ログイン待ちで約5分後に内蔵画面の電源状態がOff。ポインター移動での復帰も確認。本体は稼働を継続",
+      "1月1日、セッション切り替え後にHyprland用とGTK用のポータルがともに起動したことをログで確認"
     ],
     "pending": [
       "最終インストール後のHigh Sierra起動",
@@ -62,7 +63,8 @@
       "Ladybird 2026.52.0でのログイン状態の引き継ぎと、複数のタブを何時間も使ったときのメモリ使用量",
       "Ladybird 2026.52.1で普段のタブを複数開いて数時間使った後、ページが使っていたメモリがどこまで戻るか",
       "全画面の計測前、再生開始直後にフレームの提示間隔が一度だけ約0.95秒空いた原因",
-      "ログイン画面での消灯を目で確かめ、物理キーボードで復帰を試すこと"
+      "ログイン画面での消灯を目で確かめ、物理キーボードで復帰を試すこと",
+      "セッション終了時にポータルが異常終了した原因と、Media Viewerの登録警告が再生に影響するかどうか"
     ],
     "sections": [
       [
@@ -571,7 +573,8 @@
           "12月25日、ビルド環境の共用化、Omarchy 4.6.3への更新、Ladybird 2026.52.0の描画接続の修正を記録。開発者ツールを外してYouTubeを30分再生し、メモリの推移を比べた。",
           "12月29日、Linux 7.3.11向けにRadeonをビルドし、Ladybirdを2026.52.1に更新。タブ復帰を試し、開発者ツールなしでYouTubeを30分再生した。12月25日との比較グラフを追加。",
           "12月30日、カーネルを7.3.11-2に、glibcを2.44のr95に更新。Radeonを再ビルドし、再起動後のYouTube再生とタブ切り替えを確認。フレーム間隔のグラフを追加。",
-          "12月31日、ログイン待ちに限って内蔵画面を5分で消灯するよう設定。実時間での消灯とポインター移動による復帰を記録。"
+          "12月31日、ログイン待ちに限って内蔵画面を5分で消灯するよう設定。実時間での消灯とポインター移動による復帰を記録。",
+          "1月1日、セッション終了時のポータルの異常終了と次のセッションでの起動、その後のMedia Viewerの警告を記録。"
         ]
       ],
       [
@@ -1004,6 +1007,15 @@
           "新しいログイン画面で同じ通知を送ると、画面の電源状態（DPMS）がOffに変わった。テスト用にポインターを動かすだけでOnに戻った。クリックはしていない。",
           "今度はそのまま待った。13時58分34秒にOn。14時03分32秒にはまだOnで、次の1秒でOffになった。Hyprlandとカーネルの両方で消灯を確認でき、その間も本体には接続できた。ここまで確認したのはログ上の動作。液晶の目視と、実際のキーボードでの復帰はまだだ。"
         ]
+      ],
+      [
+        "portal-session-exit",
+        "ポータルが異常終了し、7秒後に次のセッションで起動",
+        [
+          "元日のログを見返すと、異常終了の記録に「Hyprland」という名前が何度も出てきた。そこで、実際にどのプログラムが落ちたのかを確かめた。",
+          "10時31分53秒、画面のセッションが終了する際に、アプリとデスクトップの仲介役を務める <code>xdg-desktop-portal-hyprland</code>（1.5.0-2）が SIGSEGV で終了した。直前にはGTK側のポータルもエラーで終了していた。10時32分00秒には、次のセッションで両方のサービスが起動した。この記録からは、Hyprland本体のクラッシュやGPUのリセットは確認できない。",
+          "12時13分には、Media ViewerがポータルにアプリIDを登録しようとして、接続にすでにIDが割り当てられていると警告された。朝の異常終了との関係も、映像への影響も分からない。今回は既存のログを読んだところまで。再現試験や設定変更はしていない。"
+        ]
       ]
     ],
     "footer": "非公式の実機記録。試した結果を追記していく。",
@@ -1254,6 +1266,13 @@
         ]
       ],
       [
+        "2027-01-01",
+        "1月1日 · セッション終了時に落ちたのはどのプロセスか",
+        [
+          "portal-session-exit"
+        ]
+      ],
+      [
         "record",
         "パッチ・資料・追記履歴",
         [
@@ -1274,7 +1293,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED THU, DEC 31, 2026",
+    "date": "HARDWARE REPORT · UPDATED FRI, JAN 1, 2027",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -1309,7 +1328,8 @@
       "On Omarchy 4.6.3, the patched Ladybird 2026.52.0 played 1080p YouTube fullscreen for 30 minutes 5 seconds without developer tools at 24.00 fps with no additional drops",
       "On Linux 7.3.11, the patched Ladybird 2026.52.1 returned to YouTube successfully on all 13 tab switches. No GPU resets during 30 minutes of 1080p playback",
       "After the upgrade to Linux 7.3.11-2, Ladybird 2026.52.1 played 1080p YouTube for about 110 seconds and returned from another tab three times with no GPU resets",
-      "The login display reported Off after about five idle minutes. A separate pointer wake test passed, and the iMac stayed awake"
+      "The login display reported Off after about five idle minutes. A separate pointer wake test passed, and the iMac stayed awake",
+      "On January 1 the logs confirmed that both the Hyprland and GTK portals started in the next graphical session"
     ],
     "pending": [
       "High Sierra boot after final install",
@@ -1328,7 +1348,8 @@
       "Whether sign-ins carried over to Ladybird 2026.52.0 and how memory behaves over several hours with multiple tabs",
       "How much memory Ladybird 2026.52.1 releases after several hours with my usual tabs open",
       "What caused the single 0.95-second gap between presentation records at startup, before the fullscreen measurement",
-      "Watch the login display turn off in person and try waking it with a physical keyboard"
+      "Watch the login display turn off in person and try waking it with a physical keyboard",
+      "What caused the portal to crash at session exit and whether the Media Viewer registration warning affects playback"
     ],
     "sections": [
       [
@@ -1837,7 +1858,8 @@
           "December 25. Moved builds to a shared VM, updated to Omarchy 4.6.3 and fixed a shared graphics connection in Ladybird 2026.52.0. Repeated a 30-minute YouTube run without developer tools to compare memory use.",
           "December 29. Rebuilt Radeon for Linux 7.3.11 and switched to Ladybird 2026.52.1. Tested tab switching and charted 30 minutes of YouTube playback without developer tools against the December 25 run.",
           "December 30. Updated the kernel to 7.3.11-2 and glibc to 2.44 r95, rebuilt Radeon, checked YouTube playback and tab switching after reboot, and charted frame intervals.",
-          "December 31. Added a five-minute display timeout at the login screen and recorded the real-time idle test and pointer wake check."
+          "December 31. Added a five-minute display timeout at the login screen and recorded the real-time idle test and pointer wake check.",
+          "January 1. Recorded the portal failure at session exit, startup in the next session and a later Media Viewer warning."
         ]
       ],
       [
@@ -2270,6 +2292,15 @@
           "On the new login screen, the same test switched the display power state (DPMS) to Off. A simulated pointer movement brought it back to On without a click.",
           "This time we simply waited. The panel reported On at 13:58:34. It was still On at 14:03:32 and switched to Off a second later. Both Hyprland and the kernel reported Off, and the iMac remained reachable throughout. These checks came from the logs. I still need to see the panel go dark in person and wake it with a physical keyboard."
         ]
+      ],
+      [
+        "portal-session-exit",
+        "A portal crashed and started in the next session seven seconds later",
+        [
+          "The name Hyprland appeared several times in a crash report on New Year’s Day. I checked which executable had actually crashed.",
+          "At 10:31:53, as the graphical session ended, <code>xdg-desktop-portal-hyprland</code> (1.5.0-2) exited with SIGSEGV. This service handles requests from apps to the desktop. The GTK portal had also exited with an error a moment earlier. At 10:32:00 both services started in the next session. The logs showed no evidence of a crash in Hyprland itself or a GPU reset.",
+          "At 12:13, Media Viewer tried to register an app ID with the portal. The connection already had an ID, so registration failed. We don’t know whether this was related to the earlier crash or whether it affected playback. This was a review of existing logs. We made no configuration changes and ran no reproduction tests."
+        ]
       ]
     ],
     "footer": "Unofficial field notes. More test results will be added as they are verified.",
@@ -2517,6 +2548,13 @@
         [
           "greeter-idle",
           "greeter-wake"
+        ]
+      ],
+      [
+        "2027-01-01",
+        "January 1 · Which process crashed at the end of the session?",
+        [
+          "portal-session-exit"
         ]
       ],
       [
