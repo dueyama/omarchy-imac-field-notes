@@ -1020,11 +1020,12 @@
       ],
       [
         "panda-friends",
-        "壁紙を替えても、パンダは残る",
+        "今日作ったテーマを、今日のうちに二つに分けた",
         [
-          "「実用性より、無駄に可愛いこと」を目標にした。<a href=\"https://github.com/dueyama/omarchy-lesser-panda-friends/blob/main/demo/lesser-panda-en.mp4\">iMacで撮った紹介動画</a>の19秒あたりで、壁紙がロケットの絵に切り替わる。配色はTokyo Nightになっても、窓の上を歩くレッサーパンダたちはそのままだ。",
-          "壁紙と配色は <a href=\"https://github.com/dueyama/omarchy-lesser-panda-theme\">Lesser Panda Theme</a> に、動くパンダと肉球メニューは <a href=\"https://plugins.omarchy.org/plugin.html?id=io.github.dueyama.lesser-panda-friends\">Lesser Panda Friends</a> に分けた。両方を入れると、お正月には富士山から朝日が昇り、パンダの頭には鏡餅が載る。動きが気になるときは肉球から「おとなしく」を選べる。音は初期設定でオフにした。",
-          "最初はテーマを外すとパンダも消える一体型だった。実機でTokyo Nightに2回戻し、設定5点のハッシュと壁紙の参照先が元に戻ることを確認した。独立版ではテーマを替えてもパンダが残る。機能を移した分だけテーマのファイルは減ったが、両方を動かしたときの負荷が同じ割合で減るわけではない。",
+          "今日、Codexと一緒に、2009年のiMacで動くOmarchyのテーマを作り始めた。お手本は自作の<a href=\"https://github.com/dueyama/lesser-panda-os\">Lesser Panda OS</a>。Codexへの注文は「実用性より、無駄に可愛いことを重視してください」。",
+          "まずは壁紙も配色も、窓によじ登るレッサーパンダも、全部ひとつにまとめて完成させた。つまめば手足をバタバタさせるし、仲間に出会うと立ち上がって威嚇する。iMacで元のTokyo Nightに2回切り替えてみた。設定ファイル5点のハッシュも壁紙の参照先も元通り。パンダもきれいにいなくなった。",
+          "ほかのテーマでもパンダと遊べるように、完成したばかりの一体型を今日のうちに二つに分けた。壁紙と配色は <a href=\"https://github.com/dueyama/omarchy-lesser-panda-theme\">Lesser Panda Theme</a> に、動くパンダと肉球メニューは <a href=\"https://plugins.omarchy.org/plugin.html?id=io.github.dueyama.lesser-panda-friends\">Lesser Panda Friends</a> にした。両方を入れると、お正月には富士山から朝日が昇り、パンダの頭には鏡餅が載る。動きが気になるときは肉球から「おとなしく」を選べる。音は初期設定でオフにした。",
+          "<a href=\"https://github.com/dueyama/omarchy-lesser-panda-friends/blob/main/demo/lesser-panda-en.mp4\">iMacで撮った紹介動画</a>の19秒あたりで、壁紙がロケットの絵に切り替わる。配色はTokyo Nightになっても、窓の上を歩くレッサーパンダたちはそのままだ。 機能をプラグインに移した分、テーマのファイルは減った。両方を動かすときの負荷が同じ割合で減ったわけではない。",
           "途中で一度、画面が固まったように見え、その後動いた。実機の記録には一時設定で起動したHyprlandの異常終了が2回あり、午後にはXwaylandとQuickShell関連の異常終了もあった。どれがその症状に対応するかは分からない。普段の環境は4.6.3のまま。動画の最後のロック画面は4.7開発版の別環境で試したものだ。",
           "1月2日夜の時点でFriendsは公式プラグイン一覧に掲載済み。テーマは自動検証を通過し、<a href=\"https://github.com/omacom/omarchy-theme-registry/pull/1879\">登録用のプルリクエスト</a>がマージを待っている。"
         ]
@@ -2324,11 +2325,12 @@
       ],
       [
         "panda-friends",
-        "The wallpaper changes. The pandas stay.",
+        "We built a theme and split it in two the same day",
         [
-          "The brief was to make something ridiculously cute, even if it served no practical purpose. About 19 seconds into the <a href=\"https://github.com/dueyama/omarchy-lesser-panda-friends/blob/main/demo/lesser-panda-en.mp4\">demo recorded on the iMac</a>, a rocket appears on the wallpaper. The desktop has switched to Tokyo Night, but the red pandas still walk along the windows.",
-          "<a href=\"https://github.com/dueyama/omarchy-lesser-panda-theme\">Lesser Panda Theme</a> supplies the colors and wallpapers. <a href=\"https://plugins.omarchy.org/plugin.html?id=io.github.dueyama.lesser-panda-friends\">Lesser Panda Friends</a> supplies the pandas and the paw menu. Pair them for a New Year sunrise over Mount Fuji and tiny stacks of rice cakes on the pandas’ heads. The paw menu offers a Quiet mode for less movement. Sound starts off.",
-          "In the original bundle, switching themes also dismissed the pandas. I switched back to Tokyo Night twice on the iMac and verified that five configuration files matched their original hashes and the wallpaper pointed to its original target. The independent plugin now keeps the pandas around. Moving features into the plugin reduced the theme’s file count, which tells us little about the cost of running both.",
+          "Today I started building an Omarchy theme with Codex for my 2009 iMac, drawing on my own <a href=\"https://github.com/dueyama/lesser-panda-os\">Lesser Panda OS</a>. I gave Codex one priority. “Make it ridiculously cute, even if it serves no practical purpose.”",
+          "We finished a version that bundled everything together, from the wallpaper and colors to the red pandas climbing the windows. Pick one up and its paws flail. When two meet, they rear up and hiss. I switched back to Tokyo Night twice on the iMac. Five configuration files matched their original hashes, the wallpaper pointed to its original target, and the pandas vanished.",
+          "That same day, we split the theme we had just finished into two projects so the pandas could live on other desktops too. <a href=\"https://github.com/dueyama/omarchy-lesser-panda-theme\">Lesser Panda Theme</a> supplies the colors and wallpapers. <a href=\"https://plugins.omarchy.org/plugin.html?id=io.github.dueyama.lesser-panda-friends\">Lesser Panda Friends</a> supplies the pandas and the paw menu. Pair them for a New Year sunrise over Mount Fuji and tiny stacks of rice cakes on the pandas’ heads. The paw menu offers a Quiet mode for less movement. Sound starts off.",
+          "About 19 seconds into the <a href=\"https://github.com/dueyama/omarchy-lesser-panda-friends/blob/main/demo/lesser-panda-en.mp4\">demo recorded on the iMac</a>, a rocket appears on the wallpaper. The desktop has switched to Tokyo Night, but the red pandas still walk along the windows. Moving features into the plugin reduced the theme’s file count, which tells us little about the cost of running both.",
           "The screen appeared to freeze briefly, then responded again. The logs show two Hyprland aborts with temporary configurations and later aborts involving Xwayland and QuickShell. I could not tie the pause to a specific crash. The everyday desktop stayed on Omarchy 4.6.3. The lock screen at the end of the video came from a separate test of the 4.7 development shell.",
           "On the evening of January 2 in Japan, Friends was in the official plugin marketplace. The theme had passed validation and its <a href=\"https://github.com/omacom/omarchy-theme-registry/pull/1879\">registry pull request</a> was awaiting merge."
         ]
