@@ -8,7 +8,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "実機記録 · 2027年1月1日（金）更新",
+    "date": "実機記録 · 2027年1月2日（土）更新",
     "status": [
       "検証状況",
       "実機で確認",
@@ -574,7 +574,8 @@
           "12月29日、Linux 7.3.11向けにRadeonをビルドし、Ladybirdを2026.52.1に更新。タブ復帰を試し、開発者ツールなしでYouTubeを30分再生した。12月25日との比較グラフを追加。",
           "12月30日、カーネルを7.3.11-2に、glibcを2.44のr95に更新。Radeonを再ビルドし、再起動後のYouTube再生とタブ切り替えを確認。フレーム間隔のグラフを追加。",
           "12月31日、ログイン待ちに限って内蔵画面を5分で消灯するよう設定。実時間での消灯とポインター移動による復帰を記録。",
-          "1月1日、セッション終了時のポータルの異常終了と次のセッションでの起動、その後のMedia Viewerの警告を記録。"
+          "1月1日、セッション終了時のポータルの異常終了と次のセッションでの起動、その後のMedia Viewerの警告を記録。",
+          "1月2日、テーマとFriendsの分離、実機での切り替え、異常終了の記録と公式申請の経過を追記。"
         ]
       ],
       [
@@ -1016,6 +1017,17 @@
           "10時31分53秒、画面のセッションが終了する際に、アプリとデスクトップの仲介役を務める <code>xdg-desktop-portal-hyprland</code>（1.5.0-2）が SIGSEGV で終了した。直前にはGTK側のポータルもエラーで終了していた。10時32分00秒には、次のセッションで両方のサービスが起動した。この記録からは、Hyprland本体のクラッシュやGPUのリセットは確認できない。",
           "12時13分には、Media ViewerがポータルにアプリIDを登録しようとして、接続にすでにIDが割り当てられていると警告された。朝の異常終了との関係も、映像への影響も分からない。今回は既存のログを読んだところまで。再現試験や設定変更はしていない。"
         ]
+      ],
+      [
+        "panda-friends",
+        "壁紙を替えても、パンダは残る",
+        [
+          "「実用性より、無駄に可愛いこと」を目標にした。<a href=\"https://github.com/dueyama/omarchy-lesser-panda-friends/blob/main/demo/lesser-panda-en.mp4\">iMacで撮った紹介動画</a>の19秒あたりで、壁紙がロケットの絵に切り替わる。配色はTokyo Nightになっても、窓の上を歩くレッサーパンダたちはそのままだ。",
+          "壁紙と配色は <a href=\"https://github.com/dueyama/omarchy-lesser-panda-theme\">Lesser Panda Theme</a> に、動くパンダと肉球メニューは <a href=\"https://plugins.omarchy.org/plugin.html?id=io.github.dueyama.lesser-panda-friends\">Lesser Panda Friends</a> に分けた。両方を入れると、お正月には富士山から朝日が昇り、パンダの頭には鏡餅が載る。動きが気になるときは肉球から「おとなしく」を選べる。音は初期設定でオフにした。",
+          "最初はテーマを外すとパンダも消える一体型だった。実機でTokyo Nightに2回戻し、設定5点のハッシュと壁紙の参照先が元に戻ることを確認した。独立版ではテーマを替えてもパンダが残る。機能を移した分だけテーマのファイルは減ったが、両方を動かしたときの負荷が同じ割合で減るわけではない。",
+          "途中で一度、画面が固まったように見え、その後動いた。実機の記録には一時設定で起動したHyprlandの異常終了が2回あり、午後にはXwaylandとQuickShell関連の異常終了もあった。どれがその症状に対応するかは分からない。普段の環境は4.6.3のまま。動画の最後のロック画面は4.7開発版の別環境で試したものだ。",
+          "1月2日夜の時点でFriendsは公式プラグイン一覧に掲載済み。テーマは自動検証を通過し、<a href=\"https://github.com/omacom/omarchy-theme-registry/pull/1879\">登録用のプルリクエスト</a>がマージを待っている。"
+        ]
       ]
     ],
     "footer": "非公式の実機記録。試した結果を追記していく。",
@@ -1273,6 +1285,13 @@
         ]
       ],
       [
+        "2027-01-02",
+        "1月2日 · 2009年のiMacにレッサーパンダが住みついた",
+        [
+          "panda-friends"
+        ]
+      ],
+      [
         "record",
         "パッチ・資料・追記履歴",
         [
@@ -1293,7 +1312,7 @@
       "Core 2 Duo 3.06 GHz / 4 GB",
       "Radeon HD 4670"
     ],
-    "date": "HARDWARE REPORT · UPDATED FRI, JAN 1, 2027",
+    "date": "HARDWARE REPORT · UPDATED SAT, JAN 2, 2027",
     "status": [
       "Test status",
       "Verified on this iMac",
@@ -1859,7 +1878,8 @@
           "December 29. Rebuilt Radeon for Linux 7.3.11 and switched to Ladybird 2026.52.1. Tested tab switching and charted 30 minutes of YouTube playback without developer tools against the December 25 run.",
           "December 30. Updated the kernel to 7.3.11-2 and glibc to 2.44 r95, rebuilt Radeon, checked YouTube playback and tab switching after reboot, and charted frame intervals.",
           "December 31. Added a five-minute display timeout at the login screen and recorded the real-time idle test and pointer wake check.",
-          "January 1. Recorded the portal failure at session exit, startup in the next session and a later Media Viewer warning."
+          "January 1. Recorded the portal failure at session exit, startup in the next session and a later Media Viewer warning.",
+          "January 2, documented the split into a theme and a plugin, desktop switching, crash logs and registry submissions."
         ]
       ],
       [
@@ -2301,6 +2321,17 @@
           "At 10:31:53, as the graphical session ended, <code>xdg-desktop-portal-hyprland</code> (1.5.0-2) exited with SIGSEGV. This service handles requests from apps to the desktop. The GTK portal had also exited with an error a moment earlier. At 10:32:00 both services started in the next session. The logs showed no evidence of a crash in Hyprland itself or a GPU reset.",
           "At 12:13, Media Viewer tried to register an app ID with the portal. The connection already had an ID, so registration failed. We don’t know whether this was related to the earlier crash or whether it affected playback. This was a review of existing logs. We made no configuration changes and ran no reproduction tests."
         ]
+      ],
+      [
+        "panda-friends",
+        "The wallpaper changes. The pandas stay.",
+        [
+          "The brief was to make something ridiculously cute, even if it served no practical purpose. About 19 seconds into the <a href=\"https://github.com/dueyama/omarchy-lesser-panda-friends/blob/main/demo/lesser-panda-en.mp4\">demo recorded on the iMac</a>, a rocket appears on the wallpaper. The desktop has switched to Tokyo Night, but the red pandas still walk along the windows.",
+          "<a href=\"https://github.com/dueyama/omarchy-lesser-panda-theme\">Lesser Panda Theme</a> supplies the colors and wallpapers. <a href=\"https://plugins.omarchy.org/plugin.html?id=io.github.dueyama.lesser-panda-friends\">Lesser Panda Friends</a> supplies the pandas and the paw menu. Pair them for a New Year sunrise over Mount Fuji and tiny stacks of rice cakes on the pandas’ heads. The paw menu offers a Quiet mode for less movement. Sound starts off.",
+          "In the original bundle, switching themes also dismissed the pandas. I switched back to Tokyo Night twice on the iMac and verified that five configuration files matched their original hashes and the wallpaper pointed to its original target. The independent plugin now keeps the pandas around. Moving features into the plugin reduced the theme’s file count, which tells us little about the cost of running both.",
+          "The screen appeared to freeze briefly, then responded again. The logs show two Hyprland aborts with temporary configurations and later aborts involving Xwayland and QuickShell. I could not tie the pause to a specific crash. The everyday desktop stayed on Omarchy 4.6.3. The lock screen at the end of the video came from a separate test of the 4.7 development shell.",
+          "On the evening of January 2 in Japan, Friends was in the official plugin marketplace. The theme had passed validation and its <a href=\"https://github.com/omacom/omarchy-theme-registry/pull/1879\">registry pull request</a> was awaiting merge."
+        ]
       ]
     ],
     "footer": "Unofficial field notes. More test results will be added as they are verified.",
@@ -2555,6 +2586,13 @@
         "January 1 · Which process crashed at the end of the session?",
         [
           "portal-session-exit"
+        ]
+      ],
+      [
+        "2027-01-02",
+        "January 2 · Red pandas move into a 2009 iMac",
+        [
+          "panda-friends"
         ]
       ],
       [
